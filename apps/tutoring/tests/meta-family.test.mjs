@@ -67,6 +67,47 @@ test('delayed ordinary messages remain in the inbox without assigning an ambiguo
  assert.equal(f.replies.length,0);assert.equal(f.inbox.length,1);assert.equal(f.inbox[0].message_body,'السلام عليكم');assert.equal(f.inbox[0].tenant_id,null);assert.equal(f.inbox[0].student_id,null);
  assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));
 });
+
+test('student button pins the student and teacher even when the phone is also a parent elsewhere',async()=>{
+ const f=fixture([{id:'own',tenant_id:'teacher-a',student_match:true},{id:'second',tenant_id:'teacher-b',student_match:true},{id:'child',tenant_id:'teacher-b',parent_match:true}]);
+ await processMetaPortalMessage(f.db,message({button:{payload:'CENTRLY_STUDENT:own:teacher-a',text:'بيانات الدخول'}}),f.gateway);
+ assert.equal(f.replies.length,1);assert.match(f.replies[0][1],/بيانات بوابة الطالب/);assert.match(f.replies[0][1],/https:\/\/teacher.centerly-eg.com\/login/);
+ assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));
+ assert.ok(f.calls.some(c=>c.name==='portal_tenant_context'&&c.args.p_tenant_id==='teacher-a'));
+ assert.equal(f.inbox[0].student_id,'own');assert.equal(f.inbox[0].tenant_id,'teacher-a');
+});
+
+test('old welcome button resolves the exact original dispatch before choosing the account role',async()=>{
+ const f=fixture([{id:'own',tenant_id:'teacher-a',student_match:true},{id:'second',tenant_id:'teacher-b',student_match:true},{id:'child',tenant_id:'teacher-b',parent_match:true}]);
+ const from=f.db.from;f.db.from=table=>table==='meta_portal_dispatch_queue'?{select:()=>({eq:(key,id)=>{assert.equal(key,'meta_message_id');assert.equal(id,'wamid.original');return {maybeSingle:async()=>({data:{tenant_id:'teacher-a',student_id:'own',recipient_type:'student',recipient_phone:phone,status:'sent'},error:null})};}})}:from(table);
+ await processMetaPortalMessage(f.db,message({context:{id:'wamid.original'},button:{payload:'GET_CREDENTIALS',text:'الحصول على اسم المستخدم وكلمه السر'}}),f.gateway);
+ assert.equal(f.replies.length,1);assert.match(f.replies[0][1],/بيانات بوابة الطالب/);assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));
+ assert.equal(f.inbox[0].tenant_id,'teacher-a');
+});
+
+test('unscoped mixed-role requests never default to parent credentials',async()=>{
+ const f=fixture([{id:'own',tenant_id:'teacher-a',student_match:true},{id:'child',tenant_id:'teacher-b',parent_match:true}]);
+ await processMetaPortalMessage(f.db,message({button:{payload:'GET_CREDENTIALS',text:'كلمة السر'}}),f.gateway);
+ assert.equal(f.replies.length,1);assert.match(f.replies[0][1],/كطالب وكولي أمر/);assert.doesNotMatch(f.replies[0][1],/123456|كلمة المرور:/);
+ assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));assert.equal(f.inbox.length,0);
+});
+
+test('wrong, removed, or reassigned student buttons cannot fall back to a parent record',async()=>{
+ for(const payload of ['CENTRLY_STUDENT:foreign:teacher','CENTRLY_STUDENT:child:teacher-b','CENTRLY_STUDENT:own:wrong-teacher']){
+  const f=fixture([{id:'own',tenant_id:'teacher-a',student_match:true},{id:'child',tenant_id:'teacher-b',parent_match:true}]);
+  await processMetaPortalMessage(f.db,message({button:{payload,text:'بيانات الدخول'}}),f.gateway);
+  assert.equal(f.replies.length,0);assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));
+ }
+});
+
+test('legacy context must belong to the same receiving phone and a current student record',async()=>{
+ for(const change of [{recipient_phone:'201099999999'},{student_id:'deleted'},{tenant_id:'other'},{status:'pending'}]){
+  const f=fixture([{id:'own',tenant_id:'teacher-a',student_match:true},{id:'child',tenant_id:'teacher-b',parent_match:true}]);
+  const from=f.db.from;f.db.from=table=>table==='meta_portal_dispatch_queue'?{select:()=>({eq:()=>({maybeSingle:async()=>({data:{tenant_id:'teacher-a',student_id:'own',recipient_type:'student',recipient_phone:phone,status:'sent',...change},error:null})})})}:from(table);
+  await processMetaPortalMessage(f.db,message({context:{id:'wamid.original'},button:{payload:'GET_CREDENTIALS',text:'كلمة السر'}}),f.gateway);
+  assert.equal(f.replies.length,0);assert.ok(!f.calls.some(c=>c.name==='parent_family_delivery'));
+ }
+});
 test('Meta transport sends a quick reply payload; provider failures cannot report sent',async()=>{
  const original=globalThis.fetch,token=config.meta.accessToken;config.meta.accessToken='isolated-token';const captured=[];
  try{globalThis.fetch=async(url,options)=>{if(!options.body)return {ok:true,json:async()=>({data:[{name:'centerly_student',status:'APPROVED',language:'en',category:'UTILITY'}]})};captured.push(JSON.parse(options.body));return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};};

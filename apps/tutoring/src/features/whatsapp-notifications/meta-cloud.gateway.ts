@@ -32,6 +32,7 @@ export interface IMetaCloudGateway {
     bodyParameters: string[];
     expected?:ExpectedTemplate;
     budget?:MetaBudgetContext;
+    portalContext?: {role:'student'|'parent';studentId:string;tenantId:string};
   }): Promise<MetaTemplateSendResult>;
 
   getTemplateStatuses(): Promise<Record<string, "APPROVED" | "PENDING" | "REJECTED" | "UNKNOWN">>;
@@ -55,6 +56,7 @@ export class HttpMetaCloudGateway implements IMetaCloudGateway {
     bodyParameters: string[];
     expected?:ExpectedTemplate;
     budget?:MetaBudgetContext;
+    portalContext?: {role:'student'|'parent';studentId:string;tenantId:string};
   }): Promise<MetaTemplateSendResult> {
     if (!this.phoneNumberId || !this.accessToken) {
       return {
@@ -90,6 +92,9 @@ export class HttpMetaCloudGateway implements IMetaCloudGateway {
               text: val || "",
             })),
           },
+          ...(params.portalContext ? [{type:'button',sub_type:'quick_reply',index:'0',parameters:[{
+            type:'payload',payload:`CENTRLY_${params.portalContext.role==='student'?'STUDENT':'FAMILY'}:${params.portalContext.studentId}:${params.portalContext.tenantId}`,
+          }]}] : []),
         ],
       },
     };

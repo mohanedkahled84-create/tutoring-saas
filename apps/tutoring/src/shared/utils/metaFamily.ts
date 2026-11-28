@@ -67,7 +67,7 @@ export async function notifyMetaFamily(db:SupabaseClient,tenantId:string,student
 export function credentialAction(message:any):boolean {
  const text=String(message?.button?.text || message?.interactive?.button_reply?.title || message?.text?.body || '').trim();
  const payload=String(message?.button?.payload || message?.interactive?.button_reply?.id || '');
- return /^(?:CENTRLY_FAMILY:|GET_CREDENTIALS)/.test(payload) || /المستخدم|كلم[ةه]\s*(?:السر|المرور)|باسورد|بيانات\s*الدخول/.test(text);
+ return /^(?:CENTRLY_(?:FAMILY|STUDENT):|GET_CREDENTIALS)/.test(payload) || /المستخدم|كلم[ةه]\s*(?:السر|المرور)|باسورد|بيانات\s*الدخول/.test(text);
 }
 export async function processMetaPortalMessage(db:SupabaseClient,message:any,gateway:MetaFamilyGateway,now=Date.now()){
  const phone=familyPhone(message?.from),timestamp=Number(message?.timestamp)*1000;
@@ -82,13 +82,24 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
   if(assistantAction){await confirmAssistantMessage(db,phone,assistantPayload,(to,text)=>gateway.reply(to,text));return;}
   const records=await familyRpc(db,'meta_portal_phone_records',{p_phone:phone});
   const payload=String(message?.button?.payload || message?.interactive?.button_reply?.id || '');
-  const parts=payload.startsWith('CENTRLY_FAMILY:')?payload.split(':'):null;
+  const parts=payload.match(/^CENTRLY_(FAMILY|STUDENT):([^:]+):([^:]+)$/);
+  let scope=parts?{role:parts[1]==='STUDENT'?'student':'parent',studentId:parts[2],tenantId:parts[3]}:null;
+  // Old approved templates lacked a role payload. Their button replies still
+  // carry the original message id; resolve that exact dispatch, never another
+  // account that happens to share this phone number.
+  if(credential && !scope && typeof message?.context?.id==='string'){
+   const {data:dispatch,error}=await db.from('meta_portal_dispatch_queue').select('tenant_id,student_id,recipient_type,recipient_phone,status').eq('meta_message_id',message.context.id).maybeSingle();
+   if(error)throw familyError(503,'تعذر تحديد رسالة بيانات الدخول، حاول مجددًا');
+   if(!dispatch || dispatch.status!=='sent' || familyPhone(dispatch.recipient_phone)!==phone || !['student','parent'].includes(dispatch.recipient_type))return;
+   scope={role:dispatch.recipient_type,studentId:dispatch.student_id,tenantId:dispatch.tenant_id};
+  }
   const parents=(records || []).filter((s:any)=>s.parent_match);
-  const parent=parts?parents.find((s:any)=>s.id===parts[1] && s.tenant_id===parts[2]):parents[0];
-  // A button for a removed/reassigned child must not fall back to another family.
-  if(parts && !parent)return;
   const students=(records || []).filter((s:any)=>s.student_match);
-  const selected=parent || (students.length===1?students[0]:null);
+  const parent=scope?scope.role==='parent'?parents.find((s:any)=>s.id===scope.studentId && s.tenant_id===scope.tenantId):null:students.length===0?parents[0]:null;
+  const student=scope?scope.role==='student'?students.find((s:any)=>s.id===scope.studentId && s.tenant_id===scope.tenantId):null:parents.length===0 && students.length===1?students[0]:null;
+  // Reassigned/deleted records and mismatched roles cannot fall back to anyone else.
+  if(scope && !parent && !student)return;
+  const selected=parent || student;
   if(!credential){
    // Do not assign an ambiguous inbound conversation to a random teacher.
    const record=(records || []).length===1?records[0]:null;
@@ -100,13 +111,15 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
     if(to!==phone)throw familyError(403,'تغيّر رقم ولي الأمر أثناء الطلب');
     return gateway.reply(phone,`مرحبًا بولي أمر: ${familyNamesText(names)}\nحساب ولي الأمر\nرقم الدخول: ${phone}\nكلمة المرور: ${password}\nرابط المتابعة المباشر:\n${url}\n\nكل متابعات أبنائك المسجلة برقمك متاحة من نفس الحساب. احتفظ بكلمة المرور لنفسك ولا تشاركها مع الطلاب.`);
    }});
-  }else if(students.length===1){
-   const s=students[0];
-   const {data:current,error}=await db.from('students').select('name,portal_password,student_phone').eq('id',s.id).eq('tenant_id',s.tenant_id).maybeSingle();
+  }else if(student){
+   const s=student;
+   const {data:current,error}=await db.from('students').select('name,portal_password,student_phone,student_code,code').eq('id',s.id).eq('tenant_id',s.tenant_id).maybeSingle();
    if(error)throw familyError(503,'تعذر قراءة بيانات الطالب');
    if(!current?.portal_password || familyPhone(current.student_phone)!==phone)return;
    const links=await currentPortalAccessLinks(db,s.tenant_id);
-   if(!await gateway.reply(phone,`بيانات بوابة الطالب (${current.name})\nاسم المستخدم: ${phone}\nكلمة المرور: ${current.portal_password}\nرابط الدخول المباشر:\n${links.student}`))throw familyError(502,'تعذر إرسال الرد');
+   if(!await gateway.reply(phone,`بيانات بوابة الطالب (${current.name})\nاسم المستخدم: ${current.student_code || current.code || phone}\nكلمة المرور: ${current.portal_password}\nرابط الدخول المباشر:\n${links.student}`))throw familyError(502,'تعذر إرسال الرد');
+  }else if(parents.length && students.length){
+   if(!await gateway.reply(phone,'رقمك مسجّل كطالب وكولي أمر. اضغط زر بيانات الدخول في رسالة المدرس المطلوبة لتحديد الحساب الصحيح، أو استخدم بيانات الدخول التي شاركها معك المدرس.'))throw familyError(502,'تعذر إرسال الرد');
   }else if(students.length>1){
    if(!await gateway.reply(phone,'رقمك مرتبط بأكثر من متابعة طالب. استخدم كود الطالب وكلمة المرور المرسلين من معلمك للدخول إلى المتابعة المطلوبة.'))throw familyError(502,'تعذر إرسال الرد');
   }else return;

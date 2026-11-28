@@ -55,6 +55,24 @@ test('one-EGP official sending cannot silently charge a foreign destination',asy
  assert.equal(result.success,false);assert.equal(result.outcome,'not_sent');assert.equal(reservations,0);
 });
 
+test('welcome quick-reply payload carries the student, teacher and role without changing approved template text',async()=>{
+ const original=globalThis.fetch,posts=[];
+ const gateway=new HttpMetaCloudGateway('fixture-phone','fixture-token','fixture-waba',{reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});
+ try{
+  globalThis.fetch=async(url,options)=>{
+   if(options.method==='POST'){posts.push(JSON.parse(options.body));return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};}
+   return {ok:true,json:async()=>({data:[{name:'centerly',language:'en',status:'APPROVED',category:'UTILITY'}]})};
+  };
+  for(const role of ['student','parent']){
+   const result=await gateway.sendTemplate({to:'201012345678',templateName:'centerly',languageCode:'en',bodyParameters:['Student','Physics','Teacher'],portalContext:{role,studentId:'student-a',tenantId:'teacher-a'}});
+   assert.equal(result.success,true);
+  }
+  assert.equal(posts[0].template.components[1].parameters[0].payload,'CENTRLY_STUDENT:student-a:teacher-a');
+  assert.equal(posts[1].template.components[1].parameters[0].payload,'CENTRLY_FAMILY:student-a:teacher-a');
+  assert.deepEqual(posts[0].template.components[0].parameters.map(x=>x.text),['Student','Physics','Teacher']);
+ }finally{globalThis.fetch=original;}
+});
+
 
 test('approval lookup follows metadata pages and fails closed on repeated cursors',async()=>{
  const original=globalThis.fetch;let calls=0;const options={baseUrl:'https://graph.facebook.com/v22.0',wabaId:'fixture',accessToken:'fixture',name:'centerly',language:'en'};

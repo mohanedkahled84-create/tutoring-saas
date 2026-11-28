@@ -267,6 +267,7 @@ export class MetaCloudService {
       try {
         if(!await this.repository.claimOnboardingSend(item.id,this.dailyLimit))continue;
         const sendRes: MetaTemplateSendResult = await this.gateway.sendTemplate({
+          portalContext:{role:item.recipient_type,studentId:item.student_id,tenantId:item.tenant_id},
           budget:{tenantId:item.tenant_id,dispatchId:item.id,reserved:true},
           to: item.recipient_phone,
           templateName: item.template_name,
@@ -330,6 +331,7 @@ export class MetaCloudService {
       try {
         if(!await this.repository.claimOnboardingSend(item.id,this.dailyLimit))continue;
         const res = await this.gateway.sendTemplate({
+          portalContext:{role:item.recipient_type,studentId:item.student_id,tenantId:item.tenant_id},
           budget:{tenantId:item.tenant_id,dispatchId:item.id,reserved:true},
           to: item.recipient_phone,
           templateName: item.template_name,
