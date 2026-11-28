@@ -1,3 +1,4 @@
+import {currentPortalSubject} from './portalSubject.js';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {config} from '../config/index.js';
@@ -52,15 +53,14 @@ export async function notifyMetaFamily(db:SupabaseClient,tenantId:string,student
  const phone=familyPhone(student?.parent_phone);if(!student || !phone)throw familyError(400,'راجع رقم ولي الأمر المسجل للطالب');
  if(!ready)throw familyError(503,'الإرسال عبر Meta متصل؛ يلزم تفعيل META_APP_SECRET لاستقبال طلب كلمة المرور بأمان');
  if(!await familyRpc(db,'parent_family_limit',{p_key:familyHash('meta-notice:'+phone),p_max:3}))throw familyError(429,'تم إرسال طلب بيانات الأسرة مؤخرًا؛ حاول لاحقًا');
- const [names,platform,links]=await Promise.all([
+ const [names,subject,links]=await Promise.all([
   familyNamesAtTeacher(db,tenantId,phone),
-  db.from('tenant_platform_settings').select('subject_title').eq('tenant_id',tenantId).maybeSingle(),
+  currentPortalSubject(db,tenantId),
   currentPortalAccessLinks(db,tenantId),
  ]);
- if(platform.error)throw familyError(503,'تعذر تجهيز رسالة ولي الأمر');
  if(gateway.readyForNotification && !await gateway.readyForNotification(links.parent))throw familyError(503,'قالب رابط المنصة المباشر ينتظر الاعتماد؛ لم يتم استهلاك الإرسال الأول');
  if(!await familyRpc(db,'portal_onboarding_claim_parent',{p_tenant_id:tenantId,p_student_id:studentId,p_phone:phone}))throw familyError(409,'تم استخدام الإرسال الأول لولي الأمر؛ إعادة الإرسال من نافذة واتساب فقط');
- const sent=await gateway.notify(phone,[familyNamesText(names),platform.data?.subject_title || 'المادة الدراسية',teacherName || 'المعلم'],`CENTRLY_FAMILY:${student.id}:${tenantId}`,links.parent);
+ const sent=await gateway.notify(phone,[familyNamesText(names),subject,teacherName || 'المعلم'],`CENTRLY_FAMILY:${student.id}:${tenantId}`,links.parent);
  if(!sent)throw familyError(502,'لم يتأكد الإرسال من Meta؛ إعادة المشاركة من نافذة واتساب فقط');
  return {success:true,message:'تم إرسال رسالة المتابعة لولي الأمر؛ يضغط زر الرسالة لاستلام بيانات حساب ولي الأمر'};
 }

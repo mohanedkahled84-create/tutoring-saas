@@ -185,3 +185,22 @@ test('Pro welcome and queued Basic upgrades resolve the current teacher domain a
  assert.ok(gateway.sentMessages.some(m=>m.templateName==='centerly_parent_access_v2' && m.parameters[3]==='https://shiko.centerly-eg.com/portal?role=parent'));
  assert.ok(gateway.sentMessages.every(m=>m.parameters.length===4));
 });
+
+
+test('welcome dispatch uses saved subject and refreshes placeholders in the queue before sending',async()=>{
+ const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
+ repo.portalLinks.subject='english';
+ await service.dispatchBatchPortalLinks({tenant_id:'own',subject_name:'المادة الدراسية',students:[{student_id:'new',student_name:'طالب',parent_phone:'01012345678'}],pacingDelayMs:0});
+ await new Promise(r=>setTimeout(r,30));assert.equal(gateway.sentMessages[0].parameters[1],'english');
+ await repo.enqueueItems([{id:'legacy-placeholder',tenant_id:'own',student_id:'old',recipient_type:'student',recipient_phone:'201112345678',template_name:'centerly',parameters:['طالب آخر','المادة الدراسية','المعلم'],scheduled_date:new Date().toISOString().slice(0,10),status:'queued'}]);
+ repo.portalLinks.subject='English updated';await service.processScheduledQueue();
+ assert.equal(gateway.sentMessages.at(-1).parameters[1],'English updated');
+});
+
+test('missing subject rejects a new dispatch before enqueue and does not block other queued teachers',async()=>{
+ const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
+ const original=repo.getPortalMessageLinks.bind(repo);repo.getPortalMessageLinks=async tenant=>{if(tenant==='bad')throw Error('أضف اسم المادة');return original(tenant);};
+ await assert.rejects(service.dispatchBatchPortalLinks({tenant_id:'bad',students:[{student_id:'new',student_name:'طالب',student_phone:'01012345678'}]}),/أضف اسم المادة/);assert.equal(repo.items.length,0);
+ for(const tenant of ['bad','good'])await repo.enqueueItems([{id:tenant,tenant_id:tenant,student_id:tenant,recipient_type:'student',recipient_phone:'201012345678',template_name:'centerly',parameters:['طالب','المادة الدراسية','المعلم'],scheduled_date:new Date().toISOString().slice(0,10),status:'queued'}]);
+ await service.processScheduledQueue();assert.equal(gateway.sentMessages.length,1);assert.equal(repo.items.find(i=>i.id==='bad').status,'queued');
+});

@@ -47,13 +47,18 @@ export interface BatchPortalDispatchResult {
 export class MetaCloudService {
   private async preparePortalItems(items:MetaQueueItem[]):Promise<MetaQueueItem[]> {
     const links=new Map<string,ReturnType<IMetaPortalQueueRepository['getPortalMessageLinks']>>();
-    return Promise.all(items.map(async item=>{
+    const prepared=await Promise.all(items.map(async (item):Promise<MetaQueueItem|null>=>{
       if(!links.has(item.tenant_id))links.set(item.tenant_id,this.repository.getPortalMessageLinks(item.tenant_id));
-      const access=await links.get(item.tenant_id)!;
-      if(!access.branded)return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters:item.parameters.slice(0,3)};
+      const access=await links.get(item.tenant_id)!.catch(()=>null);
+      // Leave this tenant pending without claiming a paid send; other tenants
+      // must not be blocked by missing subject metadata in one workspace.
+      if(!access?.subject?.trim())return null;
+      const parameters=[item.parameters[0],access.subject,item.parameters[2]];
+      if(!access.branded)return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters};
       return {...item,template_name:item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2',language_code:'ar',
-        parameters:[...item.parameters.slice(0,3),access[item.recipient_type]]};
+        parameters:[...parameters,access[item.recipient_type]]};
     }));
+    return prepared.filter((item):item is MetaQueueItem=>item!==null);
   }
   constructor(
     private readonly repository: IMetaPortalQueueRepository,
@@ -128,7 +133,7 @@ export class MetaCloudService {
   async dispatchBatchPortalLinks(options: BatchPortalDispatchOptions): Promise<BatchPortalDispatchResult> {
     const { tenant_id, teacher_id, students, pacingDelayMs = 200 } = options;
     const teacherName = options.teacher_name || "المعلم";
-    const subjectName = options.subject_name || "المادة الدراسية";
+
 
     if (!students || students.length === 0) {
       return {
@@ -142,6 +147,9 @@ export class MetaCloudService {
         message: "لا يوجد طلاب محددون للإرسال.",
       };
     }
+
+    const {subject:subjectName}=await this.repository.getPortalMessageLinks(tenant_id);
+    if(!subjectName?.trim())throw new Error('أضف اسم المادة في إعدادات حسابك قبل إرسال بيانات المتابعة');
 
     // 1. Build flat list of message items (one for student, one for parent)
     const itemsToEnqueue: MetaQueueItem[] = [];

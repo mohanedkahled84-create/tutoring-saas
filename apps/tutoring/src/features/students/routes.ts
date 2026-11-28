@@ -1,3 +1,4 @@
+import {currentPortalSubject} from '../../shared/utils/portalSubject.js';
 import {portalDeliveryStatus} from './portalDeliveryStatus.js';
 import {portalRecipientIds} from './portalRecipientSelection.js';
 import { Router, Response } from "express";
@@ -259,7 +260,7 @@ studentsRouter.post("/:id/send-parent-link", async (req: AuthenticatedRequest, r
       student_name: student.name,
       parent_phone: parentPhone,
       teacher_name: teacher_name || req.user?.name || req.user?.full_name || undefined,
-      subject_name: (req.body?.subject_name || (req.user as any)?.subject_name) || undefined,
+      subject_name: await currentPortalSubject(getServiceSupabaseClient(),student.tenant_id || tenantId!),
       portal_password: portalPassword,
       portal_url: portalUrl,
     });
@@ -340,7 +341,7 @@ studentsRouter.post("/:id/send-student-link", async (req: AuthenticatedRequest, 
       student_name: student.name,
       student_phone: studentPhone,
       teacher_name: teacher_name || req.user?.name || req.user?.full_name || undefined,
-      subject_name: (req.body?.subject_name || (req.user as any)?.subject_name) || undefined,
+      subject_name: await currentPortalSubject(getServiceSupabaseClient(),student.tenant_id || tenantId!),
       portal_password: portalPassword,
       portal_url: portalUrl,
     });
@@ -430,7 +431,7 @@ studentsRouter.post("/batch-send-parent-links", async (req: AuthenticatedRequest
     }
 
     const links=await currentPortalAccessLinks(getServiceSupabaseClient(),tenantId!);
-    const subjectName = req.body?.subject_name || (req.user as any)?.subject_name || undefined;
+    const subjectName = await currentPortalSubject(getServiceSupabaseClient(),tenantId!);
     const studentsPayload = targetStudents.map((s) => {
       let token = s.parent_portal_token;
       if (!token) {
@@ -559,7 +560,7 @@ studentsRouter.post("/batch-send-dual-portal-links", async (req: AuthenticatedRe
       return;
     }
 
-    const subjectName = req.body?.subject_name || (req.user as any)?.subject_name || undefined;
+    const subjectName = await currentPortalSubject(getServiceSupabaseClient(),tenantId!);
 
     // Route to Central Meta Cloud API when provider is "meta" (default)
     if (provider === "meta" && services.metaCloud) {

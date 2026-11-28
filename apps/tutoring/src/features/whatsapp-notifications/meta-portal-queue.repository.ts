@@ -10,8 +10,9 @@
 
 import { SupabaseClient } from "@supabase/supabase-js";
 import {currentPortalDestination,portalAccessLinks} from '../../shared/utils/portalDestination.js';
+import {currentPortalSubject} from '../../shared/utils/portalSubject.js';
 
-export type PortalMessageLinks={student:string;parent:string;branded:boolean};
+export type PortalMessageLinks={student:string;parent:string;branded:boolean;subject:string};
 
 export interface MetaQueueItem {
   id?: string;
@@ -53,8 +54,8 @@ export interface IMetaPortalQueueRepository {
 
 export class SupabaseMetaPortalQueueRepository implements IMetaPortalQueueRepository {
   async getPortalMessageLinks(tenantId:string):Promise<PortalMessageLinks>{
-    const destination=await currentPortalDestination(this.db,tenantId);
-    return {...portalAccessLinks(destination),branded:!!destination.presentation};
+    const [destination,subject]=await Promise.all([currentPortalDestination(this.db,tenantId),currentPortalSubject(this.db,tenantId)]);
+    return {...portalAccessLinks(destination),branded:!!destination.presentation,subject};
   }
   async claimOnboardingSend(id:string,dailyLimit=250):Promise<boolean>{const {data,error}=await this.db.rpc('portal_onboarding_claim_queue_limited',{p_queue_id:id,p_daily_limit:dailyLimit});if(error)throw new Error('تعذر تأكيد الإرسال الأول');return data===true;}
   constructor(
@@ -189,8 +190,8 @@ export class SupabaseMetaPortalQueueRepository implements IMetaPortalQueueReposi
 }
 
 export class FakeMetaPortalQueueRepository implements IMetaPortalQueueRepository {
-  public portalLinks:PortalMessageLinks={student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/family',branded:false};
-  async getPortalMessageLinks(_tenantId:string){return {...this.portalLinks};}
+  public portalLinks:PortalMessageLinks={student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/portal?role=parent',branded:false,subject:'الفيزياء'};
+  async getPortalMessageLinks(_tenantId:string){return {...this.portalLinks,subject:this.portalLinks.subject || 'الفيزياء'};}
   public items: MetaQueueItem[] = [];
   private claimed=new Set<string>();
   async claimOnboardingSend(id:string):Promise<boolean>{if(this.claimed.has(id))return false;this.claimed.add(id);return true;}
