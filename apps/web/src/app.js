@@ -1,22 +1,23 @@
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.15';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.15';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.15';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.15";
-import { authService } from './services/auth.js?v=9.99.15';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.15';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.15';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.15';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.15';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.15';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.15';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.15';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.15';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.15';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.15';
-import { getIcon } from './utils/icons.js?v=9.99.15';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.15';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.15';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.15';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.16';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.16';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.16';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.16';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.16";
+import { authService } from './services/auth.js?v=9.99.16';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.16';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.16';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.16';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.16';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.16';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.16';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.16';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.16';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.16';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.16';
+import { getIcon } from './utils/icons.js?v=9.99.16';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.16';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.16';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.16';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -39,12 +40,12 @@ export class CentrlyApp {
     this.whatsappActiveTab = 'inbox';
     this.whatsappFilter = 'ALL';
     this.adminOverviewData = null;
-    this.adminProofsData = { payment_proofs: [] };
+    this.adminProofsData = null;
     this.adminProofsFilter = 'pending';
-    this.adminTenantsData = { tenants: [] };
+    this.adminTenantsData = null;
     this.adminTenantsFilter = 'all';
     this.adminTenantsSearchQuery = '';
-    this.adminOutreachData = { leads: [], metrics: {} };
+    this.adminOutreachData = null;
     this.adminOutreachFilter = 'all';
     this.adminOutreachSearchQuery = '';
     this.centerDashboardState = {
@@ -153,9 +154,10 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.15').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.16').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
+        registerAdminWorkspaceActions(this);
         this.workspaceReady = true;
       }).catch(error => {
         this.workspaceModulesPromise = null;
@@ -233,6 +235,9 @@ export class CentrlyApp {
   }
 
   resetTenantState() {
+    this.adminOverviewData=null;this.adminProofsData=null;this.adminTenantsData=null;this.adminOutreachData=null;
+    this.whatsappInboxData=null;this.whatsappSelectedTenant=null;this.hqChatKey=null;this.hqChatDrafts={};
+    this._hqInboxRequest=(this._hqInboxRequest||0)+1;this.hqCustomerQuery='';this.hqCustomerFilter='all';this.hqLeadQuery='';this.hqLeadFilter='all';this.hqLeadSource='centerly';this.hqProofTenant=null;this.hqProofFilter='pending';this.hqChatQuery='';this.hqChatFilter='all';
     this._stopDeletionVerification?.();this._stopDeletionVerification=null;this._deletionIntent=null;this._deletionReceipt=null;
     if(typeof document!=='undefined')this.closeModal();
     this.announcementAdminData=null;this._announcementAdminBusy=false;this._announcementReviewId=null;this._announcementDefinitionSeed=null;
@@ -767,15 +772,11 @@ export class CentrlyApp {
     let hasToken = authService.isAuthenticated();
     const hasCachedSession = authService.hasSession();
 
-    const adminRoutes = ['admin-dashboard', 'admin-proofs', 'admin-tenants', 'admin-outreach', 'coupons', 'activity-logs', 'video-lessons', 'materials', 'homework'];
+    const adminRoutes = [...ADMIN_ROUTES,'video-lessons','materials','homework'];
     const rawRouteParam = urlParams.get('route');
     const requestedAdminRoute =
       (rawRouteParam && adminRoutes.includes(rawRouteParam)) ? rawRouteParam :
-      (cleanPath === '/admin' || cleanPath === '/admin/overview' ? 'admin-dashboard' :
-       cleanPath === '/admin/payment-proofs' || cleanPath === '/admin/proofs' ? 'admin-proofs' :
-       cleanPath === '/admin/tenants' ? 'admin-tenants' :
-       cleanPath === '/admin/outreach' ? 'admin-outreach' :
-       cleanPath === '/admin/coupons' ? 'coupons' : null);
+      adminPathRoute(cleanPath);
 
     if (!hasToken && !hasCachedSession) {
       if (requestedAdminRoute) {
@@ -905,7 +906,7 @@ export class CentrlyApp {
       localStorage.setItem('centrly_current_route', this.currentRoute);
       sessionStorage.setItem('centrly_current_route', this.currentRoute);
       if (window.history && window.history.replaceState) {
-        const cleanUrl = this.currentRoute && !['dashboard', 'admin-dashboard'].includes(this.currentRoute)
+        const cleanUrl = isAdmin ? adminRoutePath(this.currentRoute) : this.currentRoute && !['dashboard', 'admin-dashboard'].includes(this.currentRoute)
           ? `/?route=${encodeURIComponent(this.currentRoute)}`
           : '/';
         window.history.replaceState(null, '', cleanUrl);
@@ -1121,7 +1122,7 @@ export class CentrlyApp {
       const isVerified = await this.ensureTeacherPhoneVerified();
       if (!isVerified) return;
     }
-    const dedicatedAdminOnlyRoutes = ['admin-dashboard', 'admin-proofs', 'admin-tenants', 'admin-outreach', 'admin-support', 'announcement-admin', 'coupons'];
+    const dedicatedAdminOnlyRoutes = ['admin-dashboard', 'admin-proofs', 'admin-tenants', 'admin-outreach', 'admin-support', 'announcement-admin', 'whatsapp-inbox', 'coupons'];
     if (!isAdmin && dedicatedAdminOnlyRoutes.includes(route)) {
       route = isCenter ? 'center-dashboard' : 'dashboard';
     }
@@ -1149,7 +1150,7 @@ export class CentrlyApp {
         sessionStorage.setItem('centrly_current_route', route);
       }
       if (window.history && window.history.replaceState) {
-        const cleanUrl = this.delegation ? `/assistant?workspace=${encodeURIComponent(this.user.tenant_id)}&route=${encodeURIComponent(route)}` : route && !['dashboard', 'admin-dashboard'].includes(route)
+        const cleanUrl = isAdmin ? adminRoutePath(route) : this.delegation ? `/assistant?workspace=${encodeURIComponent(this.user.tenant_id)}&route=${encodeURIComponent(route)}` : route && !['dashboard', 'admin-dashboard'].includes(route)
           ? `/?route=${encodeURIComponent(route)}`
           : '/';
         window.history.replaceState(null, '', cleanUrl);
@@ -1280,7 +1281,7 @@ export class CentrlyApp {
         }
         case 'admin-outreach': {
           try {
-            const res = await request('/admin/outreach');
+            const res = await request('/admin/outreach'+(this.hqLeadSource==='legacy'?'?source=legacy':''));
             if (res && res.leads) {
               this.adminOutreachData = res;
             } else {
@@ -2055,7 +2056,7 @@ export class CentrlyApp {
     const mainContentEl = document.getElementById('mainContent');
     const appContainer = document.querySelector('.app-container');
 
-    if (!force && appEl && mainContentEl && appContainer) {
+    if (this.user?.role !== 'admin' && !force && appEl && mainContentEl && appContainer) {
       document.querySelectorAll('.app-sidebar .nav-link').forEach(btn => {
         const onclickAttr = btn.getAttribute('onclick') || '';
         const match = onclickAttr.match(/navigate\('([^']+)'\)/);
@@ -2077,6 +2078,10 @@ export class CentrlyApp {
       return;
     }
 
+    if (this.user?.role === 'admin') {
+      if (appEl) appEl.innerHTML = renderAdminShell(this,this.getContentHtml(this.currentRoute));
+      return;
+    }
     const html = `
       <div class="app-container">
         ${renderSidebar(this.currentRoute, this.user, { hasPin: this.hasSecurityPin, isUnlocked: this.isFinancialUnlocked }, this.delegation)}
@@ -2119,6 +2124,8 @@ export class CentrlyApp {
 
   getContentHtml(route) {
     if (this.delegation && !this.delegation.canNavigate(route)) return '<section class="card"><h1>هذه الصفحة غير متاحة ضمن صلاحياتك</h1></section>';
+    const adminContent = renderAdminPage(this);
+    if (adminContent !== null) return adminContent;
     if (this.commercialRouteBlocks?.[route]==='PLAN_FEATURE_REQUIRED' && ['platform-builder','video-lessons'].includes(route)) {
       const platform=route==='platform-builder';
       const en=getLocale()==='en';
@@ -2333,6 +2340,7 @@ export class CentrlyApp {
 
     // Auto-focus first input for immediate typing
     setTimeout(() => {
+      if (!modalEl.isConnected || modalEl.contains(document.activeElement)) return;
       const firstInput = modalEl.querySelector('input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
       if (firstInput) firstInput.focus();
     }, 60);

@@ -1,6 +1,6 @@
-import { request } from "../services/api.js?v=9.99.15";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
-import { getIcon } from "../utils/icons.js?v=9.99.15";
+import { request } from "../services/api.js?v=9.99.16";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.16";
+import { getIcon } from "../utils/icons.js?v=9.99.16";
 
 /**
  * Centrly Risk & Watchlist Component (DEV-62)

@@ -1,12 +1,12 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.15';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.15';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.15';
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.15";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.15";
-import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.15";
-import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.15";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
-import { getIcon } from "../utils/icons.js?v=9.99.15";
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.16';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.16';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.16';
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.16";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.16";
+import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.16";
+import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.16";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.16";
+import { getIcon } from "../utils/icons.js?v=9.99.16";
 
 /**
  * Centrly Sessions & Assistant Board Component (DEV-89)

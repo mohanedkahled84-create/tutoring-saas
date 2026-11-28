@@ -1,10 +1,11 @@
-import { authService } from '../services/auth.js?v=9.99.15';
-import { request } from '../services/api.js?v=9.99.15';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
-import { getIcon } from '../utils/icons.js?v=9.99.15';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.15';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.15';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.15';
+import {ADMIN_ROUTES,adminRoutePath} from './AdminWorkspace.js?v=9.99.16';
+import { authService } from '../services/auth.js?v=9.99.16';
+import { request } from '../services/api.js?v=9.99.16';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.16';
+import { getIcon } from '../utils/icons.js?v=9.99.16';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.16';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.16';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.16';
 
 export function renderAuthScreens() {
   return `
@@ -315,7 +316,7 @@ export function registerAuthActions(app) {
     this.pendingVerification=null;this.signupFormData=null;
     sessionStorage.removeItem('centrly_signup_form_data');
     const url=new URL(window.location.href);url.searchParams.delete('view');
-    window.history.replaceState(null,'',url.pathname+url.search+url.hash);
+    window.history.replaceState(null,'',(isAdmin?adminRoutePath(this.currentRoute):url.pathname)+url.search+url.hash);
     this.startProactiveSessionRefresher();
     this.renderApp();
     await this.loadRouteData(this.currentRoute);
@@ -654,7 +655,7 @@ export function registerAuthActions(app) {
 
       const isAdmin = this.user?.role === 'admin';
       const isCenter = this.user?.role === 'center_owner' || this.user?.account_type === 'center';
-      const adminRoutes = ['admin-dashboard', 'admin-proofs', 'admin-tenants', 'admin-outreach', 'coupons', 'activity-logs'];
+      const adminRoutes = ADMIN_ROUTES;
       const redirectRoute = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('centrly_redirect_route')) ||
                             (typeof localStorage !== 'undefined' && localStorage.getItem('centrly_redirect_route'));
 
@@ -684,7 +685,7 @@ export function registerAuthActions(app) {
         if (window.history && window.history.replaceState) {
           const url = new URL(window.location.href);
           url.searchParams.delete('view');
-          const cleanUrl = url.pathname + (url.search ? url.search : '');
+          const cleanUrl = isAdmin ? adminRoutePath(this.currentRoute) : url.pathname + (url.search ? url.search : '');
           window.history.replaceState(null, '', cleanUrl);
         }
       } catch (_) {}

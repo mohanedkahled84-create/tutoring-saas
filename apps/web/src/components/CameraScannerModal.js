@@ -1,6 +1,6 @@
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
-import { getIcon } from '../utils/icons.js?v=9.99.15';
-import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.15';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.16';
+import { getIcon } from '../utils/icons.js?v=9.99.16';
+import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.16';
 
 /**
  * Camera Scanner & Audio Feedback Suite (DEV-SCAN)
