@@ -1,11 +1,12 @@
 import {z} from 'zod';
+import {PasswordRecoveryError} from './passwordRecovery.js';
 import {googleAuthRouter} from './google.js';
 import {getServiceSupabaseClient} from '../../supabase.js';
 import {trustedPortalOrigin} from '../../shared/utils/portalDestination.js';
 import {checkedOtpResult,otpRpc,requestPhoneOtp,teacherOtpVerify,teacherOtpRequest,phoneOtpInfo,preparePhoneOtp,verifyPhoneOtp} from '../../shared/utils/phoneOtp.js';
 import { Router, Request, Response } from "express";
 import { getServices } from "../../composition.js";
-import { extractToken, authenticateUser, profileHasSecurityPin } from "../../shared/middleware/auth.js";
+import { authenticateUser, profileHasSecurityPin } from "../../shared/middleware/auth.js";
 import { getScopedSupabaseClient } from "../../supabase.js";
 import { authRateLimiter } from "../../shared/middleware/rateLimit.js";
 import { AuthenticatedRequest } from "../../shared/types/index.js";
@@ -435,11 +436,12 @@ authRouter.post("/forgot-password", authRateLimiter, async (req: Request, res: R
 
 // DEV-PR.1: POST /api/auth/reset-password - Complete password reset using user session/token
 authRouter.post("/reset-password", authRateLimiter, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-  const token = extractToken(req) || req.body.token;
+  // Recovery is explicit: a staff session/cookie must not replace the email-link token.
+  const token = req.body.token;
   // SEC-HOTFIX: Unified contract on 'password' with fallback support for 'new_password'
   const password = req.body.password || req.body.new_password;
 
-  if (!token || !password) {
+  if (typeof token!=='string' || !token.trim() || typeof password!=='string' || !password) {
     res.status(400).json({
       error: { code: "BAD_REQUEST", message: "token and password are required" },
     });
@@ -454,6 +456,7 @@ authRouter.post("/reset-password", authRateLimiter, async (req: AuthenticatedReq
       message: "Password updated successfully. You can now login with your new password.",
     });
   } catch (err: unknown) {
+    if(err instanceof PasswordRecoveryError){res.status(err.code==='RESET_RATE_LIMIT'?429:400).json({error:{code:err.code,message:err.message}});return;}
     if (err instanceof Error && (err as Error & { code?: string }).code === "WEAK_PASSWORD") {
       res.status(400).json({ error: { code: "WEAK_PASSWORD", message: err.message } });
       return;

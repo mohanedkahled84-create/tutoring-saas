@@ -1,23 +1,23 @@
-import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.17';
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.17';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.17';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.17';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.17";
-import { authService } from './services/auth.js?v=9.99.17';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.17';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.17';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.17';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.17';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.17';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.17';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.17';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.17';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.17';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.17';
-import { getIcon } from './utils/icons.js?v=9.99.17';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.17';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.17';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.17';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.18';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.18';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.18';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.18';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.18";
+import { authService } from './services/auth.js?v=9.99.18';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.18';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.18';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.18';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.18';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.18';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.18';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.18';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.18';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.18';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.18';
+import { getIcon } from './utils/icons.js?v=9.99.18';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.18';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.18';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.18';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -154,7 +154,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.17').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.18').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         registerAdminWorkspaceActions(this);
@@ -760,9 +760,9 @@ export class CentrlyApp {
     const isRecovery = hashParams.get('type') === 'recovery' || urlParams.get('type') === 'recovery';
     const recoveryToken = hashParams.get('access_token') || urlParams.get('token');
 
-    if (isRecovery && recoveryToken) {
+    if (isRecovery || hashParams.get('error_code') === 'otp_expired') {
       this.renderAuth('login');
-      this.openResetPasswordModal(recoveryToken);
+      this.openResetPasswordModal(recoveryToken || '');
       if (window.history?.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
       }

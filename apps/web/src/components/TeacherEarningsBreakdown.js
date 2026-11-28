@@ -1,4 +1,4 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.17';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.18';
 
 export function renderTeacherEarningsBreakdown({groups,assistants,revenue,centerCut,grossProfit,assistantSalaries,netProfit,payrollAvailable,hideNumbers,month,year},en=false){
  const n=value=>Number(value).toLocaleString(en?'en':'ar-EG');

@@ -1,11 +1,11 @@
-import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.17';
-import { authService } from '../services/auth.js?v=9.99.17';
-import { request } from '../services/api.js?v=9.99.17';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.17';
-import { getIcon } from '../utils/icons.js?v=9.99.17';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.17';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.17';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.17';
+import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.18';
+import { authService } from '../services/auth.js?v=9.99.18';
+import { request } from '../services/api.js?v=9.99.18';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.18';
+import { getIcon } from '../utils/icons.js?v=9.99.18';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.18';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.18';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.18';
 
 export function renderAuthScreens() {
   return `
@@ -172,7 +172,7 @@ export function renderAuthScreens() {
         <div class="card modal-dialog" style="max-width: 420px; width: 100%; padding: 1.75rem; border-radius: var(--radius-lg); position: relative; box-shadow: var(--shadow-lg);" onclick="event.stopPropagation()">
           <h3 style="margin: 0 0 0.5rem 0; font-size: 1.2rem; font-weight: 800; color: var(--centrly-ink);">تعيين كلمة المرور الجديدة</h3>
           <p style="font-size: 0.85rem; color: var(--centrly-text); line-height: 1.6; margin-top: 0; margin-bottom: 1rem;">
-            أدخل كلمة المرور الجديدة للحساب. يجب أن تحتوي على 8 أحرف على الأقل، ورقم، وحرف كبير.
+            أدخل كلمة المرور الجديدة للحساب. يجب أن تحتوي على 8 أحرف على الأقل، وحروف وأرقام أو رموز.
           </p>
           <div id="resetPasswordAlert" style="display: none; padding: 0.65rem 0.75rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.825rem;"></div>
           <form id="formResetPassword" onsubmit="window.centrlyApp.handleResetPasswordSubmit(event)">
@@ -199,6 +199,7 @@ export function renderAuthScreens() {
               <span>حفظ وتحديث كلمة المرور</span>
             </button>
           </form>
+          <button type="button" id="resetRequestAgain" class="btn btn-secondary" style="display:none;width:100%;min-height:44px;margin-top:12px" onclick="window.centrlyApp.closeResetPasswordModal();window.centrlyApp.openForgotPasswordModal()">طلب رابط استعادة جديد</button>
         </div>
       </div>
     </div>
@@ -550,6 +551,9 @@ export function registerAuthActions(app) {
       if (tokenInput) tokenInput.value = token;
       const alertBox = document.getElementById('resetPasswordAlert');
       if (alertBox) alertBox.style.display = 'none';
+      const again=document.getElementById('resetRequestAgain');if(again)again.style.display=token?'none':'block';
+      const submit=document.getElementById('btnSubmitResetPassword');if(submit)submit.disabled=!token;
+      if(!token&&alertBox){alertBox.style.display='block';alertBox.style.color='#b91c1c';alertBox.textContent='رابط الاستعادة غير صالح أو انتهى. اطلب رابطًا جديدًا لإكمال التغيير.';}
     }
   }
 
@@ -565,6 +569,7 @@ export function registerAuthActions(app) {
     const confirmPassword = document.getElementById('resetConfirmPassword')?.value?.trim();
     const alertBox = document.getElementById('resetPasswordAlert');
     const btn = document.getElementById('btnSubmitResetPassword');
+    if(!token){if(alertBox){alertBox.style.display='block';alertBox.textContent='رابط الاستعادة غير صالح. اطلب رابطًا جديدًا.';}const again=document.getElementById('resetRequestAgain');if(again)again.style.display='block';return;}
 
     if (!newPassword || !confirmPassword) {
       if (alertBox) {
@@ -599,6 +604,7 @@ export function registerAuthActions(app) {
     try {
       if (btn) { btn.disabled = true; btn.innerText = 'جاري الحفظ...'; }
       await authService.resetPassword(token, newPassword);
+      for(const id of ['resetPasswordToken','resetNewPassword','resetConfirmPassword']){const input=document.getElementById(id);if(input)input.value='';}
       if (alertBox) {
         alertBox.style.display = 'block';
         alertBox.style.background = '#f0fdf4';
@@ -607,7 +613,7 @@ export function registerAuthActions(app) {
       }
       setTimeout(() => {
         this.closeResetPasswordModal();
-        this.renderAuth('login');
+        if(location.pathname.startsWith('/admin'))this.openAdminLogin();else this.renderAuth('login');
       }, 1500);
     } catch (err) {
       if (alertBox) {
@@ -615,6 +621,8 @@ export function registerAuthActions(app) {
         alertBox.style.background = '#fef2f2';
         alertBox.style.color = '#b91c1c';
         alertBox.innerText = err.message || 'فشل تحديث كلمة المرور، قد يكون الرابط منتهي الصلاحية.';
+        alertBox.setAttribute('role','alert');
+        const again=document.getElementById('resetRequestAgain');if(again)again.style.display='block';
       }
     } finally {
       if (btn) { btn.disabled = false; btn.innerText = 'تعيين كلمة المرور والدخول'; }

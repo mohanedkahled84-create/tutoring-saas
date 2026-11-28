@@ -1,5 +1,5 @@
-import { getIcon } from '../utils/icons.js?v=9.99.17';
-import { PREVIEW_CAROUSEL_CSS } from './TeacherPlatformPreview.js?v=9.99.17';
+import { getIcon } from '../utils/icons.js?v=9.99.18';
+import { PREVIEW_CAROUSEL_CSS } from './TeacherPlatformPreview.js?v=9.99.18';
 
 /**
  * Side-by-side YouTube & Video Lessons preview for teachers on Basic/Trial plans.

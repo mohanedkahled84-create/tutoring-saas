@@ -1,7 +1,7 @@
-import { renderLanguageButton } from '../utils/language.js?v=9.99.17';
-import { getIcon } from '../utils/icons.js?v=9.99.17';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.17';
-import { getLocale } from '../utils/locale.js?v=9.99.17';
+import { renderLanguageButton } from '../utils/language.js?v=9.99.18';
+import { getIcon } from '../utils/icons.js?v=9.99.18';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.18';
+import { getLocale } from '../utils/locale.js?v=9.99.18';
 
 export function renderNavbar(user, activeSessionSummary = null) {
   const isAdmin = user?.role === 'admin';

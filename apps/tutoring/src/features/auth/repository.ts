@@ -1,4 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import {updatePasswordForAccessToken} from './passwordRecovery.js';
 import { getScopedSupabaseClient } from "../../supabase.js";
 import {
   LoginResult,
@@ -588,15 +589,12 @@ export class SupabaseAuthRepository implements IAuthRepository {
 
   async requestPasswordReset(email: string, redirectTo?: string): Promise<void> {
     const options = redirectTo ? { redirectTo } : undefined;
-    await this.publicClient.auth.resetPasswordForEmail(email.trim().toLowerCase(), options);
+    const {error}=await this.publicClient.auth.resetPasswordForEmail(email.trim().toLowerCase(), options);
+    if(error)throw new Error('Password reset request failed');
   }
 
   async resetPassword(token: string, newPassword: string): Promise<void> {
-    const userClient = getScopedSupabaseClient(token);
-    const { data, error } = await userClient.auth.updateUser({ password: newPassword });
-    if (error || !data.user) {
-      throw new Error(error?.message || "Password reset failed");
-    }
+    await updatePasswordForAccessToken(token,newPassword);
   }
 
   async changePassword(token: string, email: string, currentPassword: string, newPassword: string): Promise<void> {
