@@ -1,11 +1,11 @@
-import {ADMIN_ROUTES,adminRoutePath} from './AdminWorkspace.js?v=9.99.16';
-import { authService } from '../services/auth.js?v=9.99.16';
-import { request } from '../services/api.js?v=9.99.16';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.16';
-import { getIcon } from '../utils/icons.js?v=9.99.16';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.16';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.16';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.16';
+import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.17';
+import { authService } from '../services/auth.js?v=9.99.17';
+import { request } from '../services/api.js?v=9.99.17';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.17';
+import { getIcon } from '../utils/icons.js?v=9.99.17';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.17';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.17';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.17';
 
 export function renderAuthScreens() {
   return `
@@ -304,6 +304,8 @@ export function registerAuthActions(app) {
     this.resetTenantState();
     const isAdmin=this.user?.role==='admin';
     const isCenter=this.user?.role==='center_owner' || this.user?.account_type==='center';
+    const adminEntry=adminPathRoute(window.location.pathname);
+    if(adminEntry && !isAdmin){this.renderAdminAccess(adminEntry);return;}
     if (!isAdmin && !this.delegation && (this.user?.role === 'owner' || this.user?.role === 'teacher' || !this.user?.role)) {
       const isVerified = await this.ensureTeacherPhoneVerified();
       if (!isVerified) return;
@@ -655,6 +657,11 @@ export function registerAuthActions(app) {
 
       const isAdmin = this.user?.role === 'admin';
       const isCenter = this.user?.role === 'center_owner' || this.user?.account_type === 'center';
+      const adminEntry = adminPathRoute(window.location.pathname);
+      if (adminEntry && !isAdmin) {
+        this.renderAdminAccess(adminEntry);
+        return;
+      }
       const adminRoutes = ADMIN_ROUTES;
       const redirectRoute = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('centrly_redirect_route')) ||
                             (typeof localStorage !== 'undefined' && localStorage.getItem('centrly_redirect_route'));

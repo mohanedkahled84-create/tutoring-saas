@@ -1,23 +1,23 @@
-import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.16';
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.16';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.16';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.16';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.16";
-import { authService } from './services/auth.js?v=9.99.16';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.16';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.16';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.16';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.16';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.16';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.16';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.16';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.16';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.16';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.16';
-import { getIcon } from './utils/icons.js?v=9.99.16';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.16';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.16';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.16';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.17';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.17';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.17';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.17';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.17";
+import { authService } from './services/auth.js?v=9.99.17';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.17';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.17';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.17';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.17';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.17';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.17';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.17';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.17';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.17';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.17';
+import { getIcon } from './utils/icons.js?v=9.99.17';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.17';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.17';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.17';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -154,7 +154,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.16').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.17').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         registerAdminWorkspaceActions(this);
@@ -777,6 +777,8 @@ export class CentrlyApp {
     const requestedAdminRoute =
       (rawRouteParam && adminRoutes.includes(rawRouteParam)) ? rawRouteParam :
       adminPathRoute(cleanPath);
+    const explicitAdminEntry = adminPathRoute(cleanPath) ||
+      (ADMIN_ROUTES.includes(rawRouteParam) && rawRouteParam !== 'activity-logs' ? rawRouteParam : null);
 
     if (!hasToken && !hasCachedSession) {
       if (requestedAdminRoute) {
@@ -784,7 +786,8 @@ export class CentrlyApp {
           sessionStorage.setItem('centrly_redirect_route', requestedAdminRoute);
           localStorage.setItem('centrly_redirect_route', requestedAdminRoute);
         } catch (_) {}
-        this.renderAuth('login');
+        if (explicitAdminEntry) this.openAdminLogin(requestedAdminRoute);
+        else this.renderAuth('login');
         return;
       }
 
@@ -829,6 +832,25 @@ export class CentrlyApp {
       return;
     }
 
+    // A staff session must never silently consume an administrator deep link.
+    // Verify the live role before selecting any cached teacher or admin route.
+    if (explicitAdminEntry) {
+      this.getAppEl().innerHTML = this.renderRouteLoading('admin-dashboard');
+      try {
+        const me = await authService.getProfile();
+        if (!me?.user) throw new Error('Missing profile');
+        this.user = me.user;
+        authService.setUser(this.user);
+      } catch (_) {
+        this.renderAdminAccess(explicitAdminEntry, true);
+        return;
+      }
+      if (!this.isPlatformAdmin(this.user)) {
+        this.renderAdminAccess(explicitAdminEntry);
+        return;
+      }
+    }
+
     // Clean up any lingering view=login or view=signup query params from address bar
     if (urlParams.has('view')) {
       const v = urlParams.get('view');
@@ -843,7 +865,7 @@ export class CentrlyApp {
     }
 
     // Revalidate fresh profile in the background without blocking render or kicking user
-    authService.getProfile().then(me => {
+    if (!explicitAdminEntry) authService.getProfile().then(me => {
       if (me?.user) {
         this.user = { ...this.user, ...me.user };
         authService.setUser(this.user);
@@ -1042,6 +1064,34 @@ export class CentrlyApp {
   }
 
   // ==========================================================================
+  renderAdminAccess(route = 'admin-dashboard', verificationFailed = false) {
+    for (const storage of [localStorage, sessionStorage]) storage.setItem('centrly_redirect_route', route);
+    history.replaceState(null, '', adminRoutePath(route));
+    this._adminEntryRoute = route;
+    const en = getLocale() === 'en';
+    this.getAppEl().innerHTML = `<main id="adminAccessGate" dir="${en?'ltr':'rtl'}" style="min-height:100dvh;background:#f5f7fa;display:grid;place-items:center;padding:24px"><section style="width:100%;max-width:530px;background:white;border:1px solid #e5eaf0;border-radius:16px;padding:32px;color:#24334a;line-height:1.9"><p style="color:#28675e;font-weight:800">Centerly · ${en?'Administration':'إدارة سنترلي'}</p><h1 style="font-size:24px;margin:16px 0">${verificationFailed?(en?'Could not verify your administrator access':'تعذر التحقق من حساب الإدارة'):(en?'Sign in with your administrator account':'ادخل بحساب إدارة سنترلي')}</h1><p>${verificationFailed?(en?'Retry verification or sign in with your administrator account.':'أعد التحقق أو سجّل الدخول بحساب الإدارة.'):(en?'The account currently open is a staff account. This link belongs to Centerly administration.':'الحساب المفتوح حاليًا حساب مدرس أو سنتر. الرابط ده خاص بإدارة سنترلي.')}</p><p style="background:#f4f7f9;padding:12px;border-radius:8px;overflow-wrap:anywhere">${escapeHtml(this.user?.full_name||this.user?.name||this.user?.email||'')}</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><button type="button" class="btn btn-primary" style="min-height:48px" onclick="window.centrlyApp.openAdminLogin()">${en?'Administrator sign-in':'تسجيل دخول الإدارة'}</button>${verificationFailed?`<button type="button" class="btn btn-secondary" style="min-height:48px" onclick="window.centrlyApp.init()">${en?'Retry verification':'إعادة التحقق'}</button>`:''}<button type="button" class="btn btn-secondary" style="min-height:48px" onclick="window.centrlyApp.returnToStaffWorkspace()">${en?'Open current staff account':'فتح حساب المدرس الحالي'}</button></div></section></main>`;
+  }
+
+  openAdminLogin(route = this._adminEntryRoute || adminPathRoute(location.pathname) || 'admin-dashboard') {
+    this._adminEntryRoute = route;
+    for (const storage of [localStorage, sessionStorage]) storage.setItem('centrly_redirect_route', route);
+    history.replaceState(null, '', adminRoutePath(route));
+    this.renderAuth('login');
+    const notice = document.createElement('div');
+    notice.id = 'adminLoginNotice';
+    notice.setAttribute('role', 'status');
+    notice.style.cssText = 'padding:14px 20px;background:#eaf3ef;color:#236357;text-align:center;line-height:1.8';
+    notice.textContent = getLocale()==='en'?'Centerly administrator sign-in — use your administrator account.':'تسجيل دخول إدارة سنترلي — استخدم حساب الأدمن، وليس حساب المدرس.';
+    this.getAppEl().prepend(notice);
+  }
+
+  returnToStaffWorkspace() {
+    for (const storage of [localStorage, sessionStorage]) storage.removeItem('centrly_redirect_route');
+    this._adminEntryRoute = null;
+    history.replaceState(null, '', '/');
+    return this.init();
+  }
+
   async logout() {
     this.stopWhatsAppStatusPolling();
     if (typeof this.stopOmrCamera === 'function') {

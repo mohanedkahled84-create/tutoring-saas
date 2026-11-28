@@ -1,6 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.16";
-import { getIcon } from "../utils/icons.js?v=9.99.16";
-import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.16";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.17";
+import { getIcon } from "../utils/icons.js?v=9.99.17";
+import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.17";
 
 /**
  * Centrly Student Cards Printing Component (DEV-89)

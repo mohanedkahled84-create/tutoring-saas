@@ -21,3 +21,7 @@ The independent administrator workspace starts at `/admin`. Its nine sections ha
 - All automated browser/API writes used fixtures. No WhatsApp messages, financial approvals, or marketing messages were sent by these tests.
 
 Physical phones, live ad attribution, legacy-source quota recovery, and sending through the official platform WhatsApp number are not established by browser emulation.
+
+## 9.99.17 — staff-session entry correction
+
+Administrator links verify the current server profile before consulting the saved staff route. An open teacher/center session stays at the administrator URL and sees an explicit account-choice screen. Choosing administrator sign-in preserves the existing token until a successful sign-in replaces it; entering another non-admin account returns to the gate. Ordinary staff links still use the staff flow. The startup regression now covers an owner account with `homework` saved, wrong-account sign-in, and correct administrator sign-in in Chrome and WebKit.
