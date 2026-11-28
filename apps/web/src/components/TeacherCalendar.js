@@ -1,6 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.14";
-import { getIcon } from "../utils/icons.js?v=9.99.14";
-import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.14';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
+import { getIcon } from "../utils/icons.js?v=9.99.15";
+import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.15';
 
 /**
  * Centrly Teacher Calendar (DEV-89)
@@ -278,7 +278,7 @@ export function renderTeacherCalendar(data = {}) {
       <div class="card" style="margin: 0;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div class="mobile-wrap-row" style="display: flex; align-items: center; gap: 0.5rem;">
               <h2 class="card-title" style="margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 0.5rem;">
                 <span>${getIcon('calendar', 22, 'var(--centrly-blue-700)')}</span>
                 <span>جدول الحصص والتقويم الأكاديمي</span>
@@ -337,7 +337,7 @@ export function renderTeacherCalendar(data = {}) {
             ${(scheduledCount > 0 && recurringCount > 0) || (completedCount > 0 && recurringCount > 0) ? `<span style="display:none;">مجدولة: ${scheduledCount} منتهية: ${completedCount}</span>` : ''}
           </div>
 
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <div class="mobile-filter-row" style="display: flex; gap: 0.5rem; align-items: center;">
             <label style="font-size: 0.8rem; font-weight: 700;">المجموعة:</label>
             <select class="form-input" style="width: auto; padding: 0.3rem 0.6rem; font-size: 0.8rem;" onchange="window.centrlyApp.filterCalendarByGroup(this.value)">
               <option value="all" ${filterGroup === 'all' ? 'selected' : ''}>جميع المجاميع</option>

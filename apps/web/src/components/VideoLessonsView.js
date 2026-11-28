@@ -1,8 +1,8 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.14';
-import { isUserPro } from "../utils/proGating.js?v=9.99.14";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.14";
-import { getIcon } from "../utils/icons.js?v=9.99.14";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.14";
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.15';
+import { isUserPro } from "../utils/proGating.js?v=9.99.15";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
+import { getIcon } from "../utils/icons.js?v=9.99.15";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.15";
 
 /**
  * Centrly Video Lessons Management View
@@ -321,8 +321,8 @@ export function renderVideoLessonsView(
 
         <!-- Filter & Metrics Row -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--centrly-line);">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="font-size: 0.85rem; font-weight: 700; color: var(--centrly-ink);">المجموعة:</span>
+          <div class="mobile-filter-row" style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--centrly-ink); flex-shrink: 0;">المجموعة:</span>
             <select class="form-select" style="width: auto; height: 38px; padding: 0.4rem 2.25rem 0.4rem 0.85rem; font-size: 0.85rem; border-radius: 8px; font-weight: 700; border: 1.5px solid var(--centrly-line, #cbd5e1); background-color: #ffffff; cursor: pointer;" onchange="window.centrlyApp.handleVideoLessonGroupFilter(this.value)">
               <option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>كافة المجاميع الدراسية (${totalVideos} فيديو)</option>
               ${allGroups.map(g => `

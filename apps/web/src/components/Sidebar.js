@@ -1,7 +1,7 @@
-import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.14';
-import { getIcon } from '../utils/icons.js?v=9.99.14';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
-import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.14';
+import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.15';
+import { getIcon } from '../utils/icons.js?v=9.99.15';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
+import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.15';
 
 export function renderSidebar(currentRoute = 'sessions', user = {}, securityState = { hasPin: false, isUnlocked: true }, accessState = null) {
   const locale=getLocale(), t=key=>translate(key,locale);
@@ -173,7 +173,7 @@ export function renderSidebar(currentRoute = 'sessions', user = {}, securityStat
             ${escapeHtml(t(isAdmin ? 'brand.admin' : (isCenterOwner ? 'brand.center' : 'brand.teacher')))}
           </div>
         </div>
-        <button class="mobile-close-btn" onclick="window.centrlyApp.toggleSidebar()" style="display: none; background: transparent; border: none; cursor: pointer; color: var(--centrly-text); padding: 0.25rem;">
+        <button type="button" aria-label="${getLocale()==='en'?'Close menu':'إغلاق القائمة'}" class="mobile-close-btn" onclick="window.centrlyApp.toggleSidebar()" style="display: none; min-width:44px;min-height:44px;align-items:center;justify-content:center;background: transparent; border: none; cursor: pointer; color: var(--centrly-text); padding: 0.25rem;">
           ${getIcon('close', 20)}
         </button>
       </div>

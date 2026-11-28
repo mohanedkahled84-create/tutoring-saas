@@ -1,8 +1,8 @@
 // Actual entry HTML/modules with isolated API fixtures. No real accounts or messages.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
-(async()=>{const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})}),results=[];try{
+(async()=>{const browser=await (process.env.MOBILE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,...(process.env.MOBILE_ENGINE!=='webkit'&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})}),results=[];try{
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),modules=[],calls=[],errors=[];let reads=0, populated=false;
   page.on('pageerror',e=>errors.push(e.message));if(process.env.DEBUG_PORTAL){page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url());});page.on('pageerror',e=>console.log('PAGE',e.message));page.on('console',m=>console.log(m.type(),m.text()));page.on('requestfailed',r=>console.log('FAILED',r.url(),r.failure()));}page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('.js'))modules.push(new URL(r.url()).pathname);});

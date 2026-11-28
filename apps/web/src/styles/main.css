@@ -614,6 +614,19 @@ button.password-toggle-btn:active {
 }
 
 /* Responsive Modal Form Grids & Overflow Control */
+/* Flex content must be allowed to shrink instead of disappearing behind the
+   workspace's horizontal clipping on narrow phones. Tables keep local scrolling. */
+@media (max-width: 1024px) {
+  .content-body :where(div, section, article, form) { min-width: 0; }
+  .content-body :where(h1, h2, h3, p) { overflow-wrap: anywhere; }
+  .content-body .btn { max-width: 100%; white-space: normal; min-height: 44px; }
+  .content-body .badge { max-width: 100%; white-space: normal; }
+  .mobile-wrap-row { flex-wrap: wrap; }
+  .mobile-filter-row { flex-wrap: wrap; max-width: 100%; }
+  .mobile-filter-row select { min-width: 0; max-width: 100%; flex: 1; }
+  .platform-address-input { min-width: 0; width: 100%; }
+}
+
 .modal-form-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

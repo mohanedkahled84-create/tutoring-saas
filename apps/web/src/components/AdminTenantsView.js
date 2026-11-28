@@ -1,5 +1,5 @@
-import { getIcon } from '../utils/icons.js?v=9.99.14';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
+import { getIcon } from '../utils/icons.js?v=9.99.15';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
 
 /**
  * Centrly Superadmin - Tenants Management View
@@ -64,7 +64,7 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
       <div class="card" style="margin: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border: none; border-radius: 16px; padding: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div class="mobile-wrap-row" style="display: flex; align-items: center; gap: 0.5rem;">
               <span>${getIcon('teachers', 24, '#38bdf8')}</span>
               <h2 style="margin: 0; font-size: 1.3rem; font-weight: 900; color: #fff;">
                 إدارة المعلمين والمؤسسات (Tenants Management)

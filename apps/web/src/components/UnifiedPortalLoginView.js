@@ -1,15 +1,15 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.14';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.14';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.14';
-import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.14';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.14';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.14';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.14';
-import { getIcon } from '../utils/icons.js?v=9.99.14';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.14';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.14';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.14';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.15';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.15';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.15';
+import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.15';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.15';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.15';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.15';
+import { getIcon } from '../utils/icons.js?v=9.99.15';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.15';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.15';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.15';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -391,7 +391,7 @@ export function registerUnifiedPortalActions(app) {
 
   app.switchPortalLoginRole = async function switchPortalLoginRole(role) {
     if(role==='parent'){
-      const {mountParentPortal}=await import('../parentPortal.js?v=9.99.14');
+      const {mountParentPortal}=await import('../parentPortal.js?v=9.99.15');
       window.history?.replaceState(null,'','/portal?role=parent');
       await mountParentPortal();return;
     }
@@ -476,7 +476,7 @@ export function registerUnifiedPortalActions(app) {
       }
 
       if(role==='parent'){
-        const {mountParentPortal}=await import('../parentPortal.js?v=9.99.14');
+        const {mountParentPortal}=await import('../parentPortal.js?v=9.99.15');
         window.history?.replaceState(null,'','/portal?role=parent');
         const parent=await mountParentPortal(),form=document.getElementById('portalLoginForm');
         if(form){form.elements.identifier.value=identifier;form.elements.password.value=password;await parent.handlePortalLogin({preventDefault(){}});}return;

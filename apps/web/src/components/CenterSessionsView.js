@@ -1,5 +1,5 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.14";
-import { getIcon } from "../utils/icons.js?v=9.99.14";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
+import { getIcon } from "../utils/icons.js?v=9.99.15";
 
 /**
  * Centrly Center Multi-Sessions & Smart Gate Component
@@ -62,7 +62,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
         </p>
 
         <form id="centerFrontDeskForm" onsubmit="window.centrlyApp.handleCenterFrontDeskScan(event)">
-          <div style="display: flex; gap: 0.75rem; max-width: 650px;">
+          <div class="mobile-wrap-row" style="display: flex; gap: 0.75rem; max-width: 650px;">
             <input 
               type="text" 
               id="centerBarcodeScanInput" 
@@ -160,7 +160,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
                     </div>
                   </div>
 
-                  <div style="display: flex; gap: 0.5rem;">
+                  <div class="mobile-wrap-row" style="display: flex; gap: 0.5rem;">
                     <button class="btn btn-secondary btn-sm" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem;" onclick="window.centrlyApp.viewCenterSessionDetails('${escapeHtml(s.id)}')">
                       ${getIcon('eye', 14)}
                       <span>الكشف والغياب</span>

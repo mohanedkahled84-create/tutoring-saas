@@ -1,5 +1,5 @@
-import { getIcon } from '../utils/icons.js?v=9.99.14';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
+import { getIcon } from '../utils/icons.js?v=9.99.15';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
 
 /**
  * Centrly Superadmin - Outreach & Cold WhatsApp Campaign HQ

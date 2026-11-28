@@ -1,8 +1,8 @@
-import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.14';
-import {localize as t} from '../utils/language.js?v=9.99.14';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.14";
-import { getIcon } from "../utils/icons.js?v=9.99.14";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.14";
+import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.15';
+import {localize as t} from '../utils/language.js?v=9.99.15';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
+import { getIcon } from "../utils/icons.js?v=9.99.15";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.15";
 
 /**
  * Centrly White-Label Platform Builder & Student Engagement Hub
@@ -455,14 +455,14 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
             </button>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px;">
 
             <!-- حجز الرابط المخصص -->
             <div>
               <label style="display: block; font-size: 0.78rem; font-weight: 800; color: #334155; margin-bottom: 5px;">${t('اسم الرابط (Subdomain)','Address (subdomain)')}</label>
               <div style="display: flex; align-items: center; direction: ltr; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; overflow: hidden; height: 38px;">
                 <span style="background: #e2e8f0; color: #475467; font-size: 0.8rem; font-weight: 800; padding: 0 8px; height: 100%; display: flex; align-items: center;">https://</span>
-                <input type="text" id="builderSubdomainInput" value="${escapeHtml(subdomain)}" placeholder="mr-omar"
+                <input type="text" class="platform-address-input" id="builderSubdomainInput" value="${escapeHtml(subdomain)}" placeholder="mr-omar"
                   style="border: none; background: transparent; padding: 0 8px; font-size: 0.85rem; font-weight: 800; color: #0f172a; outline: none; flex: 1; text-align: left;"
                   oninput="window.teacherPlatformActions.handleSubdomainInput(this.value)">
                 <span style="background: #e2e8f0; color: #475467; font-size: 0.8rem; font-weight: 800; padding: 0 8px; height: 100%; display: flex; align-items: center;">.centerly-eg.com</span>

@@ -1,6 +1,6 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.14';
-import {request as ownerRequest} from '../services/api.js?v=9.99.14';
-import {localize as t} from '../utils/language.js?v=9.99.14';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.15';
+import {request as ownerRequest} from '../services/api.js?v=9.99.15';
+import {localize as t} from '../utils/language.js?v=9.99.15';
 
 // Prepared text is transient: no local storage, delivery state or provider call.
 export function mountFollowupReports(host,{groups=[],allowSend=false,request,onFailure=()=>{},initial={}}){

@@ -1,6 +1,6 @@
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
-import { getIcon } from '../utils/icons.js?v=9.99.14';
-import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.14';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.15';
+import { getIcon } from '../utils/icons.js?v=9.99.15';
+import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.15';
 
 /**
  * Camera Scanner & Audio Feedback Suite (DEV-SCAN)
@@ -116,7 +116,8 @@ export function registerCameraScannerActions(app) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHtml);
-    setTimeout(() => {
+    this._cameraStartTimer = setTimeout(() => {
+      this._cameraStartTimer = null;
       this.startCameraScanner(mode);
     }, 100);
   }
@@ -151,6 +152,9 @@ export function registerCameraScannerActions(app) {
   app.startCameraScanner = async function(mode = 'session') {
     unlockAudio();
     const viewport = document.getElementById('centrlyCameraViewport');
+    if (!viewport) return;
+    const requestId = this._cameraStartRequest = (this._cameraStartRequest || 0) + 1;
+    const cancelled = () => this._cameraStartRequest !== requestId || !viewport.isConnected;
     if (typeof Html5Qrcode === 'undefined') {
       if (viewport) {
         viewport.innerHTML = `
@@ -160,6 +164,7 @@ export function registerCameraScannerActions(app) {
         `;
       }
       await this.ensureHtml5QrcodeLoaded();
+      if (cancelled()) return;
     }
 
     if (typeof Html5Qrcode === 'undefined') {
@@ -183,6 +188,7 @@ export function registerCameraScannerActions(app) {
         await this._activeHtml5QrCode.stop().catch(() => {});
         this._activeHtml5QrCode = null;
       }
+      if (cancelled()) return;
       if (this._nativeBarcodeInterval) {
         clearInterval(this._nativeBarcodeInterval);
         this._nativeBarcodeInterval = null;
@@ -233,13 +239,14 @@ export function registerCameraScannerActions(app) {
       };
 
       const scanSuccess = (decodedText) => {
-        this.handleCameraScanDetected(decodedText, mode);
+        if (!cancelled()) this.handleCameraScanDetected(decodedText, mode);
       };
 
       // Try initial camera start with automatic fallback if facingMode isn't available
       try {
         await html5QrCode.start({ facingMode }, config, scanSuccess, () => {});
       } catch (firstErr) {
+        if (cancelled()) { await html5QrCode.stop().catch(() => {}); return; }
         console.warn('Initial camera facingMode failed, retrying fallback:', firstErr);
         const altFacing = facingMode === 'environment' ? 'user' : 'environment';
         try {
@@ -251,8 +258,10 @@ export function registerCameraScannerActions(app) {
           );
           this._cameraFacingMode = altFacing;
         } catch (secondErr) {
+          if (cancelled()) { await html5QrCode.stop().catch(() => {}); return; }
           console.warn('Alternative facingMode failed, querying available cameras:', secondErr);
           const cameras = await Html5Qrcode.getCameras().catch(() => []);
+          if (cancelled()) return;
           if (cameras && cameras.length > 0) {
             const chosenId = cameras[0].id;
             await html5QrCode.start(
@@ -266,6 +275,10 @@ export function registerCameraScannerActions(app) {
           }
         }
       }
+
+      // Permission prompts can outlive the dialog, especially on mobile Safari.
+      // Release a late camera stream before adding timers or processing scans.
+      if (cancelled()) { await html5QrCode.stop().catch(() => {}); return; }
 
       // Mobile Safari / Chrome video attributes & hardware continuous autofocus
       setTimeout(() => {
@@ -428,6 +441,9 @@ export function registerCameraScannerActions(app) {
   }
 
   app.closeCameraScannerModal = async function() {
+    this._cameraStartRequest = (this._cameraStartRequest || 0) + 1;
+    clearTimeout(this._cameraStartTimer);
+    this._cameraStartTimer = null;
     this._cameraTorchOn = false;
     this._cameraZoomLevel = 1.0;
     if (this._nativeBarcodeInterval) {

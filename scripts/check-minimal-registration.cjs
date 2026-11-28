@@ -16,21 +16,22 @@ const types={'.js':'application/javascript','.css':'text/css','.svg':'image/svg+
      const data=req.postData()?JSON.parse(req.postData()):null;requests.push({path:url.pathname,method:req.method(),data});
      if(url.pathname==='/api/auth/signup')return route.fulfill({json:verification?{requires_verification:true}:{user,token:'fixture-token',refresh_token:'fixture-refresh'}});
      if(url.pathname==='/api/auth/verify-email')return data.code==='123456'?route.fulfill({json:{user,token:'fixture-token',refresh_token:'fixture-refresh'}}):route.fulfill({status:400,json:{error:{message:'رمز التحقق غير صحيح'}}});
+     if(url.pathname==='/api/auth/google/options')return route.fulfill({json:{enabled:false}});
      if(url.pathname==='/api/auth/me')return route.fulfill({json:{user}});
      throw Error('Unexpected request '+url.pathname);
     }
     if(url.pathname==='/harness')return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/apps/web/src/styles/tokens.css"><link rel="stylesheet" href="/apps/web/src/styles/main.css"></head><body><div id="app"></div><script>window.__CENTRLY_API_URL__=location.origin+'/api';</script><script type="module">
      import {registerAuthActions} from '/apps/web/src/components/AuthScreens.js';
-     const app={getAppEl:()=>document.getElementById('app'),resetTenantState(){this.students=[];this.groups=[];},restoreCachedData(){},startProactiveSessionRefresher(){this.refresherStarted=true;},startOnboarding(){throw Error('Setup must not run during registration');},renderApp(){this.getAppEl().innerHTML='<main id="completed-dashboard">لوحة التحكم</main>';},async loadRouteData(route){window.loadedRoute=route;},renderLanding(){},openPolicyModal(){}};
+     const app={ensureTeacherPhoneVerified:async()=>true,getAppEl:()=>document.getElementById('app'),resetTenantState(){this.students=[];this.groups=[];},restoreCachedData(){},startProactiveSessionRefresher(){this.refresherStarted=true;},startOnboarding(){throw Error('Setup must not run during registration');},renderApp(){this.getAppEl().innerHTML='<main id="completed-dashboard">لوحة التحكم</main>';},async loadRouteData(route){window.loadedRoute=route;},renderLanding(){},openPolicyModal(){}};
      registerAuthActions(app);window.centrlyApp=app;app.renderAuth('signup');
     </script></body></html>`});
     const file=path.resolve(root,'.'+url.pathname);if(!file.startsWith(root+path.sep))return route.abort();
     try{return route.fulfill({contentType:types[path.extname(file)] || 'application/octet-stream',body:fs.readFileSync(file)});}catch{return route.fulfill({status:404,body:''});}
    });
    await page.goto(origin+'/harness?view=signup');await page.locator('#signupName').waitFor();
-   assert.equal(await page.locator('#signupSubject,#signupContactPhone,#obGroupName').count(),0);
+   assert.equal(await page.locator('#signupContactPhone,#obGroupName').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await page.locator('#signupName').fill(user.full_name);await page.locator('#signupEmail').fill('teacher@example.test');
+   await page.locator('#signupSubject').fill('English');await page.locator('input[name=signupStage][value=secondary]').check();await page.locator('#signupName').fill(user.full_name);await page.locator('#signupEmail').fill('teacher@example.test');
    await page.locator('#signupPhone').fill('٠١٠١٢٣٤٥٦٧٨');await page.locator('#signupPassword').fill('FixturePassword123');
    await page.locator('#signupPasswordConfirm').fill('FixturePassword123');await page.locator('#signupTermsConsent').check();
    await page.locator('#formSignup button[type=submit]').click();
@@ -43,8 +44,8 @@ const types={'.js':'application/javascript','.css':'text/css','.svg':'image/svg+
    assert.equal(await page.locator('#obGroupName').count(),0);
    assert.equal(requests.filter(req=>req.path==='/api/auth/signup').length,1);
    const signup=requests.find(req=>req.path==='/api/auth/signup').data;
-   assert.equal(signup.phone,'01012345678');assert.equal(signup.contact_phone,signup.phone);assert.equal(signup.subject,'');
-   assert.ok(requests.every(req=>['/api/auth/signup','/api/auth/verify-email','/api/auth/me'].includes(req.path)));
+   assert.equal(signup.phone,'01012345678');assert.equal(signup.contact_phone,signup.phone);assert.equal(signup.subject,'English');assert.deepEqual(signup.education_stages,['secondary']);
+   assert.ok(requests.every(req=>['/api/auth/signup','/api/auth/verify-email','/api/auth/me','/api/auth/google/options'].includes(req.path)));
    assert.equal(await page.evaluate(()=>sessionStorage.getItem('centrly_signup_form_data')),null);
    assert.equal(new URL(page.url()).searchParams.has('view'),false);assert.deepEqual(errors,[]);
    results.push({width,verification,dashboardDirect:true,noGroupOrStudentCreation:true,passed:true});await context.close();

@@ -32,9 +32,9 @@ const server=http.createServer(async(req,res)=>{
    await page.goto(`http://127.0.0.1:${server.address().port}/__commercial-test`);await page.waitForFunction(()=>window.ready);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`horizontal overflow ${width}`);
    assert.equal(await page.getByText('باقتك الحالية',{exact:true}).count(),0);
-   await page.locator('.commercial-plan').first().getByRole('button').click();await page.getByRole('dialog').waitFor();
+   await page.evaluate(()=>centrlyApp.commercialShowPlans());await page.locator('.commercial-plan').first().getByRole('button').click();await page.getByRole('dialog').waitFor();
    assert.equal(calls.at(-1).data.kind,'subscribe');assert.equal(calls.at(-1).data.plan_id,'basic_v1');
-   await page.locator('#commercialReference').fill('fixture-transfer');await page.getByRole('button',{name:'تسجيل الدفع للمراجعة'}).click();await page.waitForFunction(()=>centrlyApp.loaded);
+   await page.locator('#commercialReference').fill('fixture-transfer');await page.locator('#commercialReceiptFile').setInputFiles({name:'receipt.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=','base64')});await page.waitForFunction(()=>Boolean(centrlyApp._commercialReceipt));await page.getByRole('button',{name:'تسجيل الدفع للمراجعة'}).click();await page.waitForFunction(()=>centrlyApp.loaded);
    assert.equal(calls.at(-1).data.reference,'fixture-transfer');assert.ok(!('amount' in calls.at(-1).data));
    await page.goto(`http://127.0.0.1:${server.address().port}/__commercial-test?messages=1`);await page.waitForFunction(()=>window.ready);
    await page.getByRole('button',{name:/المحفظة/}).click();

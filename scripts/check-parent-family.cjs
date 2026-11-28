@@ -1,9 +1,9 @@
 // Actual parent browser entry. All API responses are isolated fixtures; no real messages.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await (process.env.MOBILE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,...(process.env.MOBILE_ENGINE!=='webkit'&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  const results=[];
  try{
   for(const width of [320,390,768]){

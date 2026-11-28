@@ -1,11 +1,11 @@
 // Real entry modules, isolated API fixtures; no accounts, logins or messages in production.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root=path.resolve(__dirname,'..'),origin='https://centerly-eg.com',target='https://shiko.centerly-eg.com';
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await (process.env.MOBILE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,...(process.env.MOBILE_ENGINE!=='webkit'&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  try{
   for(const width of [390,1440]){
    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();let destinations=0,accountReads=0;const errors=[],basicPaints=[];

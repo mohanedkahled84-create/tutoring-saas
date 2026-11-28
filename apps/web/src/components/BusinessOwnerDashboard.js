@@ -1,7 +1,7 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.14";
-import { getIcon } from "../utils/icons.js?v=9.99.14";
-import { request } from "../services/api.js?v=9.99.14";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.14";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.15";
+import { getIcon } from "../utils/icons.js?v=9.99.15";
+import { request } from "../services/api.js?v=9.99.15";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.15";
 
 /**
  * Centrly Business Owner & Founder Executive Command Center (HQ)
@@ -297,7 +297,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
             </button>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem;">
             ${pendingProofs.slice(0, 4).map(proof => {
               const tenantName = proof.tenants?.name || proof.tenant_name || 'مؤسسة تعليمية';
               const notesText = proof.admin_notes || proof.notes || '';
@@ -467,11 +467,11 @@ export function renderBusinessOwnerDashboard(data = {}) {
       </div>
 
       <!-- At-Risk Churn Alerts & Promo Codes Row -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
         
         <!-- At-Risk Accounts (Trial Expiring Soon) -->
         <div class="card" style="margin: 0; border: 1px solid #fed7aa; background: #fff; border-radius: 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <div class="mobile-wrap-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: .5rem;">
             <h3 class="card-title" style="font-size: 0.95rem; color: #c2410c; margin: 0; display: flex; align-items: center; gap: 0.35rem; font-weight: 900;">
               ${getIcon('risk', 16, '#c2410c')}
               <span>إشارات خطر الإلغاء وحسابات تنتهي تجربتها قريباً (${atRisk.length})</span>
@@ -502,7 +502,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
 
         <!-- Promo & Gift Codes Banner -->
         <div class="card" style="margin: 0; background: #fff; border: 1.5px solid #dbeafe; border-radius: 14px; padding: 1.15rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <div class="mobile-wrap-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: .5rem;">
             <h3 class="card-title" style="font-size: 0.95rem; font-weight: 900; color: #1e3a8a; margin: 0; display: flex; align-items: center; gap: 0.35rem;">
               ${getIcon('billing', 16, '#2563eb')}
               <span>أكواد الخصم والبروموكود (Promo Codes)</span>

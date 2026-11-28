@@ -1,22 +1,22 @@
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.14';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.14';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.14';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.14";
-import { authService } from './services/auth.js?v=9.99.14';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.14';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.14';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.14';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.14';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.14';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.14';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.14';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.14';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.14';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.14';
-import { getIcon } from './utils/icons.js?v=9.99.14';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.14';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.14';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.14';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.15';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.15';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.15';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.15";
+import { authService } from './services/auth.js?v=9.99.15';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.15';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.15';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.15';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.15';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.15';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.15';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.15';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.15';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.15';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.15';
+import { getIcon } from './utils/icons.js?v=9.99.15';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.15';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.15';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.15';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -153,7 +153,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.14').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.15').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         this.workspaceReady = true;
@@ -2315,10 +2315,10 @@ export class CentrlyApp {
     modalEl.id = 'centrlyCustomModal';
     modalEl.className = 'modal-overlay';
     modalEl.innerHTML = `
-      <div class="modal-dialog" dir="${getLocale()==='en'?'ltr':'rtl'}"${customMaxWidth ? ` style="max-width: ${customMaxWidth};"` : ''}>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="centrlyModalTitle" dir="${getLocale()==='en'?'ltr':'rtl'}"${customMaxWidth ? ` style="max-width: ${customMaxWidth};"` : ''}>
         <div class="modal-header">
-          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--centrly-ink);">${title}</h3>
-          <button class="btn btn-secondary btn-sm" onclick="window.centrlyApp.closeModal()" style="padding: 0.35rem 0.55rem; border: none; cursor: pointer; display: flex; align-items: center;">${getIcon('close', 16, '#64748b')}</button>
+          <h3 id="centrlyModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--centrly-ink);">${title}</h3>
+          <button type="button" aria-label="${getLocale()==='en'?'Close':'إغلاق'}" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.closeModal()" style="min-width:44px;min-height:44px;padding: 0.35rem 0.55rem; border: none; cursor: pointer; display: flex; align-items: center;justify-content:center;">${getIcon('close', 16, '#64748b')}</button>
         </div>
         <div class="modal-body" style="font-size: 0.9rem; line-height: 1.6;">
           ${bodyHtml}
