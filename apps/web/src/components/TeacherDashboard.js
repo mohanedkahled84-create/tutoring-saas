@@ -1,9 +1,9 @@
-import {renderTeacherEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.18';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.18";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.18";
-import { getIcon } from "../utils/icons.js?v=9.99.18";
-import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.18';
-import {getLocale} from '../utils/locale.js?v=9.99.18';
+import {renderTeacherEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.19';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.19";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.19";
+import { getIcon } from "../utils/icons.js?v=9.99.19";
+import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.19';
+import {getLocale} from '../utils/locale.js?v=9.99.19';
 
 /**
  * Centrly Teacher Dashboard
@@ -153,7 +153,7 @@ export function renderTeacherDashboard(
 
   return `
     <style>
-      .earnings-summary{list-style:none;padding:1.25rem;cursor:pointer;border-radius:10px}.earnings-summary::-webkit-details-marker{display:none}.earnings-summary::marker{content:''}.earnings-summary:hover{background:#f8fafc}.earnings-summary:focus-visible{outline:3px solid var(--centrly-ink);outline-offset:3px}.earnings-disclosure{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--centrly-ink);min-height:44px}.earnings-hide{display:none}.earnings-estimate[open] .earnings-show{display:none}.earnings-estimate[open] .earnings-hide{display:inline}.earnings-chevron{display:flex}.earnings-estimate[open] .earnings-chevron{transform:rotate(180deg)}.earnings-breakdown{padding:0 1.25rem 1.25rem;border-top:1px solid var(--centrly-line);overflow-wrap:anywhere;min-width:0}.earnings-breakdown h3{font-size:1rem;margin:20px 0 12px}.earnings-breakdown h4{font-size:.9rem;margin:0 0 6px}.earnings-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:.85rem}.earnings-line strong{max-width:100%;overflow-wrap:anywhere}.earnings-line-total{border-top:1px solid var(--centrly-line);font-weight:800}.earnings-totals{padding:8px 14px;border-radius:10px;background:#f1f5f9}.earnings-group{border:1px solid var(--centrly-line);padding:16px;border-radius:10px;margin-top:12px}.earnings-note,.earnings-assumptions{font-size:.8rem;color:var(--centrly-text);line-height:1.9}.earnings-assumptions{margin-top:20px;background:#f8fafc;padding:16px;border-radius:10px}.earnings-assumptions ul{padding-inline-start:20px;margin:0}.earnings-assumptions li+li{margin-top:6px}@media(max-width:480px){.earnings-line{display:grid;grid-template-columns:minmax(0,1fr)}.earnings-summary{padding:18px}.earnings-breakdown{padding:0 16px 16px}.earnings-group{padding:14px}}
+      .earnings-summary{display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;padding:1.25rem;cursor:pointer;border-radius:10px}.earnings-summary:hover{background:#f8fafc}.earnings-summary:focus-visible{outline:3px solid var(--centrly-ink);outline-offset:3px}.earnings-disclosure{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--centrly-ink);min-height:44px}.earnings-chevron{display:flex}.earnings-breakdown{padding:0 1.25rem 1.25rem;border-top:1px solid var(--centrly-line);overflow-wrap:anywhere;min-width:0}.earnings-breakdown h3{font-size:1rem;margin:20px 0 12px}.earnings-breakdown h4{font-size:.9rem;margin:0 0 6px}.earnings-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:.85rem}.earnings-line strong{max-width:100%;overflow-wrap:anywhere}.earnings-line-total{border-top:1px solid var(--centrly-line);font-weight:800}.earnings-totals{padding:8px 14px;border-radius:10px;background:#f1f5f9}.earnings-group{border:1px solid var(--centrly-line);padding:16px;border-radius:10px;margin-top:12px}.earnings-note,.earnings-assumptions{font-size:.8rem;color:var(--centrly-text);line-height:1.9}.earnings-assumptions{margin-top:20px;background:#f8fafc;padding:16px;border-radius:10px}.earnings-assumptions ul{padding-inline-start:20px;margin:0}.earnings-assumptions li+li{margin-top:6px}@media(max-width:480px){.earnings-line{display:grid;grid-template-columns:minmax(0,1fr)}.earnings-summary{padding:18px}.earnings-breakdown{padding:0 16px 16px}.earnings-group{padding:14px}}
     </style>
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="${en?'ltr':'rtl'}">
       
@@ -220,8 +220,8 @@ export function renderTeacherDashboard(
         </div>
 
         <!-- 2. Estimated Projected Revenue Hero Card -->
-        <details class="card earnings-estimate" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid var(--centrly-blue-700); box-shadow: var(--shadow-sm); border-radius: 12px; padding: 0;">
-          <summary class="earnings-summary" aria-label="${en?'Estimated earnings calculation':'تفاصيل حساب الربح التقديري'}">
+        <section class="card earnings-estimate" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid var(--centrly-blue-700); box-shadow: var(--shadow-sm); border-radius: 12px; padding: 0;">
+          <button type="button" class="earnings-summary" aria-haspopup="dialog" onclick="window.centrlyApp.openEarningsBreakdown(this)" aria-label="${en?'Estimated earnings calculation':'تفاصيل حساب الربح التقديري'}">
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
               <span class="badge badge-blue" style="font-size: 0.75rem; font-weight: 800; padding: 0.25rem 0.6rem;">
@@ -248,10 +248,10 @@ export function renderTeacherDashboard(
               ${en?'Estimated total:':'إجمالي المتوقع:'} <strong style="color: var(--centrly-success);">${displayRev}</strong>
             </div>
           </div>
-          <div class="earnings-disclosure"><span class="earnings-show">${en?'Show calculation details':'اضغط لعرض تفاصيل الحسبة'}</span><span class="earnings-hide">${en?'Hide calculation details':'إخفاء تفاصيل الحسبة'}</span><span class="earnings-chevron" aria-hidden="true">${getIcon('chevronDown',18)}</span></div>
-          </summary>
-          ${renderTeacherEarningsBreakdown({groups:processedGroups,assistants:processedAssistants,revenue:finalMonthlyRevenue,centerCut:totalCenterCut,grossProfit:grossTeacherProfit,assistantSalaries:totalAssistantSalaries,netProfit:finalTeacherProfit,payrollAvailable,hideNumbers:isFinancialHidden,month:currentMonthName,year:currentYearNum},en)}
-        </details>
+          <div class="earnings-disclosure"><span class="earnings-show">${en?'Show calculation details':'اضغط لعرض تفاصيل الحسبة'}</span><span class="earnings-chevron" aria-hidden="true">${getIcon('chevronDown',18)}</span></div>
+          </button>
+          <template class="earnings-breakdown-template">${renderTeacherEarningsBreakdown({groups:processedGroups,assistants:processedAssistants,revenue:finalMonthlyRevenue,centerCut:totalCenterCut,grossProfit:grossTeacherProfit,assistantSalaries:totalAssistantSalaries,netProfit:finalTeacherProfit,payrollAvailable,hideNumbers:isFinancialHidden,month:currentMonthName,year:currentYearNum},en)}</template>
+        </section>
 
       </div>
 
