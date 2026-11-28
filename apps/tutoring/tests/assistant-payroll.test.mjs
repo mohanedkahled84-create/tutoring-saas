@@ -48,7 +48,7 @@ test('monthly legacy rate remains fixed and is not prorated or migrated', () => 
   assert.equal(calculatePay({ salary: '1000', salary_model: 'monthly' }, period).amount, 1000);
 });
 
-test('session pay counts unique ended sessions at this teacher/group in this month', () => {
+test('session pay counts unique planned and completed classes at this teacher/group in this month', () => {
   const assistant = { status: 'active', salary_model: 'per_session', salary: 70.25, teacher_id: 't1', group_id: 'g1', pay_start_date: '2026-11-03' };
   const session = { id: 's1', group_id: 'g1', teacher_id: 't1', session_date: '2026-11-03', status: 'ended' };
   const rows = [session, session, { ...session, id: 's2' },
@@ -58,8 +58,8 @@ test('session pay counts unique ended sessions at this teacher/group in this mon
     { ...session, id: 'otherGroup', group_id: 'g2' },
     { ...session, id: 'cancelled', status: 'cancelled' },
     { ...session, id: 'scheduled', status: 'scheduled' }];
-  assert.equal(calculatePay(assistant, period, rows).units, 2);
-  assert.equal(calculatePay(assistant, period, rows).amount, 140.5);
+  assert.equal(calculatePay(assistant, period, rows).units, 3);
+  assert.equal(calculatePay(assistant, period, rows).amount, 210.75);
 });
 
 test('invalid rates, dates, schedules and models are rejected instead of silently saved as zero', () => {
@@ -83,15 +83,15 @@ test('editing other fields retains configured daily schedule and supports explic
 test('paginated session reads are tenant scoped, cover more than API cap and surface failures', async () => {
   const calls = [];
   const db = { from(table) {
-    assert.equal(table, 'sessions');
-    const q = { select() { return q; }, eq(...args) { calls.push(args); return q; }, gte() { return q; }, lte() { return q; }, order() { return q; }, async range(start) {
-      return { data: Array.from({ length: start === 0 ? 500 : 1 }, (_, i) => ({ id: `s${start + i}`, session_date: '2026-11-01', status: 'ended' })), error: null };
+    assert.ok(['sessions','groups'].includes(table));
+    const q = { select() { return q; }, eq(...args) { calls.push(args); return q; }, or() { return q; }, gte() { return q; }, lte() { return q; }, order() { return q; }, async range(start) {
+      return { data: table==='groups'?[]:Array.from({ length: start === 0 ? 500 : 1 }, (_, i) => ({ id: `s${start + i}`, session_date: '2026-11-01', status: 'ended' })), error: null };
     } }; return q;
   } };
   const [row] = await attachPayroll(db, 'tenant-a', [{ status: 'active', salary_model: 'per_session', salary: 1 }], period);
   assert.equal(row.payroll.amount, 501);
   assert.ok(calls.some(a => a[0] === 'tenant_id' && a[1] === 'tenant-a'));
-  const bad = { from() { const q = { select() { return q; }, eq() { return q; }, gte() { return q; }, lte() { return q; }, order() { return q; }, range() { return { error: new Error('unavailable') }; } }; return q; } };
+  const bad = { from() { const q = { select() { return q; }, eq() { return q; }, or() { return q; }, gte() { return q; }, lte() { return q; }, order() { return q; }, range() { return { error: new Error('unavailable') }; } }; return q; } };
   await assert.rejects(attachPayroll(bad, 'tenant-a', [{ status: 'active', salary_model: 'per_session' }], period), /unavailable/);
 });
 
@@ -138,4 +138,50 @@ test('permission page names match teacher navigation, with distinct quiz setup a
  const sidebar=renderSidebar('sessions',{role:'teacher'});for(const key of ['groups','students','sessions','attendance','homework','materials','quizzes','grades','reports'])assert.ok(sidebar.includes(teacherPageTitles[key]),key);
  for(const [key,label] of assistantPages)assert.equal(label,teacherPageTitles[key]);
  const html=renderAssistantAccessFields('test');assert.match(html,/إعداد الكويز/);assert.match(html,/رصد درجات الكويزات/);
+});
+
+
+test('monthly planned class pay expands actual weekdays, excludes cancellations and moves pay to the new month',async()=>{
+ const {plannedMonthSessions}=await import('../dist/features/assistants/plannedSessions.js');
+ const group={id:'g1',name:'أحد وأربعاء',teacher_id:'t1',day_of_week:'الأحد / الأربعاء',created_at:'2026-01-01'};
+ const a={salary_model:'per_session',salary:250,teacher_id:'t1',group_id:'g1'};
+ const basic=plannedMonthSessions([group],[],period);
+ assert.equal(basic.length,9,'November 2026 has five Sundays and four Wednesdays');
+ assert.equal(calculatePay(a,period,basic).amount,2250);
+ const saved=[
+  {id:'cancelled',group_id:'g1',teacher_id:'t1',session_date:'2026-11-01',status:'cancelled'},
+  {id:'moved',group_id:'g1',teacher_id:'t1',session_date:'2026-11-04',rescheduled_to_date:'2026-12-02',status:'rescheduled'},
+  {id:'ended',group_id:'g1',teacher_id:'t1',session_date:'2026-11-08',status:'ended'},
+  {id:'extra',group_id:'g1',teacher_id:'t1',session_date:'2026-11-09',status:'scheduled',is_extra:true},
+ ];
+ const planned=plannedMonthSessions([group],saved,period);
+ assert.equal(planned.length,8);const pay=calculatePay(a,period,planned);
+ assert.equal(pay.amount,2000);assert.equal(pay.basis,'scheduled_sessions');
+ assert.ok(!pay.sessions.some(s=>s.id==='cancelled' || s.id==='moved'));
+ assert.equal(pay.sessions.filter(s=>s.session_date==='2026-11-08').length,1,'Saved class replaces its weekly placeholder');
+ const next=plannedMonthSessions([group],saved,payPeriod(12,2026));
+ assert.ok(next.some(s=>s.id==='moved' && s.session_date==='2026-12-02'));
+ assert.equal(calculatePay({...a,pay_start_date:'2026-11-15'},period,planned).units,5);
+ assert.equal(calculatePay({...a,access:{all_groups:false,group_ids:['other']}},period,planned).amount,0);
+});
+
+test('moved classes suppress their old date even after starting; extra cancellation does not cancel the regular class',async()=>{
+ const {plannedMonthSessions}=await import('../dist/features/assistants/plannedSessions.js');
+ const group={id:'g1',day_of_week:'الأحد'};
+ const planned=plannedMonthSessions([group],[
+  {id:'moved-started',group_id:'g1',original_session_date:'2026-11-01',session_date:'2026-11-02',status:'ended'},
+  {id:'cancelled-extra',group_id:'g1',session_date:'2026-11-08',status:'cancelled',is_extra:true},
+ ],period);
+ assert.equal(planned.length,5);assert.ok(!planned.some(s=>s.session_date==='2026-11-01'));
+ assert.ok(planned.some(s=>s.session_date==='2026-11-02'));assert.ok(planned.some(s=>s.session_date==='2026-11-08'));
+});
+
+
+test('a missing weekly timetable makes only the affected per-session payroll unavailable',()=>{
+ const a={salary_model:'per_session',salary:250,access:{all_groups:false,group_ids:['missing']}};
+ const missing=[{id:'missing',name:'بدون مواعيد'}];
+ const result=calculatePay(a,period,[],missing);
+ assert.equal(result.available,false);assert.equal(assistantPay({...a,payroll:result},period).available,false);
+ assert.equal(calculatePay({...a,access:{all_groups:false,group_ids:['other']}},period,[],missing).available,true);
+ assert.equal(calculatePay({...a,salary_model:'monthly'},period,[],missing).amount,250);
 });

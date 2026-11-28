@@ -1,5 +1,5 @@
-import { getIcon } from '../utils/icons.js?v=9.99.12';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.12';
+import { getIcon } from '../utils/icons.js?v=9.99.13';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.13';
 
 /**
  * Centrly Superadmin - Tenants Management View

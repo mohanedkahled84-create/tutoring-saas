@@ -1,8 +1,8 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.12';
-import { isUserPro } from "../utils/proGating.js?v=9.99.12";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.12";
-import { getIcon } from "../utils/icons.js?v=9.99.12";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.12";
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.13';
+import { isUserPro } from "../utils/proGating.js?v=9.99.13";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.13";
+import { getIcon } from "../utils/icons.js?v=9.99.13";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.13";
 
 /**
  * Centrly Video Lessons Management View
