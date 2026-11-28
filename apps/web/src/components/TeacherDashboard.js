@@ -1,9 +1,9 @@
-import {renderTeacherEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.19';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.19";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.19";
-import { getIcon } from "../utils/icons.js?v=9.99.19";
-import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.19';
-import {getLocale} from '../utils/locale.js?v=9.99.19';
+import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.20';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.20";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.20";
+import { getIcon } from "../utils/icons.js?v=9.99.20";
+import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.20';
+import {getLocale} from '../utils/locale.js?v=9.99.20';
 
 /**
  * Centrly Teacher Dashboard
@@ -127,7 +127,10 @@ export function renderTeacherDashboard(
   const hasActualEarnings = Boolean(actualEarnings && Array.isArray(actualEarnings.sessions) && ['actual_revenue','actual_center_cut','actual_teacher_net','completed_sessions_count','total_attended_students'].every(key => typeof actualEarnings[key] === 'number' && Number.isFinite(actualEarnings[key])));
   const actualRevenue = Number(actualEarnings?.actual_revenue || 0);
   const actualCenterCut = Number(actualEarnings?.actual_center_cut || 0);
-  const actualTeacherNet = Number(actualEarnings?.actual_teacher_net || 0);
+  const teacherShareBeforeAssistants = Number(actualEarnings?.actual_teacher_net || 0);
+  // The session endpoint includes center deductions only; monthly assistant dues
+  // are applied once here, using the payroll period validated above.
+  const actualTeacherNet = teacherShareBeforeAssistants - totalAssistantSalaries;
   const completedSessionsCount = Number(actualEarnings?.completed_sessions_count || 0);
   const totalAttendedStudents = Number(actualEarnings?.total_attended_students || 0);
   const completedSessions = hasActualEarnings ? actualEarnings.sessions : [];
@@ -149,11 +152,11 @@ export function renderTeacherDashboard(
   // Actual financial displays
   const displayActualRev = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : `${actualRevenue.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
   const displayActualCenterCut = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : `${actualCenterCut.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
-  const displayActualTeacherNet = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : `${actualTeacherNet.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
+  const displayActualTeacherNet = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : !payrollAvailable ? (en?'Unavailable':'غير متاح') : `${actualTeacherNet.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
 
   return `
     <style>
-      .earnings-summary{display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;padding:1.25rem;cursor:pointer;border-radius:10px}.earnings-summary:hover{background:#f8fafc}.earnings-summary:focus-visible{outline:3px solid var(--centrly-ink);outline-offset:3px}.earnings-disclosure{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--centrly-ink);min-height:44px}.earnings-chevron{display:flex}.earnings-breakdown{padding:0 1.25rem 1.25rem;border-top:1px solid var(--centrly-line);overflow-wrap:anywhere;min-width:0}.earnings-breakdown h3{font-size:1rem;margin:20px 0 12px}.earnings-breakdown h4{font-size:.9rem;margin:0 0 6px}.earnings-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:.85rem}.earnings-line strong{max-width:100%;overflow-wrap:anywhere}.earnings-line-total{border-top:1px solid var(--centrly-line);font-weight:800}.earnings-totals{padding:8px 14px;border-radius:10px;background:#f1f5f9}.earnings-group{border:1px solid var(--centrly-line);padding:16px;border-radius:10px;margin-top:12px}.earnings-note,.earnings-assumptions{font-size:.8rem;color:var(--centrly-text);line-height:1.9}.earnings-assumptions{margin-top:20px;background:#f8fafc;padding:16px;border-radius:10px}.earnings-assumptions ul{padding-inline-start:20px;margin:0}.earnings-assumptions li+li{margin-top:6px}@media(max-width:480px){.earnings-line{display:grid;grid-template-columns:minmax(0,1fr)}.earnings-summary{padding:18px}.earnings-breakdown{padding:0 16px 16px}.earnings-group{padding:14px}}
+      .earnings-summary,.financial-details-trigger{display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;padding:1.25rem;cursor:pointer;border-radius:10px}.earnings-summary:hover,.financial-details-trigger:hover{background:#f8fafc}.earnings-summary:focus-visible,.financial-details-trigger:focus-visible{outline:3px solid var(--centrly-ink);outline-offset:3px}.earnings-disclosure{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--centrly-ink);min-height:44px}.earnings-chevron{display:flex}.earnings-breakdown{padding:0 1.25rem 1.25rem;border-top:1px solid var(--centrly-line);overflow-wrap:anywhere;min-width:0}.earnings-breakdown h3{font-size:1rem;margin:20px 0 12px}.earnings-breakdown h4{font-size:.9rem;margin:0 0 6px}.earnings-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:.85rem}.earnings-line strong{max-width:100%;overflow-wrap:anywhere}.earnings-line-total{border-top:1px solid var(--centrly-line);font-weight:800}.earnings-totals{padding:8px 14px;border-radius:10px;background:#f1f5f9}.earnings-group{border:1px solid var(--centrly-line);padding:16px;border-radius:10px;margin-top:12px}.earnings-note,.earnings-assumptions{font-size:.8rem;color:var(--centrly-text);line-height:1.9}.earnings-assumptions{margin-top:20px;background:#f8fafc;padding:16px;border-radius:10px}.earnings-assumptions ul{padding-inline-start:20px;margin:0}.earnings-assumptions li+li{margin-top:6px}@media(max-width:480px){.earnings-line{display:grid;grid-template-columns:minmax(0,1fr)}.earnings-summary{padding:18px}.earnings-breakdown{padding:0 16px 16px}.earnings-group{padding:14px}}
     </style>
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="${en?'ltr':'rtl'}">
       
@@ -190,14 +193,14 @@ export function renderTeacherDashboard(
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
         
         <!-- 1. Actual Realized Profit Hero Card -->
-        <div class="card" style="margin: 0; background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #fff; border: 1px solid #059669; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.25); border-radius: 12px; padding: 1.25rem;">
+        <section class="card earnings-estimate monthly-earnings-card" style="margin: 0; background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #fff; border: 1px solid #059669; box-shadow: 0 4px 14px rgba(4, 120, 87, 0.25); border-radius: 12px; padding: 0;"><button type="button" class="financial-details-trigger" aria-haspopup="dialog" data-popup-title="${en?'Monthly net earnings':'تفاصيل صافي الشهر'}" onclick="window.centrlyApp.openEarningsBreakdown(this)">
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
               <span class="badge" style="background: rgba(255,255,255,0.22); color: #ecfdf5; font-size: 0.75rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 6px;">
                 ${en?'Attendance value ·':'قيمة الحضور • شهر'} ${escapeHtml(currentMonthName)} ${currentYearNum}
               </span>
               <div style="font-size: 1.05rem; font-weight: 800; color: #a7f3d0; margin-top: 0.6rem;">
-                ${en?'Estimated teacher earnings':'صافي الاستحقاق التقديري للمدرس'}
+                ${en?'Monthly net after assistant dues':'صافي الشهر بعد مستحقات المساعدين'}
               </div>
             </div>
             <div style="background: rgba(255,255,255,0.18); padding: 0.6rem; border-radius: 10px; display: flex; align-items: center;">
@@ -205,7 +208,7 @@ export function renderTeacherDashboard(
             </div>
           </div>
 
-          <div style="font-size: 2.3rem; font-weight: 900; color: #ffffff; margin-top: 0.75rem; letter-spacing: -0.5px; font-family: monospace;">
+          <div class="actual-month-net" style="font-size: 2.3rem; font-weight: 900; color: #ffffff; margin-top: 0.75rem; letter-spacing: -0.5px; font-family: monospace;">
             ${displayActualTeacherNet}
           </div>
 
@@ -217,7 +220,9 @@ export function renderTeacherDashboard(
               ${en?'Attendance value:':'قيمة الحضور:'} <strong>${displayActualRev}</strong>
             </div>
           </div>
-        </div>
+          <div class="earnings-disclosure" style="color:#d1fae5">${en?'View monthly calculation':'عرض حسبة الشهر'} ${getIcon('chevronDown',18)}</div></button>
+          <template class="earnings-breakdown-template">${renderMonthlyEarningsBreakdown({attendanceRevenue:actualRevenue,centerCut:actualCenterCut,beforeAssistants:teacherShareBeforeAssistants,assistantSalaries:totalAssistantSalaries,netProfit:actualTeacherNet,payrollAvailable,hasActualEarnings,hideNumbers:isFinancialHidden,assistants:processedAssistants,month:currentMonthName,year:currentYearNum},en)}</template>
+        </section>
 
         <!-- 2. Estimated Projected Revenue Hero Card -->
         <section class="card earnings-estimate" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid var(--centrly-blue-700); box-shadow: var(--shadow-sm); border-radius: 12px; padding: 0;">
@@ -273,7 +278,7 @@ export function renderTeacherDashboard(
         </div>
 
         <!-- Assistant Salaries -->
-        <div class="card" style="margin: 0; background: #fff; border-top: 4px solid #e11d48;">
+        <section class="card earnings-estimate assistant-dues-card" style="margin: 0; background: #fff; border-top: 4px solid #e11d48;padding:0;"><button type="button" class="financial-details-trigger" aria-haspopup="dialog" data-popup-title="${en?'Assistant dues calculation':'حسبة مستحقات المساعدين'}" onclick="window.centrlyApp.openEarningsBreakdown(this)">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.8rem; color: var(--centrly-text); font-weight: 700;">${en?'Assistant compensation':'مرتبات ومستحقات المساعدين'}</span>
             <span style="color: #e11d48;">${getIcon('assistants', 20)}</span>
@@ -282,9 +287,11 @@ export function renderTeacherDashboard(
             ${displayAssistants}
           </div>
           <div style="font-size: 0.75rem; color: var(--centrly-text); margin-top: 0.35rem;">
-            ${payrollAvailable ? (en?'Deducted':'مخصومة') : (en?'Reload payroll data':'أعد تحميل بيانات المرتبات')} (${processedAssistants.length} ${en?'active assistants':'مساعد نشط'})
+            ${payrollAvailable ? (en?'Deducted from monthly net':'خصم من صافي الشهر') : (en?'Reload payroll data':'أعد تحميل بيانات المرتبات')} (${processedAssistants.length} ${en?'active assistants':'مساعد نشط'})
           </div>
-        </div>
+          <div class="earnings-disclosure">${en?'View salary calculation':'عرض حسبة المرتب'} ${getIcon('chevronDown',18)}</div></button>
+          <template class="earnings-breakdown-template"><section class="earnings-breakdown">${renderAssistantDuesDetails(processedAssistants,currentMonthName,currentYearNum,isFinancialHidden,en)}</section></template>
+        </section>
 
         <!-- Active Students -->
         <div class="card" style="margin: 0; background: #fff; border-top: 4px solid #6366f1;">

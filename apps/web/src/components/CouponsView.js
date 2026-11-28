@@ -1,6 +1,6 @@
-import { getIcon } from '../utils/icons.js?v=9.99.19';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.19';
-import { request } from '../services/api.js?v=9.99.19';
+import { getIcon } from '../utils/icons.js?v=9.99.20';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.20';
+import { request } from '../services/api.js?v=9.99.20';
 
 /**
  * Centrly Promo & Discount Codes Management View
