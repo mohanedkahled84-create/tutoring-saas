@@ -1,11 +1,11 @@
-import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.20';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.20';
-import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.20';
-import { getIcon } from '../utils/icons.js?v=9.99.20';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.20';
-import { request } from '../services/api.js?v=9.99.20';
-import { authService } from '../services/auth.js?v=9.99.20';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.20';
+import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.21';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.21';
+import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.21';
+import { getIcon } from '../utils/icons.js?v=9.99.21';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.21';
+import { request } from '../services/api.js?v=9.99.21';
+import { authService } from '../services/auth.js?v=9.99.21';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.21';
 
 /**
  * Centrly Teacher Settings & Account Management View

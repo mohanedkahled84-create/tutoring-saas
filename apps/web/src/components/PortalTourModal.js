@@ -1,4 +1,4 @@
-import { getIcon } from "../utils/icons.js?v=9.99.20";
+import { getIcon } from "../utils/icons.js?v=9.99.21";
 
 /**
  * Centrly Interactive Coachmark Tour (v6.0.0)

@@ -1,5 +1,5 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.20";
-import { getIcon } from "../utils/icons.js?v=9.99.20";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.21";
+import { getIcon } from "../utils/icons.js?v=9.99.21";
 
 /**
  * Centrly Message Logs & Delivery Status View (DEV-16 DEV-TDB.3 & DEV-ATN.3)
