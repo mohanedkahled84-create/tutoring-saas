@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { app } from "../dist/app.js";
+import {supabasePublic} from '../dist/supabase.js';
 import { isValidEgyptianPhone, normalizePhoneNumber, generateBarcodeSheetPdf } from "../dist/features/students/index.js";
 
 let server;
@@ -43,6 +44,10 @@ test("DEV-39: Billing status endpoint requires authentication", async () => {
 // ========================================================
 
 test("DEV-41: Forgot password endpoint handles email gracefully", async () => {
+  // Email delivery is isolated; a blocked provider must not be mistaken for success.
+  const original=supabasePublic.auth.resetPasswordForEmail;
+  supabasePublic.auth.resetPasswordForEmail=async email=>{assert.equal(email,'teacher-test@example.com');return {data:{},error:null};};
+  try {
   const res = await fetch(`${baseUrl}/api/auth/forgot-password`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -51,6 +56,7 @@ test("DEV-41: Forgot password endpoint handles email gracefully", async () => {
   assert.equal(res.status, 200);
   const json = await res.json();
   assert.ok(json.message.includes("password recovery link"));
+  } finally {supabasePublic.auth.resetPasswordForEmail=original;}
 });
 
 test("DEV-41: Reset password endpoint rejects weak passwords", async () => {
