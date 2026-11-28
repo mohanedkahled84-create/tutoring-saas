@@ -41,6 +41,8 @@ export interface BatchPortalDispatchResult {
   daily_limit: number;
   remaining_today: number;
   is_template_pending: boolean;
+  skipped_existing?: number;
+  recipient_summary?: Record<'student'|'parent',{requested:number;queued:number;skipped_existing:number}>;
   message: string;
 }
 
@@ -225,8 +227,19 @@ export class MetaCloudService {
     }
 
     // 3. Persist all in queue database
-    const enqueued = await this.preparePortalItems(await this.repository.enqueueItems([...immediateItems, ...queuedItems]));
-    if(!enqueued.length)return {total_students:students.length,total_messages:0,sent_today:0,queued_tomorrow:0,daily_limit:this.dailyLimit,remaining_today:remainingQuota,is_template_pending:false,message:'تم استخدام الإرسال الأول لهذه الأرقام؛ إعادة الإرسال من نافذة واتساب فقط.'};
+    const persisted=await this.repository.enqueueItems([...immediateItems, ...queuedItems]);
+    const enqueued = await this.preparePortalItems(persisted);
+    const recipientSummary=Object.fromEntries((['student','parent'] as const).map(role=>{
+      const requested=itemsToEnqueue.filter(item=>item.recipient_type===role).length;
+      const queued=persisted.filter(item=>item.recipient_type===role).length;
+      return [role,{requested,queued,skipped_existing:Math.max(0,requested-queued)}];
+    })) as Record<'student'|'parent',{requested:number;queued:number;skipped_existing:number}>;
+    const skippedExisting=recipientSummary.student.skipped_existing+recipientSummary.parent.skipped_existing;
+    const recipientMessage=(['student','parent'] as const).filter(role=>recipientSummary[role].requested>0).map(role=>{
+      const counts=recipientSummary[role];
+      return `${role==='student'?'رسائل الطلاب':'رسائل أولياء الأمور'}: ${counts.queued} جرى تجهيزها${counts.skipped_existing?`، و${counts.skipped_existing} لم تُجهّز لوجود إرسال سابق مسجّل أو طلب مكرر`:''}.`;
+    }).join(' ');
+    if(!enqueued.length)return {total_students:students.length,total_messages:persisted.length,sent_today:0,queued_tomorrow:persisted.length,daily_limit:this.dailyLimit,remaining_today:remainingQuota,is_template_pending:false,skipped_existing:skippedExisting,recipient_summary:recipientSummary,message:`${persisted.length?'حُفظت الرسائل وتنتظر اكتمال بيانات المنصة قبل الإرسال.':'لم تُجهّز رسائل جديدة؛ راجع الإرسال السابق أو شارك من نافذة واتساب.'} ${recipientMessage} تسجيل الإرسال السابق لا يؤكد وصول الرسالة.`};
 
     // Check only the template required by each recipient.
     const statuses = await this.gateway.getTemplateStatuses();
@@ -249,7 +262,7 @@ export class MetaCloudService {
     return {total_students:students.length,total_messages:enqueued.length,sent_today:0,
       scheduled_today:ready.length,queued_tomorrow:waiting,queued_pending:waiting,
       daily_limit:this.dailyLimit,remaining_today:Math.max(0,remainingQuota-ready.length),
-      is_template_pending:blocked.length>0,message};
+      is_template_pending:blocked.length>0,skipped_existing:skippedExisting,recipient_summary:recipientSummary,message:`${message} ${recipientMessage}${skippedExisting?' تسجيل الإرسال السابق لا يؤكد وصول الرسالة.':''}`};
   }
 
   /**

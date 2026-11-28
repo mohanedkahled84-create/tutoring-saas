@@ -610,6 +610,8 @@ studentsRouter.post("/batch-send-dual-portal-links", async (req: AuthenticatedRe
         daily_limit: metaResult.daily_limit,
         remaining_today: metaResult.remaining_today,
         is_template_pending: metaResult.is_template_pending,
+        skipped_existing: metaResult.skipped_existing || 0,
+        recipient_summary: metaResult.recipient_summary,
         message: metaResult.message,
       });
       return;

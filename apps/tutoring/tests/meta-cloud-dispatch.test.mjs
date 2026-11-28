@@ -146,6 +146,17 @@ test('pending parent template does not block approved student welcome', async ()
  await new Promise(r=>setTimeout(r,20));assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly']);
 });
 
+test('an existing parent welcome cannot disappear silently when a new student welcome is queued',async()=>{
+ const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
+ await service.dispatchBatchPortalLinks({tenant_id:'teacher',students:[{student_id:'older-child',student_name:'Older child',parent_phone:'01022222222'}],pacingDelayMs:0});
+ await new Promise(resolve=>setTimeout(resolve,20));
+ const result=await service.dispatchBatchPortalLinks({tenant_id:'teacher',students:[{student_id:'new-child',student_name:'New child',student_phone:'01011111111',parent_phone:'01022222222'}],pacingDelayMs:0});
+ assert.equal(result.total_messages,1);assert.equal(result.skipped_existing,1);
+ assert.deepEqual(result.recipient_summary.student,{requested:1,queued:1,skipped_existing:0});
+ assert.deepEqual(result.recipient_summary.parent,{requested:1,queued:0,skipped_existing:1});
+ assert.match(result.message,/رسائل أولياء الأمور: 0/);assert.match(result.message,/إرسال سابق مسجّل/);assert.match(result.message,/لا يؤكد وصول/);
+});
+
 test('unused parent template does not delay student-only dispatch', async () => {
  const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway();
  gateway.getTemplateStatuses=async()=>({centerly:'APPROVED',centerly_student:'PENDING'});
