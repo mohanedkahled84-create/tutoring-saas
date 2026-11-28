@@ -104,7 +104,7 @@ export async function readNativeCrm(db: SupabaseClient) {
   };
 }
 export async function createNativeLead(db: SupabaseClient, actor: string, body: unknown) {
-  const value = { ...fields(body, true), created_by: actor };
+  const value: Record<string, unknown> = { ...fields(body, true), created_by: actor };
   const { data, error } = await db.from("admin_crm_leads").insert(value).select(columns).single();
   if (error?.code === "23505") return { success: true, id: value.id };
   if (error) throw new OutreachError("تعذر إضافة العميل. بياناتك محفوظة في النموذج؛ أعد المحاولة.");
