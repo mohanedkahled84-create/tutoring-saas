@@ -1,5 +1,5 @@
-import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.23';
-import {getIcon} from '../utils/icons.js?v=9.99.23';
+import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.24';
+import {getIcon} from '../utils/icons.js?v=9.99.24';
 
 export function pendingAttendance(summary,students=[]){
  if(!summary)return null;

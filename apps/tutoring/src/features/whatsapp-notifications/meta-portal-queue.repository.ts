@@ -55,7 +55,7 @@ export interface IMetaPortalQueueRepository {
 export class SupabaseMetaPortalQueueRepository implements IMetaPortalQueueRepository {
   async getPortalMessageLinks(tenantId:string):Promise<PortalMessageLinks>{
     const [destination,subject]=await Promise.all([currentPortalDestination(this.db,tenantId),currentPortalSubject(this.db,tenantId)]);
-    return {...portalAccessLinks(destination),branded:!!destination.presentation,subject};
+    return {...portalAccessLinks(destination,tenantId),branded:!!destination.presentation,subject};
   }
   async claimOnboardingSend(id:string,dailyLimit=250):Promise<boolean>{const {data,error}=await this.db.rpc('portal_onboarding_claim_queue_limited',{p_queue_id:id,p_daily_limit:dailyLimit});if(error)throw new Error('تعذر تأكيد الإرسال الأول');return data===true;}
   constructor(

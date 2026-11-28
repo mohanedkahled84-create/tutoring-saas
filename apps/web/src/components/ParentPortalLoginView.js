@@ -1,13 +1,13 @@
-import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.23';
+import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.24';
 const BRAND_KEY='centrly_parent_public_brand_v1';
 export function getParentBranding() {
-  try { const record=JSON.parse(localStorage.getItem(BRAND_KEY));return record?.origin===location.origin ? record.presentation : null; } catch { return null; }
+  try { const record=JSON.parse(localStorage.getItem(BRAND_KEY)),scope=new URLSearchParams(location.search).get('teacher') || null;return record?.origin===location.origin && (record.teacher || null)===scope ? record.presentation : null; } catch { return null; }
 }
 export function saveParentBranding(presentation) {
   try {
     localStorage.setItem('centrly_portal_entry_role','parent');
     const publicBrand=presentation ? Object.fromEntries(['display_title','theme_preset','custom_primary_color','subdomain'].filter(key=>typeof presentation[key]==='string').map(key=>[key,presentation[key]])) : null;
-    localStorage.setItem(BRAND_KEY,JSON.stringify({origin:location.origin,presentation:publicBrand}));
+    localStorage.setItem(BRAND_KEY,JSON.stringify({origin:location.origin,teacher:new URLSearchParams(location.search).get('teacher') || null,presentation:publicBrand}));
   } catch {}
 }
 export function renderParentPortalLogin(error='',presentation=null,family=false) {

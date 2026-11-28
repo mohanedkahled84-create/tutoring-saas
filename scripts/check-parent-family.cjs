@@ -27,14 +27,13 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
       if(mode==='unauthorized' || revoked){status=401;data={error:{message:'انتهت جلسة حساب الأسرة'}};}
       else if(mode==='offline'){status=503;data={error:{message:'تعذر الاتصال'}};}
       else{
-       const id=body.get('student_id') || directory[0]?.id;
-       if(id && !directory.some(s=>s.id===id)){status=403;data={error:{message:'المتابعة غير مرتبطة'}};}
-       else if(id==='child-c' && requestOrigin===origin)data={students:directory,selected_id:id,expires_at,destination:{origin:target,ticket}};
-       else if(id!=='child-c' && requestOrigin===target)data={students:directory,selected_id:id,expires_at,destination:{origin,ticket}};
-       else{data=payload(id);lastSelection=id;}
+       const visible=directory.filter(s=>(requestOrigin===origin || s.tenant_id==='tenant-b') && (!body.get('tenant_id') || s.tenant_id===body.get('tenant_id')));
+       const id=body.get('student_id') || visible[0]?.id;
+       if(id && !visible.some(s=>s.id===id)){status=403;data={error:{message:'المتابعة غير مرتبطة'}};}
+       else{data={...payload(id),students:visible};lastSelection=id;}
       }
      }else if(u.pathname==='/api/public/portal/destination'){data={origin,presentation:null};}else if(u.pathname==='/api/public/parent-portal'){data=payload('child-a').initial_data;}else if(u.pathname==='/api/public/family/handoff'){
-      assert.equal(body.get('ticket'),ticket);data={family_token:derived,...payload(requestOrigin===target?'child-c':'child-a')};
+      assert.equal(body.get('ticket'),ticket);data={family_token:derived,...payload(requestOrigin===target?'child-c':'child-a'),students:requestOrigin===target?[students[2]]:directory};
      }else if(u.pathname==='/api/public/family/logout'){revoked=true;data={success:true};}
      else if(u.pathname.startsWith('/api/platform/public/'))data={settings:{subdomain:'family-teacher',display_title:'منصة المعلم الثاني',is_active:true,is_published:true}};
      else throw Error('Unexpected API request '+u.pathname);
@@ -66,9 +65,20 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
    await page.waitForFunction(()=>window.centrlyApp?._familyData?.selected_id==='child-b');while(!held)await page.waitForTimeout(20);
    mode='offline';release();await page.getByText('تعذر الاتصال؛ نعرض آخر بيانات محفوظة. جرّب التحديث.').waitFor();
    mode='ok';await page.locator('#family-child').selectOption('child-a');await page.locator('#family-teacher').waitFor();
-   await page.locator('#family-teacher').selectOption('child-c');await page.waitForURL(target+'/portal?role=parent');await page.locator('#pp-student').waitFor();
-   assert.equal(await page.locator('.pp-brand').innerText().then(t=>t.includes('منصة المعلم الثاني')),true);assert.equal(await page.evaluate(()=>location.hash),'');
-   assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_token_v1')),derived);
+   await page.locator('#family-teacher').selectOption('child-c');await page.waitForFunction(()=>window.centrlyApp?._familyData?.selected_id==='child-c');
+   assert.equal(page.url(),origin+'/portal?role=parent');assert.equal(await page.locator('#family-teacher option').count(),2);
+   assert.equal(await page.locator('.pp-brand').innerText().then(t=>t.includes('منصة المعلم الثاني')),true);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_token_v1')),token);
+   mode='held';held=false;await page.goto(origin+'/portal?role=parent&teacher=tenant-a',{waitUntil:'domcontentloaded'});
+   while(!held)await page.waitForTimeout(20);
+   assert.equal(await page.locator('#pp-student').count(),0,'General cache must not flash on a teacher-scoped link');
+   assert.equal(await page.locator('#family-teacher').count(),0);
+   mode='ok';release();await page.locator('#family-child').waitFor();
+   assert.equal(await page.locator('#family-child option').count(),2);assert.equal(await page.locator('#family-teacher').count(),0);
+   assert.equal(page.url(),origin+'/portal?role=parent&teacher=tenant-a');
+   await page.reload({waitUntil:'networkidle'});await page.locator('#family-child').waitFor();assert.equal(page.url(),origin+'/portal?role=parent&teacher=tenant-a');
+   await page.goto(target+'/portal?role=parent#family='+ticket);await page.locator('#pp-student').waitFor();
+   assert.equal(await page.locator('#family-teacher').count(),0);assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_token_v1')),derived);
    await page.getByRole('button',{name:'خروج',exact:true}).click();await page.locator('#portalLoginForm').waitFor();
    assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_snapshot_v1')),null);assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_token_v1')),null);
    await page.goto(origin+'/portal?role=parent&family=1');await page.locator('#portalLoginForm').waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_family_snapshot_v1')),null);

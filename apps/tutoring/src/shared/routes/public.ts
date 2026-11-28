@@ -302,7 +302,7 @@ publicRouter.post("/portal/login", authRateLimiter, async (req: Request, res: Re
 
   try {
     const studentsService = getServices(req as AuthenticatedRequest).students;
-    const tenantId = await portalLoginTenant(getServiceSupabaseClient(),req.headers.origin);
+    const tenantId = await portalLoginTenant(getServiceSupabaseClient(),req.headers.origin,req.body.tenant_id);
     const result = await studentsService.authenticatePortalUser({ identifier, password, role },tenantId);
     res.json(result);
   } catch (err: unknown) {

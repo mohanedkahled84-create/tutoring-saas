@@ -17,5 +17,9 @@ test('logout branding persistence stores only public fields and is origin-bound'
   assert.equal(getParentBranding().display_title,'مدرس');
   assert.ok(!JSON.stringify([...rows.values()]).includes('SECRET'));
   globalThis.location.origin='https://other.centerly-eg.com';assert.equal(getParentBranding(),null);
+  globalThis.location.origin='https://teacher.centerly-eg.com';globalThis.location.search='?role=parent&teacher=own';
+  assert.equal(getParentBranding(),null,'Another teacher scope must not restore the general branding');
+  saveParentBranding({display_title:'Scoped teacher'});assert.equal(getParentBranding().display_title,'Scoped teacher');
+  globalThis.location.search='?role=parent&teacher=other';assert.equal(getParentBranding(),null);
  }finally{globalThis.localStorage=previousStorage;globalThis.location=previousLocation;}
 });

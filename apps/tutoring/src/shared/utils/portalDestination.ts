@@ -37,21 +37,25 @@ export async function currentPortalDestination(db: SupabaseClient, tenantId: str
 }
 // Resolve at dispatch time, so both new Pro accounts and upgrades use the
 // currently published, verified domain without trusting a client-supplied URL.
-export function portalAccessLinks(destination: ReturnType<typeof portalDestinationFromContext>) {
+export function portalAccessLinks(destination: ReturnType<typeof portalDestinationFromContext>,tenantId?:string) {
   return {
     student: destination.origin + (destination.presentation ? '/login' : '/portal?role=student'),
-    parent: destination.origin + '/portal?role=parent',
+    parent: destination.origin + '/portal?role=parent'+(!destination.presentation && tenantId?'&teacher='+encodeURIComponent(tenantId):''),
   };
 }
 export async function currentPortalAccessLinks(db: SupabaseClient, tenantId: string) {
-  return portalAccessLinks(await currentPortalDestination(db, tenantId));
+  return portalAccessLinks(await currentPortalDestination(db, tenantId),tenantId);
 }
-export async function portalLoginTenant(db: SupabaseClient, origin: unknown): Promise<string | undefined> {
-  if (!trustedPortalOrigin(origin) || origin === portalOrigin()) return undefined;
+export async function portalLoginTenant(db: SupabaseClient, origin: unknown,requestedTenant?:unknown): Promise<string | undefined> {
+  const scope=requestedTenant===undefined || requestedTenant===null || requestedTenant===''?undefined:requestedTenant;
+  if(scope!==undefined && (typeof scope!=='string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(scope)))throw new Error('INVALID_CREDENTIALS');
+  if (!trustedPortalOrigin(origin))return scope as string|undefined;
+  if(origin===portalOrigin())return scope as string|undefined;
   const subdomain = new URL(origin).hostname.split('.')[0];
   const {data, error} = await db.from('portal_domain_bindings').select('tenant_id').eq('subdomain',subdomain).maybeSingle();
   if (error) throw error;
   if (!data?.tenant_id || (await currentPortalDestination(db,data.tenant_id)).origin !== origin) throw new Error('INVALID_CREDENTIALS');
+  if(scope && scope!==data.tenant_id)throw new Error('INVALID_CREDENTIALS');
   return data.tenant_id;
 }
 export function portalDestinationFromContext(context: any) {

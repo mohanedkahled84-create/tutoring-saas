@@ -50,6 +50,15 @@ test('branded login resolves an active verified teacher domain and rejects stale
  await assert.rejects(()=>portalLoginTenant(db,'https://teacher-a.centerly-eg.com'),/INVALID_CREDENTIALS/);
  assert.equal(await portalLoginTenant(db,'https://centerly-eg.com'),undefined);
 });
+
+test('a general teacher-specific link narrows password login and cannot override a branded domain',async()=>{
+ const first='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+ const db={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{tenant_id:first}})})})}),rpc:async()=>({data:{platform:{subdomain:'teacher',is_active:true},bound_subdomain:'teacher'}})};
+ assert.equal(await portalLoginTenant(db,'https://centerly-eg.com',first),first);
+ assert.equal(await portalLoginTenant(db,'https://teacher.centerly-eg.com',first),first);
+ await assert.rejects(()=>portalLoginTenant(db,'https://teacher.centerly-eg.com',other),/INVALID_CREDENTIALS/);
+ await assert.rejects(()=>portalLoginTenant(db,'https://centerly-eg.com','invalid-id'),/INVALID_CREDENTIALS/);
+});
 test('repeated student codes and passwords remain scoped to the selected teacher',async()=>{
  const repo=new FakeStudentsRepository(),service=new StudentsService(repo);
  for(const tenant of ['teacher-a','teacher-b'])await repo.create(tenant,{name:tenant,code:'1001',student_code:'1001',portal_password:'123456'});

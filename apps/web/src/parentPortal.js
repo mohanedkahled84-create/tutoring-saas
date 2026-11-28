@@ -1,9 +1,9 @@
-import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.23';
-import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.23';
-import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.23';
-import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.23';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.23';
-import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry} from './parentFamily.js?v=9.99.23';
+import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.24';
+import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.24';
+import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.24';
+import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.24';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.24';
+import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry,parentEntryPath} from './parentFamily.js?v=9.99.24';
 function showPortalPending(app) { const root=app.getAppEl(); if(root) window.renderPortalOpening(root); }
 export function registerParentPortalActions(app) {
   app.switchParentChild = async function switchParentChild(studentId) {
@@ -124,11 +124,12 @@ export async function mountParentPortal(errorMessage = '') {
   const app = {
     getAppEl:()=>document.getElementById('app'),
     _portalPresentation:getParentBranding(),
+    _familyTenantScope:new URLSearchParams(location.search).get('teacher') || null,
     renderPortalLogin(message='') {
       window.__centrlyLoaded=true;
       saveParentBranding(this._portalPresentation || getParentBranding());
       this.getAppEl().innerHTML=renderParentPortalLogin(message,this._portalPresentation || getParentBranding(),this._familyMode);
-      history.replaceState(null,'','/portal?role=parent');
+      history.replaceState(null,'',parentEntryPath(this._familyTenantScope));
       const slug=location.hostname.match(/^([a-z0-9-]+)\.centerly-eg\.com$/)?.[1];
       if(!this._portalPresentation && slug && slug!=='www')portalRequest('/platform/public/'+encodeURIComponent(slug)).then(response=>{
         const settings=response?.settings;
@@ -158,7 +159,7 @@ export async function mountParentPortal(errorMessage = '') {
       alert.hidden=true;
       try {
         if(await this.tryParentAccountLogin(normalizeDigits(form.elements.identifier.value).trim(),normalizeDigits(form.elements.password.value).trim()))return;
-        const response=await portalRequest('/public/portal/login',{method:'POST',body:{identifier:normalizeDigits(form.elements.identifier.value).trim(),password:normalizeDigits(form.elements.password.value).trim(),role:'parent'}});
+        const response=await portalRequest('/public/portal/login',{method:'POST',body:{identifier:normalizeDigits(form.elements.identifier.value).trim(),password:normalizeDigits(form.elements.password.value).trim(),role:'parent',...(this._familyTenantScope?{tenant_id:this._familyTenantScope}:{})}});
         if(window.centrlyApp!==this || !form.isConnected)return;
         if(!response?.success || !response.token) throw Error('تعذر تسجيل الدخول. راجع بياناتك وحاول مجددًا.');
         this.logoutFamily();this._familyMode=false;

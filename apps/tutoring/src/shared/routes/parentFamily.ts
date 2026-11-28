@@ -25,7 +25,7 @@ const endpoint=(fn:(req:Request)=>Promise<unknown>)=>async(req:Request,res:Respo
 };
 // Form bodies carry credentials without URL/query tokens or staff authentication refreshes.
 parentFamilyRouter.post('/login',authRateLimiter,endpoint(req=>loginFamily(getServiceSupabaseClient(),req.body?.phone,req.body?.password,req.headers.origin!,req.ip || 'unknown')));
-parentFamilyRouter.post('/account',authRateLimiter,endpoint(req=>openFamilyAccount(getServiceSupabaseClient(),req.body?.family_token,req.headers.origin!,req.body?.student_id)));
+parentFamilyRouter.post('/account',authRateLimiter,endpoint(req=>openFamilyAccount(getServiceSupabaseClient(),req.body?.family_token,req.headers.origin!,req.body?.student_id,req.body?.tenant_id)));
 parentFamilyRouter.post('/handoff',authRateLimiter,endpoint(async req=>{
  if(!validFamilyToken(req.body?.ticket))throw Object.assign(new Error('افتح حساب ولي الأمر مجددًا'),{status:401});
  const db=getServiceSupabaseClient(),token=familyToken();

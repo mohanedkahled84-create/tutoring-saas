@@ -1,12 +1,13 @@
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.23';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.23';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.23';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.23';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.24';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.24';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.24';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.24';
 
 const TOKEN='centrly_family_token_v1',CACHE='centrly_family_snapshot_v1',SELECTED='centrly_family_selected_v1';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});
 const digest=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(n=>n.toString(16).padStart(2,'0')).join('');
 export function savedFamilyToken(){try{return localStorage.getItem(TOKEN);}catch{return null;}}
+export function parentEntryPath(tenantScope){return '/portal?role=parent'+(tenantScope?'&teacher='+encodeURIComponent(tenantScope):'');}
 export function clearFamilyDevice(){for(const storage of [localStorage,sessionStorage])for(const key of [TOKEN,CACHE,SELECTED])storage.removeItem(key);}
 export function adoptFamilySession(token){
  if(!/^[A-Za-z0-9_-]{43}$/.test(token || ''))throw Error('تعذر التحقق من جلسة المتابعة');
@@ -29,7 +30,8 @@ export function familyGroups(students=[]){
 }
 export function renderFamilySelectors(students,selectedId){
  const groups=familyGroups(students),selected=groups.find(group=>group.records.some(student=>student.id===selectedId));
- if(!selected || students.length<=1)return '';
+ if(!selected)return '';
+ if(groups.length===1 && students.length===1)return `<section class="pp-card pp-family" aria-label="المدرس الحالي"><strong>المدرس الحالي</strong><span>${esc(selected.name)}</span></section>`;
  return `<section class="pp-card pp-family" aria-label="اختيار المتابعة"><style>.pp-family{gap:16px}.pp-family label{display:grid;gap:8px;font-weight:700}.pp-family select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font:inherit}.pp-family select:focus-visible{outline:3px solid #2563eb;outline-offset:3px}</style>${groups.length>1?`<label for="family-teacher">اختر المدرس<select id="family-teacher" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${groups.map(group=>`<option value="${esc(group.records[0].id)}" ${group===selected?'selected':''}>${esc(group.name)}</option>`).join('')}</select></label>`:''}${selected.records.length>1?`<label for="family-child">تبديل الابن<select id="family-child" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${selected.records.map(student=>`<option value="${esc(student.id)}" ${student.id===selectedId?'selected':''}>${esc(student.name || 'الطالب')}${student.student_code?' · '+esc(student.student_code):''}</option>`).join('')}</select></label>`:''}${groups.length===1 && selected.records.length===1?'<p class="pp-subtitle">متابعة الأبناء</p>':''}</section>`;
 }
 function snapshot(data){return {students:(data.students || []).map(s=>({id:s.id,tenant_id:s.tenant_id,name:s.name,teacher_name:s.teacher_name,student_code:s.student_code})),selected_id:data.selected_id,initial_data:data.initial_data?parentPortalSnapshot(data.initial_data):null,presentation:data.presentation,expires_at:data.expires_at};}
@@ -53,8 +55,11 @@ export function registerFamilyActions(app){
   const previous=this._familyData;
   try{
    const hash=await digest(token);if(!active(token,version))return false;
-   const stored=JSON.parse(localStorage.getItem(CACHE) || 'null'),selectedId=studentId || localStorage.getItem(SELECTED);
-   if(stored?.session===hash && Date.now()-stored.savedAt>=0 && Date.now()-stored.savedAt<86400000 && new Date(stored.data.expires_at).getTime()>Date.now() && (!selectedId || stored.data.selected_id===selectedId)){
+   const scope=this._familyTenantScope || null;
+   let stored=null;try{stored=JSON.parse(localStorage.getItem(CACHE) || 'null');}catch{localStorage.removeItem(CACHE);}
+   const sameScope=(stored?.scope || null)===scope;
+   const selectedId=studentId || (sameScope?localStorage.getItem(SELECTED):null);
+   if(sameScope && stored?.session===hash && Array.isArray(stored.data?.students) && (!scope || stored.data.students.every(s=>s.tenant_id===scope)) && stored.data.initial_data?.student?.id===stored.data.selected_id && Date.now()-stored.savedAt>=0 && Date.now()-stored.savedAt<86400000 && new Date(stored.data.expires_at).getTime()>Date.now() && (!selectedId || stored.data.selected_id===selectedId)){
     cached=stored.data;paint(cached);
    }else if(studentId && previous?.selected_id!==studentId && this.getAppEl().querySelector('.pp-wrap')){
     switching=true;
@@ -64,7 +69,7 @@ export function registerFamilyActions(app){
     wrap.insertAdjacentHTML('beforeend',`<section class="pp-card" data-parent-switch-pending role="status" aria-busy="true"><strong>جارٍ فتح متابعة ${esc(chosen?.name || 'الابن')}…</strong><div aria-hidden="true" style="display:grid;gap:16px;padding:16px 0"><div style="height:24px;width:65%;background:#e2e8f0;border-radius:6px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div></div></section>`);
    }else window.renderPortalOpening(this.getAppEl());
    // Paint saved data first, then validate membership and refresh quietly.
-   const data=arrival || await request('account',{family_token:token,...(selectedId?{student_id:selectedId}:{})});
+   const data=arrival || await request('account',{family_token:token,...(selectedId?{student_id:selectedId}:{}),...(scope?{tenant_id:scope}:{})});
    if(!active(token,version))return false;
    if(data.destination){
     const url=new URL(data.destination.origin),base='centerly-eg.com';
@@ -72,10 +77,11 @@ export function registerFamilyActions(app){
     location.replace(url.origin+'/portal?role=parent#family='+encodeURIComponent(data.destination.ticket));return true;
    }
    const safe=snapshot(data);
+   if(scope && safe.students.some(s=>s.tenant_id!==scope))throw Error('تعذر التحقق من متابعة المدرس المطلوبة. افتح رابط المتابعة مجددًا.');
    if(safe.initial_data && (safe.initial_data.student.id!==safe.selected_id || !safe.students.some(s=>s.id===safe.selected_id && s.tenant_id===safe.initial_data.student.tenant_id)))throw Error('تعذر التحقق من المتابعة');
    paint(safe);localStorage.setItem(SELECTED,safe.selected_id || '');
-   try{const encoded=JSON.stringify({session:hash,savedAt:Date.now(),data:safe});if(encoded.length<1500000)localStorage.setItem(CACHE,encoded);}catch{}
-   history.replaceState(null,'','/portal?role=parent');return true;
+   try{const encoded=JSON.stringify({session:hash,scope,savedAt:Date.now(),data:safe});if(encoded.length<1500000)localStorage.setItem(CACHE,encoded);}catch{}
+   history.replaceState(null,'',parentEntryPath(scope));return true;
   }catch(error){
    if(!active(token,version))return false;
    if(error.status===401){clearFamilyDevice();this._familyData=null;this.renderPortalLogin(error.message);return false;}

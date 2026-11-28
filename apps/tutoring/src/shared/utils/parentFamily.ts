@@ -59,7 +59,7 @@ export async function loginFamily(db:SupabaseClient,phone:unknown,password:unkno
  return {family_token:token,expires_at:expires};
 }
 
-export async function openFamilyAccount(db:SupabaseClient,token:unknown,origin:string,studentId?:unknown) {
+export async function openFamilyAccount(db:SupabaseClient,token:unknown,origin:string,studentId?:unknown,tenantScope?:unknown) {
  if(!validFamilyToken(token))throw familyError(401,'سجّل دخول حساب ولي الأمر مجددًا');
  const hash=familyHash(token);
  const directory=await familyRpc(db,'parent_family_directory',{p_token_hash:hash,p_origin:origin});
@@ -67,7 +67,13 @@ export async function openFamilyAccount(db:SupabaseClient,token:unknown,origin:s
  // No guessed sibling identities and no client-provided tenant IDs.
  // A teacher's hostname exposes only that teacher's family records.
  const preferred=directory.students.find((s:any)=>s.presentation?.subdomain && `https://${s.presentation.subdomain}.${new URL(portalOrigin()).hostname}`===origin);
- const visible=origin===portalOrigin()?directory.students:directory.students.filter((s:any)=>preferred && s.tenant_id===preferred.tenant_id);
+ let visible=origin===portalOrigin()?directory.students:directory.students.filter((s:any)=>preferred && s.tenant_id===preferred.tenant_id);
+ // A query parameter narrows already-authorized membership; it never grants it.
+ if(tenantScope!==undefined && tenantScope!==null && tenantScope!==''){
+  if(typeof tenantScope!=='string' || tenantScope.length>64)throw familyError(403,'هذه المتابعة غير مرتبطة بحساب ولي الأمر');
+  visible=visible.filter((s:any)=>s.tenant_id===tenantScope);
+  if(!visible.length)throw familyError(403,'هذه المتابعة غير مرتبطة بحساب ولي الأمر');
+ }
  const selected=studentId ? visible.find((s:any)=>s.id===studentId) : preferred || visible[0];
  if(studentId && !selected)throw familyError(403,'هذه المتابعة غير مرتبطة بحساب ولي الأمر');
  const students=visible.map((s:any)=>({id:s.id,tenant_id:s.tenant_id,name:s.name,student_code:s.student_code,teacher_name:s.teacher_name}));
@@ -79,7 +85,7 @@ export async function openFamilyAccount(db:SupabaseClient,token:unknown,origin:s
   throw familyError(403,'تغيّر ارتباط المتابعة بحساب ولي الأمر؛ حدّث الصفحة');
  }
  const destination=portalDestinationFromContext(context);
- if(destination.origin!==origin) {
+ if(destination.origin!==origin && origin!==portalOrigin()) {
   const identity=await familyIdentity(db,token,origin),ticket=familyToken();
   const {error}=await db.from('parent_family_handoffs').insert({ticket_hash:familyHash(ticket),session_id:identity.id,student_id:selected.id,target_origin:destination.origin});
   if(error)throw familyError(503,'تعذر تجهيز الانتقال للمعلم');
@@ -99,7 +105,7 @@ export async function familyNamesAtTeacher(db:SupabaseClient,tenantId:string,pho
 }
 export async function familyAccessDetails(db:SupabaseClient,tenantId:string,phone:string) {
  const [names,destination]=await Promise.all([familyNamesAtTeacher(db,tenantId,phone),currentPortalDestination(db,tenantId)]);
- return {names,url:destination.origin+'/portal?role=parent'};
+ return {names,url:destination.origin+'/portal?role=parent'+(destination.origin===portalOrigin()?'&teacher='+encodeURIComponent(tenantId):'')};
 }
 export function familyNamesText(names:string[]) {
  const shown:string[]=[];let size=0;

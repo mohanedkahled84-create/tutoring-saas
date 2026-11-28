@@ -1,6 +1,6 @@
-import { request } from "../services/api.js?v=9.99.23";
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.23';
-import { getIcon } from '../utils/icons.js?v=9.99.23';
+import { request } from "../services/api.js?v=9.99.24";
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.24';
+import { getIcon } from '../utils/icons.js?v=9.99.24';
 
 /**
  * Centrly WhatsApp Settings & Templates Workspace (DEV-65)

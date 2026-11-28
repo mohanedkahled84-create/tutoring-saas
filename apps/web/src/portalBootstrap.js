@@ -1,5 +1,5 @@
-import { portalRequest, adoptVerifiedPortalSession } from './utils/portalSession.js?v=9.99.23';
-import { preparePortalDestination } from './utils/portalDestination.js?v=9.99.23';
+import { portalRequest, adoptVerifiedPortalSession } from './utils/portalSession.js?v=9.99.24';
+import { preparePortalDestination } from './utils/portalDestination.js?v=9.99.24';
 
 // Resolve shared links before importing the dashboard, landing page and staff authentication modules.
 async function start() {
@@ -8,15 +8,15 @@ async function start() {
   const code = match?.[2] || params.get('s') || params.get('p');
   const type = match?.[1]?.toLowerCase() || (params.has('s') ? 's' : 'p');
   if(location.pathname==='/portal' && !code && !params.has('token') && !['student','parent'].includes(params.get('role')) && params.get('portal')!=='student' && !new URLSearchParams(location.hash.slice(1)).has('family')){
-    const {renderPortalEntryChoice}=await import('./components/PortalEntryChoice.js?v=9.99.23');
+    const {renderPortalEntryChoice}=await import('./components/PortalEntryChoice.js?v=9.99.24');
     document.getElementById('app').innerHTML=renderPortalEntryChoice();window.__centrlyLoaded=true;return;
   }
   const explicitStudent=params.get('role')==='student' || (code && type==='s') || params.get('portal')==='student';
   const isParentEntry=location.pathname==='/family' || (code && type==='p') || (!explicitStudent && (location.pathname==='/portal-entry' || params.get('role')==='parent' || localStorage.getItem('centrly_portal_role')==='parent' || localStorage.getItem('centrly_portal_entry_role')==='parent'));
-  const parentModule=isParentEntry ? import('./parentPortal.js?v=9.99.23') : null;
+  const parentModule=isParentEntry ? import('./parentPortal.js?v=9.99.24') : null;
   parentModule?.catch(()=>{}); // Show the normal retry UI if a module download fails.
-  const mountParent = async error => (await (parentModule || import('./parentPortal.js?v=9.99.23'))).mountParentPortal(error);
-  const mountStudent = async () => (await import('./studentPortalEntry.js?v=9.99.23')).mountStudentPortal();
+  const mountParent = async error => (await (parentModule || import('./parentPortal.js?v=9.99.24'))).mountParentPortal(error);
+  const mountStudent = async () => (await import('./studentPortalEntry.js?v=9.99.24')).mountStudentPortal();
   if(location.pathname==='/family'){await mountParent();return;}
   if(['/portal-entry','/portal'].includes(location.pathname) && new URLSearchParams(location.hash.slice(1)).has('family')){await mountParent();return;}
   // Consume cross-origin entry before downloading staff authentication and dashboards.
@@ -42,7 +42,7 @@ async function start() {
     // The existing student loader paints its cache before checking the live destination.
     // No teacher authentication or landing modules are needed for this entry.
     if(portalPath || params.get('view')==='portal' || params.get('portal')==='login' || params.has('token')){await mountStudent();return;}
-    await import('./app.js?v=9.99.23'); return;
+    await import('./app.js?v=9.99.24'); return;
   }
   const root = document.getElementById('app');
   if (!root.querySelector('.portal-opening')) window.renderPortalOpening(root);

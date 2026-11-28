@@ -33,7 +33,7 @@ test('family delivery returns only status, resends the existing secret and never
  return {data:{phone:'201012345678',password_cipher:existing},error:null};}};
  const result=await deliverFamilyAccess(db,'tenant','student',{ready:async()=>true,send:async(...args)=>{out.push(args);return true;}});
  assert.deepEqual(Object.keys(result).sort(),['message','success']);assert.equal(result.success,true);
- assert.equal(out[0][0],'201012345678');assert.equal(out[0][1],'555444333222');assert.equal(out[0][2],'https://centerly-eg.com/portal?role=parent');assert.deepEqual(out[0][3],['ابن']);
+ assert.equal(out[0][0],'201012345678');assert.equal(out[0][1],'555444333222');assert.equal(out[0][2],'https://centerly-eg.com/portal?role=parent&teacher=tenant');assert.deepEqual(out[0][3],['ابن']);
  assert.ok(!JSON.stringify(result).includes('555444333222'));
  }finally{config.internalApiSecret=original;}
 });
@@ -68,6 +68,33 @@ test('a teacher hostname with no family membership never returns another teacher
  const db={rpc:async(name)=>{assert.equal(name,'parent_family_directory');return {data:{students:[{id:'other',tenant_id:'other',name:'Other child',presentation:{subdomain:'other'}}]},error:null};}};
  const result=await openFamilyAccount(db,'a'.repeat(43),'https://teacher.centerly-eg.com');
  assert.deepEqual(result.students,[]);assert.equal(result.selected_id,null);
+});
+
+test('general family account stays on the same origin when opening a linked Pro teacher',async()=>{
+ const records=[{id:'one',tenant_id:'first',name:'Child one',presentation:{subdomain:'first'}},{id:'two',tenant_id:'second',name:'Child two',presentation:{subdomain:'second'}}];
+ const calls=[];const db={rpc:async(name,args)=>{
+  calls.push(name);
+  if(name==='parent_family_directory')return {data:{students:records,expires_at:new Date(Date.now()+86400000).toISOString()},error:null};
+  if(name==='parent_family_context')return {data:{id:args.p_student_id,tenant_id:records.find(s=>s.id===args.p_student_id).tenant_id,group_ids:[],platform:{subdomain:'second',is_active:true},bound_subdomain:'second'},error:null};
+  if(name==='get_parent_portal_payload')return {data:{student:{id:'two',name:'Child two'},preferences:{show_announcements:false},summary:{total_sessions:0},materials:[],quizzes:[],sessions:[]},error:null};
+  throw Error('Unexpected extra round trip '+name);
+ },from:()=>{throw Error('General account must not create a cross-domain handoff');}};
+ const result=await openFamilyAccount(db,'a'.repeat(43),'https://centerly-eg.com','two');
+ assert.equal(result.destination,undefined);assert.equal(result.initial_data.student.id,'two');assert.equal(result.students.length,2);assert.equal(result.presentation.subdomain,'second');
+ assert.deepEqual(calls,['parent_family_directory','parent_family_context','get_parent_portal_payload']);
+});
+
+test('a teacher-scoped general URL narrows authorized records and rejects another teacher’s child',async()=>{
+ const records=[{id:'one',tenant_id:'first',name:'Child one'},{id:'two',tenant_id:'second',name:'Child two'}];
+ const db={rpc:async(name,args)=>{
+  if(name==='parent_family_directory')return {data:{students:records,expires_at:new Date(Date.now()+86400000).toISOString()},error:null};
+  if(name==='parent_family_context')return {data:{id:args.p_student_id,tenant_id:'second',group_ids:[]},error:null};
+  if(name==='get_parent_portal_payload')return {data:{student:{id:'two'},preferences:{show_announcements:false},summary:{},materials:[],quizzes:[],sessions:[]},error:null};
+  throw Error('Unexpected RPC '+name);
+ }};
+ const result=await openFamilyAccount(db,'a'.repeat(43),'https://centerly-eg.com',undefined,'second');
+ assert.deepEqual(result.students.map(s=>s.id),['two']);assert.equal(result.selected_id,'two');
+ for(const [student,scope] of [['one','second'],[undefined,'unknown']])await assert.rejects(()=>openFamilyAccount(db,'a'.repeat(43),'https://centerly-eg.com',student,scope),e=>e.status===403);
 });
 test('family selectors are conditional and escape identities; they do not offer manual child linking',async()=>{
  const source=await readFile(new URL('../../web/src/parentFamily.js',import.meta.url),'utf8');

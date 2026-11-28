@@ -46,7 +46,7 @@ test('family notices list siblings only at the sending teacher and resolve curre
  const rpc=f.db.rpc;f.db.rpc=async(name,args)=>name==='portal_tenant_context'?{data:{platform:{subdomain:'renamed',is_active:true},bound_subdomain:'renamed'},error:null}:rpc(name,args);
  assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://renamed.centerly-eg.com/portal?role=parent');
  f.db.rpc=async(name,args)=>name==='portal_tenant_context'?{data:{platform:{subdomain:'renamed',is_active:true},bound_subdomain:'foreign'},error:null}:rpc(name,args);
- assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://centerly-eg.com/portal?role=parent');
+ assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://centerly-eg.com/portal?role=parent&teacher=tenant');
 });
 test('stale events, wrong recipients and reassigned teacher/student buttons cannot provision a family',async()=>{
  for(const msg of [message({timestamp:String(Math.floor(Date.now()/1000)-1000)}),message({from:'123'}),message({button:{payload:'CENTRLY_FAMILY:foreign:other',text:'كلمة السر'}})]){
