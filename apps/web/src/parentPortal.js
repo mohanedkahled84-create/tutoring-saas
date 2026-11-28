@@ -189,7 +189,7 @@ export async function mountParentPortal(errorMessage = '') {
   const familyTicket=new URLSearchParams(location.hash.slice(1)).get('family');
   if(familyTicket){
     history.replaceState(null,'','/portal?role=parent');app._familyMode=true;
-    try{await app.loadFamilyPortal({arrival:await redeemFamilyEntry(familyTicket)});}catch(error){app.renderPortalLogin(error.message);}return app;
+    try{const arrival=await redeemFamilyEntry(familyTicket);if(arrival.tenant_scope)app._familyTenantScope=arrival.tenant_scope;await app.loadFamilyPortal({arrival});}catch(error){app.renderPortalLogin(error.message);}return app;
   }
   // An explicit legacy capability stays scoped to that student, even on a family device.
   if(window.__centrlyPortalArrival?.role==='parent' && savedFamilyToken()){app.logoutFamily();app._familyMode=false;}

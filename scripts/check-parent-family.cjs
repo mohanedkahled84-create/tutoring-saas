@@ -33,7 +33,7 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
        else{data={...payload(id),students:visible};lastSelection=id;}
       }
      }else if(u.pathname==='/api/public/portal/destination'){data={origin,presentation:null};}else if(u.pathname==='/api/public/parent-portal'){data=payload('child-a').initial_data;}else if(u.pathname==='/api/public/family/handoff'){
-      assert.equal(body.get('ticket'),ticket);data={family_token:derived,...payload(requestOrigin===target?'child-c':'child-a'),students:requestOrigin===target?[students[2]]:directory};
+      assert.equal(body.get('ticket'),ticket);data={family_token:derived,tenant_scope:requestOrigin===target?'tenant-b':'tenant-a',...payload(requestOrigin===target?'child-c':'child-a'),students:requestOrigin===target?[students[2]]:directory.filter(s=>s.tenant_id==='tenant-a')};
      }else if(u.pathname==='/api/public/family/logout'){revoked=true;data={success:true};}
      else if(u.pathname.startsWith('/api/platform/public/'))data={settings:{subdomain:'family-teacher',display_title:'منصة المعلم الثاني',is_active:true,is_published:true}};
      else throw Error('Unexpected API request '+u.pathname);

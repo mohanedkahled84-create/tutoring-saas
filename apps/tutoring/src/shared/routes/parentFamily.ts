@@ -31,7 +31,7 @@ parentFamilyRouter.post('/handoff',authRateLimiter,endpoint(async req=>{
  const db=getServiceSupabaseClient(),token=familyToken();
  const redeemed=await familyRpc(db,'parent_family_redeem',{p_ticket_hash:familyHash(req.body.ticket),p_origin:req.headers.origin,p_token_hash:familyHash(token)});
  if(!redeemed || portalDestinationFromContext(redeemed.context).origin!==req.headers.origin)throw Object.assign(new Error('انتهت صلاحية الانتقال؛ افتح حساب ولي الأمر مجددًا'),{status:401});
- return {family_token:token,...await openFamilyAccount(db,token,req.headers.origin!,redeemed.context.id)};
+ return {family_token:token,tenant_scope:redeemed.context.tenant_id,...await openFamilyAccount(db,token,req.headers.origin!,redeemed.context.id,redeemed.context.tenant_id)};
 }));
 parentFamilyRouter.post('/logout',endpoint(async req=>{
  if(validFamilyToken(req.body?.family_token))await familyRpc(getServiceSupabaseClient(),'parent_family_logout',{p_token_hash:familyHash(req.body.family_token),p_origin:req.headers.origin});
