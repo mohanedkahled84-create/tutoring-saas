@@ -1,15 +1,11 @@
-import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.13';
-import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.13';
-import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.13';
-import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.13';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.13';
-import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry} from './parentFamily.js?v=9.99.13';
+import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.14';
+import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.14';
+import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.14';
+import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.14';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.14';
+import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry} from './parentFamily.js?v=9.99.14';
 function showPortalPending(app) { const root=app.getAppEl(); if(root) window.renderPortalOpening(root); }
 export function registerParentPortalActions(app) {
-  app.setParentFamilyMode=function(value) {
-    if(value && !this.loginFamily){location.assign('/portal-entry?role=parent&family=1');return;}
-    this._familyMode=Boolean(value);this.renderPortalLogin();document.getElementById('portalIdentifier')?.focus();
-  };
   app.switchParentChild = async function switchParentChild(studentId) {
     try {
       const stored = localStorage.getItem('centrly_parent_students') || sessionStorage.getItem('centrly_parent_students');
@@ -132,7 +128,7 @@ export async function mountParentPortal(errorMessage = '') {
       window.__centrlyLoaded=true;
       saveParentBranding(this._portalPresentation || getParentBranding());
       this.getAppEl().innerHTML=renderParentPortalLogin(message,this._portalPresentation || getParentBranding(),this._familyMode);
-      history.replaceState(null,'',this._familyMode && location.pathname==='/family'?'/family':location.pathname==='/portal-entry'?'/portal-entry':'/portal?role=parent'+(this._familyMode?'&family=1':''));
+      history.replaceState(null,'','/portal?role=parent');
       const slug=location.hostname.match(/^([a-z0-9-]+)\.centerly-eg\.com$/)?.[1];
       if(!this._portalPresentation && slug && slug!=='www')portalRequest('/platform/public/'+encodeURIComponent(slug)).then(response=>{
         const settings=response?.settings;
@@ -161,7 +157,7 @@ export async function mountParentPortal(errorMessage = '') {
       this._loginPending=true;button.disabled=true;button.setAttribute('aria-busy','true');
       alert.hidden=true;
       try {
-        if(this._familyMode){await this.loginFamily(form.elements.identifier.value,form.elements.password.value);return;}
+        if(await this.tryParentAccountLogin(normalizeDigits(form.elements.identifier.value).trim(),normalizeDigits(form.elements.password.value).trim()))return;
         const response=await portalRequest('/public/portal/login',{method:'POST',body:{identifier:normalizeDigits(form.elements.identifier.value).trim(),password:normalizeDigits(form.elements.password.value).trim(),role:'parent'}});
         if(!response?.success || !response.token) throw Error('تعذر تسجيل الدخول. راجع بياناتك وحاول مجددًا.');
         this.logoutFamily();this._familyMode=false;
@@ -187,10 +183,10 @@ export async function mountParentPortal(errorMessage = '') {
     }
   };
   registerParentPortalActions(app);registerFamilyActions(app);window.centrlyApp=app;window.__centrlyLoaded=true;
-  app._familyMode=location.pathname==='/family' || new URLSearchParams(location.search).get('family')==='1' || !!savedFamilyToken();
+  app._familyMode=!!savedFamilyToken();
   const familyTicket=new URLSearchParams(location.hash.slice(1)).get('family');
   if(familyTicket){
-    history.replaceState(null,'','/portal-entry');app._familyMode=true;
+    history.replaceState(null,'','/portal?role=parent');app._familyMode=true;
     try{await app.loadFamilyPortal({arrival:await redeemFamilyEntry(familyTicket)});}catch(error){app.renderPortalLogin(error.message);}return app;
   }
   // An explicit legacy capability stays scoped to that student, even on a family device.

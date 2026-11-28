@@ -172,7 +172,7 @@ test('Pro welcome and queued Basic upgrades resolve the current teacher domain a
  const service=new MetaCloudService(repo,gateway,250);
  const today=new Date().toISOString().slice(0,10);
  await repo.enqueueItems([{id:'old-basic',tenant_id:'teacher-a',student_id:'student-a',recipient_type:'student',recipient_phone:'201012345678',template_name:'centerly',language_code:'en',parameters:['طالب','الفيزياء','معلم'],status:'queued',scheduled_date:today}]);
- repo.portalLinks={student:'https://shiko.centerly-eg.com/login',parent:'https://shiko.centerly-eg.com/family',branded:true};
+ repo.portalLinks={student:'https://shiko.centerly-eg.com/login',parent:'https://shiko.centerly-eg.com/portal?role=parent',branded:true};
  gateway.getTemplateStatuses=async()=>({centerly:'APPROVED',centerly_student_access_v2:'PENDING',centerly_parent_access_v2:'APPROVED'});
  await service.processScheduledQueue();assert.equal(gateway.sentMessages.length,0,'Do not fall back to the fixed generic button while Pro template approval is pending');
  gateway.getTemplateStatuses=async()=>({centerly_student_access_v2:'APPROVED',centerly_parent_access_v2:'APPROVED'});
@@ -182,6 +182,6 @@ test('Pro welcome and queued Basic upgrades resolve the current teacher domain a
  assert.deepEqual(gateway.sentMessages[0].parameters,['طالب','الفيزياء','معلم','https://renamed.centerly-eg.com/login']);
  await service.dispatchBatchPortalLinks({tenant_id:'teacher-a',students:[{student_id:'new-pro',student_name:'طالب جديد',student_phone:'01112345678',parent_phone:'01212345678'}],pacingDelayMs:0});
  await new Promise(r=>setTimeout(r,40));
- assert.ok(gateway.sentMessages.some(m=>m.templateName==='centerly_parent_access_v2' && m.parameters[3]==='https://shiko.centerly-eg.com/family'));
+ assert.ok(gateway.sentMessages.some(m=>m.templateName==='centerly_parent_access_v2' && m.parameters[3]==='https://shiko.centerly-eg.com/portal?role=parent'));
  assert.ok(gateway.sentMessages.every(m=>m.parameters.length===4));
 });

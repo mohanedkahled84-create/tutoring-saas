@@ -257,7 +257,7 @@ test("DEV-PORTAL: changePortalPassword updates password and verifies old vs new"
   assert.equal(newAuth.success, true);
 });
 
-test("DEV-PORTAL: parent login returns siblings within same teacher with valid tokens when multiple children share parent_phone", async () => {
+test("DEV-PORTAL: parent login returns siblings within same teacher with valid tokens when children share the verified parent phone and credential", async () => {
   const repo = new FakeStudentsRepository();
   const service = new StudentsService(repo);
 
@@ -271,6 +271,7 @@ test("DEV-PORTAL: parent login returns siblings within same teacher with valid t
     phone: "01033334444",
     parent_phone: "01123671177",
   });
+  await repo.update(son2.id,{portal_password:son1.portal_password});
   // Unrelated teacher sharing same parent_phone must NEVER be exposed on root portal login
   await service.createStudent("tenant-other", {
     name: "طالب آخر",
@@ -354,4 +355,16 @@ test("DEV-PORTAL HTTP: POST /api/public/portal/change-password validates input",
   assert.equal(res.status, 400);
   const data = await res.json();
   assert.equal(data.error.code, "BAD_REQUEST");
+});
+
+
+test('a single child credential cannot discover siblings using a different password or a child code',async()=>{
+ const repo=new FakeStudentsRepository(),service=new StudentsService(repo);
+ const one=await service.createStudent('tenant-safe',{name:'One',parent_phone:'01012345678',student_phone:'01112345678'});
+ const two=await service.createStudent('tenant-safe',{name:'Private sibling',parent_phone:'01012345678',student_phone:'01212345678'});
+ await repo.update(one.id,{portal_password:'111111'});await repo.update(two.id,{portal_password:'222222'});
+ const result=await service.authenticatePortalUser({identifier:'01012345678',password:'111111',role:'parent'});
+ assert.ok(!result.students?.some(s=>s.id===two.id));
+ const byCode=await service.authenticatePortalUser({identifier:one.student_code,password:'111111',role:'parent'});
+ assert.equal(byCode.students,undefined);
 });

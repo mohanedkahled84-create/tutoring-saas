@@ -1,7 +1,7 @@
-import { request } from '../services/api.js?v=9.99.13';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.13';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.13';
-import { getIcon } from '../utils/icons.js?v=9.99.13';
+import { request } from '../services/api.js?v=9.99.14';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.14';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.14';
+import { getIcon } from '../utils/icons.js?v=9.99.14';
 
 /**
  * Centrly Portal Link Dispatch & Batch Sharing Module
@@ -12,7 +12,7 @@ export function registerPortalDispatchActions(app) {
     if(button?.disabled)return;
     if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
     try{const result=await request(`/students/${encodeURIComponent(studentId)}/send-family-access`,{method:'POST',body:{}});this.showToast(result.message,'success');}
-    catch(error){this.showToast(error.message || 'تعذر إرسال بيانات حساب الأسرة','danger');}
+    catch(error){this.showToast(error.message || 'تعذر إرسال بيانات حساب ولي الأمر','danger');}
     finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');}}
   };
   app.resendSingleMessage = function(studentId, studentName) {
@@ -246,7 +246,7 @@ export function registerPortalDispatchActions(app) {
     if(!student)throw new Error('الطالب غير متاح');
     const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);
     if(!links.family_url)throw new Error('تعذر تجهيز رابط المتابعة');
-    return `متابعة الطالب: ${student.name || 'الطالب'}\nمع ${this.user?.full_name || this.user?.name || 'المدرس'}\nرابط حساب الأسرة:\n${links.family_url}\nرقم الدخول: ${student.parent_phone || student.parentPhone || ''}\nاستخدم كلمة مرور حساب الأسرة التي وصلتك من قبل.`;
+    return `متابعة الطالب: ${student.name || 'الطالب'}\nمع ${this.user?.full_name || this.user?.name || 'المدرس'}\nرابط المتابعة:\n${links.family_url}\nرقم الدخول: ${student.parent_phone || student.parentPhone || ''}\nاستخدم كلمة مرور حساب ولي الأمر التي وصلتك من قبل.`;
   };
   app.copyParentLink = async function(studentId) {
     try{await this.copyToClipboard(await this.parentSharingMessage(studentId),'تم نسخ رابط متابعة ولي الأمر','رابط المتابعة');}

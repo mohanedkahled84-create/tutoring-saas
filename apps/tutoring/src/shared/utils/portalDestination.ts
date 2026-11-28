@@ -40,7 +40,7 @@ export async function currentPortalDestination(db: SupabaseClient, tenantId: str
 export function portalAccessLinks(destination: ReturnType<typeof portalDestinationFromContext>) {
   return {
     student: destination.origin + (destination.presentation ? '/login' : '/portal?role=student'),
-    parent: destination.origin + '/family',
+    parent: destination.origin + '/portal?role=parent',
   };
 }
 export async function currentPortalAccessLinks(db: SupabaseClient, tenantId: string) {

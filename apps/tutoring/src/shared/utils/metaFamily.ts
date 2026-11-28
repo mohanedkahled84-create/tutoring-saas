@@ -50,7 +50,7 @@ export async function notifyMetaFamily(db:SupabaseClient,tenantId:string,student
  const {data:student,error}=await db.from('students').select('id,name,parent_phone').eq('id',studentId).eq('tenant_id',tenantId).maybeSingle();
  if(error)throw familyError(503,'تعذر قراءة بيانات ولي الأمر');
  const phone=familyPhone(student?.parent_phone);if(!student || !phone)throw familyError(400,'راجع رقم ولي الأمر المسجل للطالب');
- if(!ready)throw familyError(503,'الإرسال عبر Meta متصل؛ يلزم تفعيل META_APP_SECRET لاستقبال طلب كلمة مرور الأسرة بأمان');
+ if(!ready)throw familyError(503,'الإرسال عبر Meta متصل؛ يلزم تفعيل META_APP_SECRET لاستقبال طلب كلمة المرور بأمان');
  if(!await familyRpc(db,'parent_family_limit',{p_key:familyHash('meta-notice:'+phone),p_max:3}))throw familyError(429,'تم إرسال طلب بيانات الأسرة مؤخرًا؛ حاول لاحقًا');
  const [names,platform,links]=await Promise.all([
   familyNamesAtTeacher(db,tenantId,phone),
@@ -62,7 +62,7 @@ export async function notifyMetaFamily(db:SupabaseClient,tenantId:string,student
  if(!await familyRpc(db,'portal_onboarding_claim_parent',{p_tenant_id:tenantId,p_student_id:studentId,p_phone:phone}))throw familyError(409,'تم استخدام الإرسال الأول لولي الأمر؛ إعادة الإرسال من نافذة واتساب فقط');
  const sent=await gateway.notify(phone,[familyNamesText(names),platform.data?.subject_title || 'المادة الدراسية',teacherName || 'المعلم'],`CENTRLY_FAMILY:${student.id}:${tenantId}`,links.parent);
  if(!sent)throw familyError(502,'لم يتأكد الإرسال من Meta؛ إعادة المشاركة من نافذة واتساب فقط');
- return {success:true,message:'تم إرسال رسالة المتابعة لولي الأمر؛ يضغط زر الرسالة لاستلام بيانات حساب الأسرة'};
+ return {success:true,message:'تم إرسال رسالة المتابعة لولي الأمر؛ يضغط زر الرسالة لاستلام بيانات حساب ولي الأمر'};
 }
 export function credentialAction(message:any):boolean {
  const text=String(message?.button?.text || message?.interactive?.button_reply?.title || message?.text?.body || '').trim();
@@ -98,7 +98,7 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
   if(parent){
    await deliverFamilyAccess(db,parent.tenant_id,parent.id,{ready:async()=>true,send:async(to,password,url,names)=>{
     if(to!==phone)throw familyError(403,'تغيّر رقم ولي الأمر أثناء الطلب');
-    return gateway.reply(phone,`مرحبًا بولي أمر: ${familyNamesText(names)}\nحساب الأسرة\nرقم الدخول: ${phone}\nكلمة مرور الأسرة: ${password}\nرابط المتابعة المباشر:\n${url}\n\nكل متابعات أبنائك المسجلة برقمك متاحة من نفس الحساب. احتفظ بكلمة المرور لنفسك ولا تشاركها مع الطلاب.`);
+    return gateway.reply(phone,`مرحبًا بولي أمر: ${familyNamesText(names)}\nحساب ولي الأمر\nرقم الدخول: ${phone}\nكلمة المرور: ${password}\nرابط المتابعة المباشر:\n${url}\n\nكل متابعات أبنائك المسجلة برقمك متاحة من نفس الحساب. احتفظ بكلمة المرور لنفسك ولا تشاركها مع الطلاب.`);
    }});
   }else if(students.length===1){
    const s=students[0];

@@ -388,7 +388,7 @@ export class StudentsService {
     const normStudent = normPhone(cleanStudentPhone);
     const normParent = normPhone(cleanParentPhone);
     const loggedInAsStudentPhoneOnly = Boolean(cleanStudentPhone) && normIdent === normStudent && normIdent !== normParent;
-    if (role === "parent" && cleanParentPhone && cleanParentPhone.length >= 6 && !loggedInAsStudentPhoneOnly) {
+    if (role === "parent" && cleanParentPhone && normIdent === normParent && !loggedInAsStudentPhoneOnly) {
       try {
         const siblingTenantId = tenantId || student.tenant_id;
         const allSiblings = this.repo.findByParentPhone ? await this.repo.findByParentPhone(cleanParentPhone, siblingTenantId) : [];
@@ -398,7 +398,9 @@ export class StudentsService {
               String(a.student_code || a.code || "").localeCompare(String(b.student_code || b.code || ""), undefined, { numeric: true }) ||
               String(a.name || "").localeCompare(String(b.name || ""), "ar")
           );
-          siblings = allSiblings.map((s) => ({
+          // A child PIN does not prove access to siblings with different credentials.
+          // The verified parent account provides the complete child directory.
+          siblings = allSiblings.filter(s=>normalizeDigits(s.portal_password || '').trim()===rawPassword).map((s) => ({
             id: s.id,
             name: s.name,
             code: s.student_code || s.code || "",

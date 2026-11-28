@@ -33,7 +33,7 @@ test('family delivery returns only status, resends the existing secret and never
  return {data:{phone:'201012345678',password_cipher:existing},error:null};}};
  const result=await deliverFamilyAccess(db,'tenant','student',{ready:async()=>true,send:async(...args)=>{out.push(args);return true;}});
  assert.deepEqual(Object.keys(result).sort(),['message','success']);assert.equal(result.success,true);
- assert.equal(out[0][0],'201012345678');assert.equal(out[0][1],'555444333222');assert.equal(out[0][2],'https://centerly-eg.com/family');assert.deepEqual(out[0][3],['ابن']);
+ assert.equal(out[0][0],'201012345678');assert.equal(out[0][1],'555444333222');assert.equal(out[0][2],'https://centerly-eg.com/portal?role=parent');assert.deepEqual(out[0][3],['ابن']);
  assert.ok(!JSON.stringify(result).includes('555444333222'));
  }finally{config.internalApiSecret=original;}
 });
@@ -81,4 +81,14 @@ test('family selectors are conditional and escape identities; they do not offer 
  const isolated=renderFamilySelectors([one,second,sibling],'two');assert.ok(isolated.includes('id="family-teacher"'));assert.ok(!isolated.includes('id="family-child"'));assert.ok(!isolated.includes('منى'));
  const atFirst=renderFamilySelectors([one,second,sibling],'one');assert.ok(atFirst.includes('id="family-child"'));assert.ok(atFirst.includes('منى'));assert.ok(!atFirst.includes('value="two" selected'));
  assert.ok(!source.includes('إضافة ابن'));
+});
+
+
+test('parent entry has a single login form with no family mode choice for one or multiple children',async()=>{
+ const {renderParentPortalLogin}=await import('../../web/src/components/ParentPortalLoginView.js');
+ for(const legacyFlag of [true,false]){
+  const html=renderParentPortalLogin('',null,legacyFlag);
+  assert.match(html,/دخول المتابعة/);assert.doesNotMatch(html,/عندي حساب للأسرة|كلمة مرور الأسرة|setParentFamilyMode/);
+  assert.equal((html.match(/<form /g) || []).length,1);
+ }
 });

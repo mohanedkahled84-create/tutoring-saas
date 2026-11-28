@@ -18,7 +18,7 @@ export function familyPhone(value:unknown):string|null {
  return /^[1-9]\d{7,14}$/.test(phone)?phone:null;
 }
 function cipherKey() {
- if(!config.internalApiSecret || config.internalApiSecret.length<32)throw familyError(503,'خدمة حساب الأسرة غير مهيأة بعد');
+ if(!config.internalApiSecret || config.internalApiSecret.length<32)throw familyError(503,'خدمة حساب ولي الأمر غير مهيأة بعد');
  return createHash('sha256').update('parent-family-password:v1:'+config.internalApiSecret).digest();
 }
 export function sealFamilyPassword(password:string,phone:string):string {
@@ -32,12 +32,12 @@ export function openFamilyPassword(value:string,phone:string):string {
  return Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString('utf8');
 }
 export async function familyRpc(db:SupabaseClient,name:string,args:Record<string,unknown>) {
- const {data,error}=await db.rpc(name,args);if(error)throw familyError(503,'تعذر الاتصال بحساب الأسرة، حاول مجددًا');return data;
+ const {data,error}=await db.rpc(name,args);if(error)throw familyError(503,'تعذر الاتصال بحساب ولي الأمر، حاول مجددًا');return data;
 }
 export async function familyIdentity(db:SupabaseClient,token:unknown,origin:string) {
- if(!validFamilyToken(token))throw familyError(401,'سجّل دخول حساب الأسرة مجددًا');
+ if(!validFamilyToken(token))throw familyError(401,'سجّل دخول حساب ولي الأمر مجددًا');
  const identity=await familyRpc(db,'parent_family_identity',{p_token_hash:familyHash(token),p_origin:origin});
- if(!identity)throw familyError(401,'انتهت جلسة حساب الأسرة، سجّل الدخول مجددًا');return identity;
+ if(!identity)throw familyError(401,'انتهت جلسة حساب ولي الأمر، سجّل الدخول مجددًا');return identity;
 }
 export async function loginFamily(db:SupabaseClient,phone:unknown,password:unknown,origin:string,ip:string) {
  const normalized=familyPhone(phone);
@@ -52,7 +52,7 @@ export async function loginFamily(db:SupabaseClient,phone:unknown,password:unkno
  // A real bcrypt hash keeps unknown-account and wrong-password work equivalent.
  const candidate=typeof password==='string' && password.length<=72 ? password.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).trim() : '';
  const verified=await bcrypt.compare(candidate,account?.password_hash || '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxqqF0OWxLj6MZfNJ6Ia8su4jqu');
- if(!normalized || !account || !verified)throw familyError(401,'راجع رقم ولي الأمر وكلمة مرور الأسرة');
+ if(!normalized || !account || !verified)throw familyError(401,'راجع رقم ولي الأمر وكلمة المرور');
  const token=familyToken(),id=randomUUID(),expires=new Date(Date.now()+30*86400000).toISOString();
  const {error:insertError}=await db.from('parent_family_sessions').insert({id,root_id:id,family_id:account.id,token_hash:familyHash(token),origin,credential_version:account.credential_version,expires_at:expires});
  if(insertError)throw familyError(503,'تعذر بدء الجلسة، حاول مجددًا');
@@ -60,23 +60,23 @@ export async function loginFamily(db:SupabaseClient,phone:unknown,password:unkno
 }
 
 export async function openFamilyAccount(db:SupabaseClient,token:unknown,origin:string,studentId?:unknown) {
- if(!validFamilyToken(token))throw familyError(401,'سجّل دخول حساب الأسرة مجددًا');
+ if(!validFamilyToken(token))throw familyError(401,'سجّل دخول حساب ولي الأمر مجددًا');
  const hash=familyHash(token);
  const directory=await familyRpc(db,'parent_family_directory',{p_token_hash:hash,p_origin:origin});
- if(!directory)throw familyError(401,'انتهت جلسة حساب الأسرة، سجّل الدخول مجددًا');
+ if(!directory)throw familyError(401,'انتهت جلسة حساب ولي الأمر، سجّل الدخول مجددًا');
  // No guessed sibling identities and no client-provided tenant IDs.
  // A teacher's hostname exposes only that teacher's family records.
  const preferred=directory.students.find((s:any)=>s.presentation?.subdomain && `https://${s.presentation.subdomain}.${new URL(portalOrigin()).hostname}`===origin);
  const visible=origin===portalOrigin()?directory.students:directory.students.filter((s:any)=>preferred && s.tenant_id===preferred.tenant_id);
  const selected=studentId ? visible.find((s:any)=>s.id===studentId) : preferred || visible[0];
- if(studentId && !selected)throw familyError(403,'هذه المتابعة غير مرتبطة بحساب الأسرة');
+ if(studentId && !selected)throw familyError(403,'هذه المتابعة غير مرتبطة بحساب ولي الأمر');
  const students=visible.map((s:any)=>({id:s.id,tenant_id:s.tenant_id,name:s.name,student_code:s.student_code,teacher_name:s.teacher_name}));
  if(!selected)return {students,selected_id:null,expires_at:directory.expires_at};
  const context=await familyRpc(db,'parent_family_context',{p_token_hash:hash,p_origin:origin,p_student_id:selected.id});
  if(!context){
   // Logout can race the directory read. Expired sessions are 401, not a missing-child 403.
   await familyIdentity(db,token,origin);
-  throw familyError(403,'تغيّر ارتباط المتابعة بحساب الأسرة؛ حدّث الصفحة');
+  throw familyError(403,'تغيّر ارتباط المتابعة بحساب ولي الأمر؛ حدّث الصفحة');
  }
  const destination=portalDestinationFromContext(context);
  if(destination.origin!==origin) {
@@ -99,7 +99,7 @@ export async function familyNamesAtTeacher(db:SupabaseClient,tenantId:string,pho
 }
 export async function familyAccessDetails(db:SupabaseClient,tenantId:string,phone:string) {
  const [names,destination]=await Promise.all([familyNamesAtTeacher(db,tenantId,phone),currentPortalDestination(db,tenantId)]);
- return {names,url:destination.origin+'/family'};
+ return {names,url:destination.origin+'/portal?role=parent'};
 }
 export function familyNamesText(names:string[]) {
  const shown:string[]=[];let size=0;
@@ -121,5 +121,5 @@ export async function deliverFamilyAccess(db:SupabaseClient,tenantId:string,stud
  // Existing credentials are resent, never reset by a teacher. No password in a staff response/log.
  const success=await delivery.send(result.phone,openFamilyPassword(result.password_cipher,result.phone),details.url,details.names);
  if(!success)throw familyError(502,'تعذر إرسال بيانات الأسرة، حاول مرة أخرى لاحقًا');
- return {success:true,message:'تم إرسال بيانات حساب الأسرة إلى رقم ولي الأمر المسجل'};
+ return {success:true,message:'تم إرسال بيانات حساب ولي الأمر إلى رقم ولي الأمر المسجل'};
 }

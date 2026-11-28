@@ -1,4 +1,4 @@
-import { getIcon } from '../utils/icons.js?v=9.99.13';
+import { getIcon } from '../utils/icons.js?v=9.99.14';
 
 /**
  * Side-by-side platform preview for teachers on Starter/Basic/Trial plans.
