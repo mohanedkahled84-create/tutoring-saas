@@ -14,7 +14,7 @@ import { supabasePublic } from "../../supabase.js";
 import {getServiceSupabaseClient} from '../../supabase.js';
 import {notifyMetaFamily,configuredMetaFamilyGateway} from '../../shared/utils/metaFamily.js';
 import {authRateLimiter} from '../../shared/middleware/rateLimit.js';
-import {currentPortalDestination} from '../../shared/utils/portalDestination.js';
+import {currentPortalDestination,currentPortalAccessLinks,portalAccessLinks} from '../../shared/utils/portalDestination.js';
 import {registerStudentLifecycle} from './lifecycle.js';
 
 export const studentsRouter = Router();
@@ -187,11 +187,11 @@ studentsRouter.get("/:id/parent-link", async (req: AuthenticatedRequest, res: Re
       await studentsService.updateStudent(studentId, { parent_portal_token: token }).catch(() => {});
     }
 
-    const canonicalOrigin = process.env.PUBLIC_APP_URL || "https://centerly-eg.com";
-    const shortParentUrl = buildShortPortalUrl(studentId, "parent", canonicalOrigin);
-    const shortStudentUrl = buildShortPortalUrl(studentId, "student", canonicalOrigin);
+    const destination=await currentPortalDestination(getServiceSupabaseClient(),student.tenant_id || tenantId!);
+    const links=portalAccessLinks(destination);
+    const shortParentUrl = buildShortPortalUrl(studentId, "parent", destination.origin);
+    const shortStudentUrl = buildShortPortalUrl(studentId, "student", destination.origin);
     const portalUrl = `/parent-portal?token=${token}`;
-    const destination=await currentPortalDestination(getServiceSupabaseClient(),tenantId!);
 
     res.json({
       student_id: studentId,
@@ -200,8 +200,8 @@ studentsRouter.get("/:id/parent-link", async (req: AuthenticatedRequest, res: Re
       full_url: shortParentUrl,
       short_parent_url: shortParentUrl,
       short_student_url: shortStudentUrl,
-      family_url: destination.origin+'/family',
-      student_login_url: destination.origin+'/portal?role=student',
+      family_url: links.parent,
+      student_login_url: links.student,
       parent_portal_sent_at: student.parent_portal_sent_at || null,
       student_portal_sent_at: student.student_portal_sent_at || null,
       expires_in_days: 365,
@@ -248,8 +248,8 @@ studentsRouter.post("/:id/send-parent-link", async (req: AuthenticatedRequest, r
       await studentsService.updateStudent(student.id, { portal_password: portalPassword }).catch(() => {});
     }
 
-    const canonicalOrigin = process.env.PUBLIC_APP_URL || "https://centerly-eg.com";
-    const portalUrl = `${canonicalOrigin}/portal`;
+    const links=await currentPortalAccessLinks(getServiceSupabaseClient(),student.tenant_id || tenantId!);
+    const portalUrl = links.parent;
 
     const whatsAppService = getServices(req).whatsapp;
     const result = await whatsAppService.sendParentPortalLink({
@@ -329,8 +329,8 @@ studentsRouter.post("/:id/send-student-link", async (req: AuthenticatedRequest, 
       await studentsService.updateStudent(student.id, { portal_password: portalPassword }).catch(() => {});
     }
 
-    const canonicalOrigin = process.env.PUBLIC_APP_URL || "https://centerly-eg.com";
-    const portalUrl = `${canonicalOrigin}/portal`;
+    const links=await currentPortalAccessLinks(getServiceSupabaseClient(),student.tenant_id || tenantId!);
+    const portalUrl = links.student;
 
     const whatsAppService = getServices(req).whatsapp;
     const result = await whatsAppService.sendStudentPortalLink({
@@ -429,7 +429,7 @@ studentsRouter.post("/batch-send-parent-links", async (req: AuthenticatedRequest
       return;
     }
 
-    const canonicalOrigin = process.env.PUBLIC_APP_URL || "https://centerly-eg.com";
+    const links=await currentPortalAccessLinks(getServiceSupabaseClient(),tenantId!);
     const subjectName = req.body?.subject_name || (req.user as any)?.subject_name || undefined;
     const studentsPayload = targetStudents.map((s) => {
       let token = s.parent_portal_token;
@@ -446,7 +446,7 @@ studentsRouter.post("/batch-send-parent-links", async (req: AuthenticatedRequest
         parent_phone: s.parent_phone,
         portal_password: portalPassword,
         subject_name: subjectName,
-        portal_url: `${canonicalOrigin}/portal`,
+        portal_url: links.parent,
         token,
       };
     });
@@ -559,7 +559,6 @@ studentsRouter.post("/batch-send-dual-portal-links", async (req: AuthenticatedRe
       return;
     }
 
-    const canonicalOrigin = process.env.PUBLIC_APP_URL || "https://centerly-eg.com";
     const subjectName = req.body?.subject_name || (req.user as any)?.subject_name || undefined;
 
     // Route to Central Meta Cloud API when provider is "meta" (default)

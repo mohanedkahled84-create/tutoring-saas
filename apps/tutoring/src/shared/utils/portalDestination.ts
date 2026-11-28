@@ -35,6 +35,17 @@ export async function currentPortalDestination(db: SupabaseClient, tenantId: str
   if (error) throw error;
   return portalDestinationFromContext(data);
 }
+// Resolve at dispatch time, so both new Pro accounts and upgrades use the
+// currently published, verified domain without trusting a client-supplied URL.
+export function portalAccessLinks(destination: ReturnType<typeof portalDestinationFromContext>) {
+  return {
+    student: destination.origin + (destination.presentation ? '/login' : '/portal?role=student'),
+    parent: destination.origin + '/family',
+  };
+}
+export async function currentPortalAccessLinks(db: SupabaseClient, tenantId: string) {
+  return portalAccessLinks(await currentPortalDestination(db, tenantId));
+}
 export async function portalLoginTenant(db: SupabaseClient, origin: unknown): Promise<string | undefined> {
   if (!trustedPortalOrigin(origin) || origin === portalOrigin()) return undefined;
   const subdomain = new URL(origin).hostname.split('.')[0];

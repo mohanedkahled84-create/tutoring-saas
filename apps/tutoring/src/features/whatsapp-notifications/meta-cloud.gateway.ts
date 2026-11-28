@@ -166,7 +166,7 @@ export class HttpMetaCloudGateway implements IMetaCloudGateway {
         if(!res.ok)return this.templateStatusCache?.data || {};
         const json:any=await res.json();
         if(!Array.isArray(json?.data))return this.templateStatusCache?.data || {};
-        for(const item of json.data) if(item.language==='en' && ['centerly','centerly_student'].includes(item.name) && ['APPROVED','PENDING','REJECTED'].includes(item.status)) map[item.name]=item.status;
+        for(const item of json.data) if((item.language==='en' && ['centerly','centerly_student'].includes(item.name) || item.language==='ar' && ['centerly_student_access_v2','centerly_parent_access_v2'].includes(item.name)) && ['APPROVED','PENDING','REJECTED'].includes(item.status)) map[item.name]=item.status;
         const cursor=json?.paging?.cursors?.after;
         if(!json?.paging?.next)break;
         if(typeof cursor!=='string' || !cursor || cursor===after)return this.templateStatusCache?.data || {};
@@ -226,6 +226,8 @@ export class FakeMetaCloudGateway implements IMetaCloudGateway {
     return {
       centerly: this.simulatePending ? "PENDING" : "APPROVED",
       centerly_student: this.simulatePending ? "PENDING" : "APPROVED",
+      centerly_student_access_v2: this.simulatePending ? "PENDING" : "APPROVED",
+      centerly_parent_access_v2: this.simulatePending ? "PENDING" : "APPROVED",
     };
   }
 }

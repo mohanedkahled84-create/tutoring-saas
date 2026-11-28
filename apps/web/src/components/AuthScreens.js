@@ -1,10 +1,10 @@
-import { authService } from '../services/auth.js?v=9.99.10';
-import { request } from '../services/api.js?v=9.99.10';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.10';
-import { getIcon } from '../utils/icons.js?v=9.99.10';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.10';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.10';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.10';
+import { authService } from '../services/auth.js?v=9.99.12';
+import { request } from '../services/api.js?v=9.99.12';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.12';
+import { getIcon } from '../utils/icons.js?v=9.99.12';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.12';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.12';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.12';
 
 export function renderAuthScreens() {
   return `

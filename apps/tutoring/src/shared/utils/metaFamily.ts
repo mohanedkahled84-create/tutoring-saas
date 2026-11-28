@@ -6,9 +6,11 @@ import {approvedUtilityTemplate} from './metaTemplatePolicy.js';
 import {metaTemplateParameters} from './metaTemplateParameters.js';
 import {confirmAssistantMessage} from '../../features/assistants/access.js';
 import {reserveMetaBudget,settleMetaBudget} from './metaDispatchBudget.js';
+import {currentPortalAccessLinks,portalOrigin} from './portalDestination.js';
 
 export interface MetaFamilyGateway {
- notify(phone:string,parameters:string[],payload:string):Promise<boolean>;
+ readyForNotification?(accessUrl?:string):Promise<boolean>;
+ notify(phone:string,parameters:string[],payload:string,accessUrl?:string):Promise<boolean>;
  reply(phone:string,text:string):Promise<boolean>;
 }
 export function metaFamilyReady(){return Boolean(config.meta.accessToken && config.meta.phoneNumberId && config.meta.wabaId && config.meta.appSecret.length>=16);}
@@ -30,11 +32,14 @@ export function configuredMetaFamilyGateway(budgetPolicy={reserve:reserveMetaBud
   }catch{await budgetPolicy.settle(budget.id,'unknown');return false;}
  };
  return {
-  notify:async(phone,parameters,payload)=>{
+  readyForNotification:accessUrl=>approved(accessUrl && new URL(accessUrl).origin!==portalOrigin()?'centerly_parent_access_v2':'centerly_student',accessUrl && new URL(accessUrl).origin!==portalOrigin()?'ar':'en'),
+  notify:async(phone,parameters,payload,accessUrl)=>{
    if(!/^201[0125]\d{8}$/.test(phone))return false;
    // Never send a pending, marketing, authentication or unverified template.
-   if(!await approved('centerly_student','en'))return false;
-   return send(phone,{type:'template',template:{name:'centerly_student',language:{code:'en'},components:[{type:'body',parameters:metaTemplateParameters('centerly_student',parameters).map(text=>({type:'text',text}))},{type:'button',sub_type:'quick_reply',index:'0',parameters:[{type:'payload',payload}]}]}});
+   const direct=!!accessUrl && new URL(accessUrl).origin!==portalOrigin();
+   const template=direct?'centerly_parent_access_v2':'centerly_student',language=direct?'ar':'en';
+   if(!await approved(template,language))return false;
+   return send(phone,{type:'template',template:{name:template,language:{code:language},components:[{type:'body',parameters:metaTemplateParameters(template,direct?[...parameters,accessUrl!]:parameters).map(text=>({type:'text',text}))},{type:'button',sub_type:'quick_reply',index:'0',parameters:[{type:'payload',payload}]}]}});
   },
   reply:(phone,text)=>send(phone,{type:'text',text:{preview_url:false,body:text}}),
  };
@@ -47,13 +52,15 @@ export async function notifyMetaFamily(db:SupabaseClient,tenantId:string,student
  const phone=familyPhone(student?.parent_phone);if(!student || !phone)throw familyError(400,'راجع رقم ولي الأمر المسجل للطالب');
  if(!ready)throw familyError(503,'الإرسال عبر Meta متصل؛ يلزم تفعيل META_APP_SECRET لاستقبال طلب كلمة مرور الأسرة بأمان');
  if(!await familyRpc(db,'parent_family_limit',{p_key:familyHash('meta-notice:'+phone),p_max:3}))throw familyError(429,'تم إرسال طلب بيانات الأسرة مؤخرًا؛ حاول لاحقًا');
- const [names,platform]=await Promise.all([
+ const [names,platform,links]=await Promise.all([
   familyNamesAtTeacher(db,tenantId,phone),
   db.from('tenant_platform_settings').select('subject_title').eq('tenant_id',tenantId).maybeSingle(),
+  currentPortalAccessLinks(db,tenantId),
  ]);
  if(platform.error)throw familyError(503,'تعذر تجهيز رسالة ولي الأمر');
+ if(gateway.readyForNotification && !await gateway.readyForNotification(links.parent))throw familyError(503,'قالب رابط المنصة المباشر ينتظر الاعتماد؛ لم يتم استهلاك الإرسال الأول');
  if(!await familyRpc(db,'portal_onboarding_claim_parent',{p_tenant_id:tenantId,p_student_id:studentId,p_phone:phone}))throw familyError(409,'تم استخدام الإرسال الأول لولي الأمر؛ إعادة الإرسال من نافذة واتساب فقط');
- const sent=await gateway.notify(phone,[familyNamesText(names),platform.data?.subject_title || 'المادة الدراسية',teacherName || 'المعلم'],`CENTRLY_FAMILY:${student.id}:${tenantId}`);
+ const sent=await gateway.notify(phone,[familyNamesText(names),platform.data?.subject_title || 'المادة الدراسية',teacherName || 'المعلم'],`CENTRLY_FAMILY:${student.id}:${tenantId}`,links.parent);
  if(!sent)throw familyError(502,'لم يتأكد الإرسال من Meta؛ إعادة المشاركة من نافذة واتساب فقط');
  return {success:true,message:'تم إرسال رسالة المتابعة لولي الأمر؛ يضغط زر الرسالة لاستلام بيانات حساب الأسرة'};
 }
@@ -98,7 +105,8 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
    const {data:current,error}=await db.from('students').select('name,portal_password,student_phone').eq('id',s.id).eq('tenant_id',s.tenant_id).maybeSingle();
    if(error)throw familyError(503,'تعذر قراءة بيانات الطالب');
    if(!current?.portal_password || familyPhone(current.student_phone)!==phone)return;
-   if(!await gateway.reply(phone,`بيانات بوابة الطالب (${current.name})\nاسم المستخدم: ${phone}\nكلمة المرور: ${current.portal_password}\nhttps://centerly-eg.com/portal?role=student`))throw familyError(502,'تعذر إرسال الرد');
+   const links=await currentPortalAccessLinks(db,s.tenant_id);
+   if(!await gateway.reply(phone,`بيانات بوابة الطالب (${current.name})\nاسم المستخدم: ${phone}\nكلمة المرور: ${current.portal_password}\nرابط الدخول المباشر:\n${links.student}`))throw familyError(502,'تعذر إرسال الرد');
   }else if(students.length>1){
    if(!await gateway.reply(phone,'رقمك مرتبط بأكثر من متابعة طالب. استخدم كود الطالب وكلمة المرور المرسلين من معلمك للدخول إلى المتابعة المطلوبة.'))throw familyError(502,'تعذر إرسال الرد');
   }else return;

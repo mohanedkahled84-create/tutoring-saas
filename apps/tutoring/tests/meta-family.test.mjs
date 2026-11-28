@@ -119,3 +119,31 @@ test('one first welcome per teacher and parent phone, including siblings and amb
  await assert.rejects(notifyMetaFamily(g.db,'tenant','own','معلم',g.gateway,true),e=>e.status===409);
  assert.equal(g.notices.length,1,'uncertain provider results cannot consume another paid message');
 });
+
+
+test('student credential replies use the current Pro login domain without generic portal navigation',async()=>{
+ const f=fixture([{id:'student-a',tenant_id:'teacher-a',student_match:true}]);
+ await processMetaPortalMessage(f.db,message({button:{text:'بيانات الدخول'}}),f.gateway);
+ assert.equal(f.replies.length,1);assert.ok(f.replies[0][1].includes('https://teacher.centerly-eg.com/login'));
+ assert.ok(!f.replies[0][1].includes('https://centerly-eg.com/portal'));
+});
+
+test('Pro parent notification includes its direct domain using only the approved utility template',async()=>{
+ const original=globalThis.fetch,old={...config.meta};Object.assign(config.meta,{accessToken:'fixture-only',wabaId:'fixture-waba',phoneNumberId:'fixture-phone'});let sent;
+ try{
+  globalThis.fetch=async(url,options)=>{
+   if(!options.body)return {ok:true,json:async()=>({data:[{name:'centerly_parent_access_v2',status:'APPROVED',language:'ar',category:'UTILITY'}]})};
+   sent=JSON.parse(options.body);return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};
+  };
+  const gateway=configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});
+  assert.equal(await gateway.notify(phone,['طالب','مادة','معلم'],'CENTRLY_FAMILY:student:tenant','https://shiko.centerly-eg.com/family'),true);
+  assert.equal(sent.template.name,'centerly_parent_access_v2');assert.equal(sent.template.components[0].parameters[3].text,'https://shiko.centerly-eg.com/family');
+ }finally{globalThis.fetch=original;Object.assign(config.meta,old);}
+});
+
+
+test('pending direct parent template never consumes the first welcome claim',async()=>{
+ const f=fixture();f.gateway.readyForNotification=async url=>{assert.equal(url,'https://teacher.centerly-eg.com/family');return false;};
+ await assert.rejects(notifyMetaFamily(f.db,'tenant','own','معلم',f.gateway,true),e=>e.status===503);
+ assert.ok(!f.calls.some(c=>c.name==='portal_onboarding_claim_parent'));assert.equal(f.notices.length,0);
+});

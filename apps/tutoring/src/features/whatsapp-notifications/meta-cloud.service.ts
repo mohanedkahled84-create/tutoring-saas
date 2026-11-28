@@ -45,6 +45,16 @@ export interface BatchPortalDispatchResult {
 }
 
 export class MetaCloudService {
+  private async preparePortalItems(items:MetaQueueItem[]):Promise<MetaQueueItem[]> {
+    const links=new Map<string,ReturnType<IMetaPortalQueueRepository['getPortalMessageLinks']>>();
+    return Promise.all(items.map(async item=>{
+      if(!links.has(item.tenant_id))links.set(item.tenant_id,this.repository.getPortalMessageLinks(item.tenant_id));
+      const access=await links.get(item.tenant_id)!;
+      if(!access.branded)return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters:item.parameters.slice(0,3)};
+      return {...item,template_name:item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2',language_code:'ar',
+        parameters:[...item.parameters.slice(0,3),access[item.recipient_type]]};
+    }));
+  }
   constructor(
     private readonly repository: IMetaPortalQueueRepository,
     private readonly gateway: IMetaCloudGateway,
@@ -207,7 +217,7 @@ export class MetaCloudService {
     }
 
     // 3. Persist all in queue database
-    const enqueued = await this.repository.enqueueItems([...immediateItems, ...queuedItems]);
+    const enqueued = await this.preparePortalItems(await this.repository.enqueueItems([...immediateItems, ...queuedItems]));
     if(!enqueued.length)return {total_students:students.length,total_messages:0,sent_today:0,queued_tomorrow:0,daily_limit:this.dailyLimit,remaining_today:remainingQuota,is_template_pending:false,message:'تم استخدام الإرسال الأول لهذه الأرقام؛ إعادة الإرسال من نافذة واتساب فقط.'};
 
     // Check only the template required by each recipient.
@@ -241,7 +251,9 @@ export class MetaCloudService {
     const nowIso = new Date().toISOString();
     const statuses=await this.gateway.getTemplateStatuses();
 
-    for (const item of items) {
+    // Resolve again immediately before sending: a queued Basic invitation may
+    // now belong to a Pro platform, or the teacher may have renamed the domain.
+    for (const item of await this.preparePortalItems(items)) {
       if (!item.id || statuses[item.template_name]!=='APPROVED') continue;
 
       try {
@@ -294,7 +306,7 @@ export class MetaCloudService {
       return { processed: 0, sent: 0, failed: 0 };
     }
 
-    const pendingItems = await this.repository.getPendingItemsForDate(today, remainingQuota);
+    const pendingItems = await this.preparePortalItems(await this.repository.getPendingItemsForDate(today, remainingQuota));
     if (pendingItems.length === 0) {
       return { processed: 0, sent: 0, failed: 0 };
     }

@@ -657,7 +657,8 @@ test("DEV-56: renderTeacherCalendar generates Arabic RTL calendar with all view 
   assert.ok(weekHtml.includes("إضافية"));
 
   // 2. Daily view with sessions
-  const dayHtml = renderTeacherCalendar({ view: "day", sessions: sampleSessions });
+  // Select a day in the fixture week instead of depending on today's weekday.
+  const dayHtml = renderTeacherCalendar({ view: "day", selectedDayName: "الأحد", sessions: sampleSessions });
   assert.ok(dayHtml.includes("حصص اليوم"));
   assert.ok(dayHtml.includes("عرض الحصة"));
 

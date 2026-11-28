@@ -1,14 +1,14 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.10";
-import { getIcon } from "../utils/icons.js?v=9.99.10";
-import { request } from "../services/api.js?v=9.99.10";
-import { renderAssistantPayFields, updateAssistantPayFields, readAssistantPayFields } from "./AssistantPayFields.js?v=9.99.10";
-import { renderAssistantAccessFields, readAssistantAccessFields } from "./AssistantAccessFields.js?v=9.99.10";
-import { registerAssistantActivityActions } from "./AssistantActivityView.js?v=9.99.10";
-import { assistantInvitationStatus } from "../utils/assistantInvitation.js?v=9.99.10";
-import {registerFollowupOwnerActions} from './FollowupReports.js?v=9.99.10';
-import {registerCollectionOwnerActions} from "./CollectionLedger.js?v=9.99.10";
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.10";
-import { localize as t } from "../utils/language.js?v=9.99.10";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.12";
+import { getIcon } from "../utils/icons.js?v=9.99.12";
+import { request } from "../services/api.js?v=9.99.12";
+import { renderAssistantPayFields, updateAssistantPayFields, readAssistantPayFields } from "./AssistantPayFields.js?v=9.99.12";
+import { renderAssistantAccessFields, readAssistantAccessFields } from "./AssistantAccessFields.js?v=9.99.12";
+import { registerAssistantActivityActions } from "./AssistantActivityView.js?v=9.99.12";
+import { assistantInvitationStatus } from "../utils/assistantInvitation.js?v=9.99.12";
+import {registerFollowupOwnerActions} from './FollowupReports.js?v=9.99.12';
+import {registerCollectionOwnerActions} from "./CollectionLedger.js?v=9.99.12";
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.12";
+import { localize as t } from "../utils/language.js?v=9.99.12";
 
 /**
  * Centrly Teacher Assistants Management Component

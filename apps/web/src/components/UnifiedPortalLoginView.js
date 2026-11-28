@@ -1,15 +1,15 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.10';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.10';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.10';
-import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.10';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.10';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.10';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.10';
-import { getIcon } from '../utils/icons.js?v=9.99.10';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.10';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.10';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.10';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.10';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.12';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.12';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.12';
+import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.12';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.12';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.12';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.12';
+import { getIcon } from '../utils/icons.js?v=9.99.12';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.12';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.12';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.12';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.12';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -315,16 +315,14 @@ export function registerUnifiedPortalActions(app) {
       }
     };
     try {
+      // Subscription or domain publication can change while a snapshot is fresh.
+      // Verify the destination before painting the saved basic/legacy interface.
+      if (await preparePortalDestination(this, token, 'student', portalRequest)) return;
       const cached = await portalCache.read(token, 'student');
       if (cached) {
         renderSavedData(cached.data);
         showPortalCacheStatus(this, cached.savedAt, false);
       } else showPortalPending(this);
-      // Old shared links still verify their live destination in portalBootstrap.
-      // A direct return to a fresh, verified basic snapshot needs no extra lookup.
-      if (!cached?.fresh || options.force || window.__centrlyPortalArrival) {
-        if (await preparePortalDestination(this, token, 'student', portalRequest)) return;
-      }
       const result = await portalCache.load(token, {
         request:portalRequest, force:options.force === true,
         onData:(data, meta) => {
