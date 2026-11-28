@@ -1,6 +1,6 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.21';
-import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.21';
-import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.21';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.22';
+import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.22';
+import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.22';
 
 function playBarcodeBeep() {
   try {
@@ -35,10 +35,10 @@ function playBarcodeBeep() {
   } catch (_) {}
 }
 
-import { isUserPro } from "../utils/proGating.js?v=9.99.21";
-import { request } from "../services/api.js?v=9.99.21";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.21";
-import { getIcon } from "../utils/icons.js?v=9.99.21";
+import { isUserPro } from "../utils/proGating.js?v=9.99.22";
+import { request } from "../services/api.js?v=9.99.22";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.22";
+import { getIcon } from "../utils/icons.js?v=9.99.22";
 
 export function formatQuizTabDisplayTitle(quizNum, rawTitle) {
   const num = Number(quizNum) || 1;

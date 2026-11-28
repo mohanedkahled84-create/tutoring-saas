@@ -1,8 +1,8 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.21';
-import { isUserPro } from "../utils/proGating.js?v=9.99.21";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.21";
-import { getIcon } from "../utils/icons.js?v=9.99.21";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.21";
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.22';
+import { isUserPro } from "../utils/proGating.js?v=9.99.22";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.22";
+import { getIcon } from "../utils/icons.js?v=9.99.22";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.22";
 
 /**
  * Centrly Video Lessons Management View
@@ -276,7 +276,14 @@ export function renderVideoLessonsView(
   const isPro = isUserPro(user);
 
   return `
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
+    <div class="video-lessons-view" style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
+      <style>
+        .video-lessons-view{min-width:0;max-width:100%}.video-lessons-view *{box-sizing:border-box}.video-lessons-view h3,.video-lessons-view p{overflow-wrap:anywhere}
+        .video-lessons-view .video-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+        .video-lessons-view .video-card{min-width:0;border-radius:16px}.video-lessons-view .video-card-footer{flex-wrap:wrap;gap:12px}.video-lessons-view .video-card-actions{flex-wrap:wrap}.video-lessons-view .video-exceptions{flex-wrap:wrap;gap:10px}
+        .video-lessons-view .mobile-filter-row{min-width:0;max-width:100%;flex-wrap:wrap}.video-lessons-view select{max-width:100%;min-width:0;min-height:44px}.video-lessons-view button{min-height:44px}.video-lessons-view button:focus-visible{outline:3px solid #5175cf;outline-offset:3px}
+        @media(max-width:600px){.video-lessons-view .mobile-filter-row{width:100%}.video-lessons-view .mobile-filter-row select{width:100%!important}.video-lessons-view .video-library-grid{grid-template-columns:minmax(0,1fr)}.video-lessons-view .video-card-footer{align-items:stretch!important}.video-lessons-view .video-card-actions{width:100%;justify-content:space-between}.video-lessons-view .badge{white-space:normal;line-height:1.7}.video-lessons-view .video-exceptions button{width:100%}}
+      </style>
       
       ${!isPro ? `
         <div style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 14px 18px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
@@ -289,7 +296,7 @@ export function renderVideoLessonsView(
               <div style="font-size: 0.8rem; color: #b45309; margin-top: 2px;">يمكنك استعراض فيديوهات الشرح ونظام القفل التلقائي بالواجب، ولإضافة ونشر فيديوهات جديدة لطلابك يلزم الترقية لباقة PRO.</div>
             </div>
           </div>
-          <button type="button" onclick="window.centrlyApp && window.centrlyApp.navigateTo('settings')" style="background: #b45309; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+          <button type="button" onclick="window.centrlyApp && window.centrlyApp.navigate('billing')" style="background: #b45309; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
             ترقية الحساب لباقة PRO
           </button>
         </div>
@@ -349,7 +356,7 @@ export function renderVideoLessonsView(
 
       <!-- Videos Grid -->
       ${filteredVideos.length > 0 ? `
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+        <div class="video-library-grid">
           ${filteredVideos.map(video => {
             const ytId = extractYouTubeId(video.url);
             const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
@@ -375,12 +382,12 @@ export function renderVideoLessonsView(
             }
 
             return `
-              <div class="card" style="margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--centrly-line); box-shadow: var(--shadow-sm);">
+              <div class="card video-card" style="margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--centrly-line); box-shadow: var(--shadow-sm);">
                 
                 <!-- Video Thumbnail / Header -->
                 <div style="position: relative; height: 180px; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                   ${thumbUrl ? `
-                    <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(video.title)}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;">
+                    <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(video.title)}" loading="lazy" onerror="this.hidden=true" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;">
                   ` : `
                     <div style="color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
                       ${getIcon('video', 40, '#64748b')}
@@ -391,7 +398,7 @@ export function renderVideoLessonsView(
                   <button onclick="window.centrlyApp.playVideoWithWatermark('${escapeHtml(video.url)}', '${escapeHtml(video.title)}')" 
                     style="position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(37,99,235,0.95); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: transform 0.15s ease;"
                     title="مشاهدة وتجربة مشغل الفيديو بالعلامة المائية">
-                    ${getIcon('sessions', 20, '#ffffff')}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>
                   </button>
 
                   <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 700;">
@@ -430,7 +437,7 @@ export function renderVideoLessonsView(
 
                   <!-- Manual Exceptions Pill -->
                   ${isGatedByHw ? `
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                    <div class="video-exceptions" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
                       <span style="color: #64748b;">
                         استثناءات فتح يدوي: <strong style="color: var(--centrly-blue-800);">${allowedStudents.length} طلاب</strong>
                       </span>
@@ -441,13 +448,13 @@ export function renderVideoLessonsView(
                   ` : ''}
 
                   <!-- Actions Footer -->
-                  <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--centrly-line); margin-top: 0.25rem;">
+                  <div class="video-card-footer" style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--centrly-line); margin-top: 0.25rem;">
                     <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; color: var(--centrly-blue-700); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 0.3rem;">
                       ${getIcon('link', 14)}
                       <span>فتح في YouTube</span>
                     </a>
 
-                    <div style="display: flex; gap: 0.4rem;">
+                    <div class="video-card-actions" style="display: flex; gap: 0.4rem;">
                       <button class="btn btn-secondary btn-sm" onclick="window.centrlyApp.playVideoWithWatermark('${escapeHtml(video.url)}', '${escapeHtml(video.title)}')" title="مشاهدة الفيديو مع العلامة المائية">
                         ${getIcon('eye', 14)}
                         <span>معاينة</span>

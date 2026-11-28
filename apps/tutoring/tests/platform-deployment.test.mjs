@@ -42,12 +42,12 @@ test('branded student routes match teacher subdomains only',()=>{
  }
 });
 
-test('locked platform preview shows side-by-side external login with teacher cutout and inside student dashboard',()=>{
+test('locked platform preview includes external login and student dashboard panels',()=>{
  const ar=renderTeacherPlatformPreview(false),en=renderTeacherPlatformPreview(true);
  for(const html of [ar,en]){
   assert.match(html,/data-preview-slide="0"/);
   assert.match(html,/data-preview-slide="1"/);
-  assert.match(html,/src="\/teacher_cutout\.png"/);
+  assert.match(html,/src="\/teacher-platform-sample\/teacher_cutout\.png"/);
   assert.match(html,/ppv-track/);
   assert.match(html,/ppv-dash-canvas/);
  }
@@ -55,17 +55,16 @@ test('locked platform preview shows side-by-side external login with teacher cut
  assert.match(en,/Student Sign In/);assert.match(en,/Video lessons/);
 });
 
-test('locked video-lessons preview shows side-by-side protected YouTube player and homework-gated tracking',()=>{
+test('locked video preview shows illustrative library cards and access rules without fake watch tracking',()=>{
  const ar=renderVideoLessonsPreview(false),en=renderVideoLessonsPreview(true);
  for(const html of [ar,en]){
   assert.match(html,/data-video-preview/);
-  assert.match(html,/data-preview-slide="0"/);
-  assert.match(html,/data-preview-slide="1"/);
-  assert.match(html,/ppv-track/);
-  assert.match(html,/vlp-watermark/);
+  assert.equal((html.match(/<article class="vlibrary-card"/g)||[]).length,3);
+  assert.match(html,/vlibrary-grid/);
+  assert.doesNotMatch(html,/vlp-watermark|data-preview-carousel|Live Watch Tracker/);
  }
- assert.match(ar,/فيديو يوتيوب غير مدرج/);assert.match(ar,/مشروط باعتماد: واجب المحاضرة ٣/);
- assert.match(en,/Unlisted YouTube/);assert.match(en,/Live Watch Tracker/);
+ assert.match(ar,/يفتح بعد اعتماد الواجب/);assert.match(ar,/أمثلة للشكل فقط/);
+ assert.match(en,/Unlisted/);assert.match(en,/Sample lessons/);
 });
 
 test('builder save flow shows automatic activation copy and fast destination polling',()=>{

@@ -1,8 +1,8 @@
-import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.21';
-import {localize as t} from '../utils/language.js?v=9.99.21';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.21";
-import { getIcon } from "../utils/icons.js?v=9.99.21";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.21";
+import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.22';
+import {localize as t} from '../utils/language.js?v=9.99.22';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.22";
+import { getIcon } from "../utils/icons.js?v=9.99.22";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.22";
 
 /**
  * Centrly White-Label Platform Builder & Student Engagement Hub
@@ -159,7 +159,11 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
   }
 
   return `
-    <div class="platform-builder-view" style="max-width: 1240px; margin: 0 auto; padding-bottom: 2.5rem; display: flex; flex-direction: column; gap: 0.65rem;" dir="${t('rtl','ltr')}">
+    <div class="platform-builder-view" style="max-width: 1240px; margin: 0 auto; padding-bottom: 2.5rem; display: flex; flex-direction: column; gap: 1rem;" dir="${t('rtl','ltr')}">
+      <style>
+        .platform-builder-view{width:100%;min-width:0}.platform-builder-view *{box-sizing:border-box}.platform-builder-view :where(div,input,select){min-width:0}.platform-builder-view code{overflow-wrap:anywhere;word-break:break-word;unicode-bidi:isolate}.platform-builder-view :where(button,a){min-height:44px}.platform-builder-view :where(input,select){max-width:100%;min-height:44px}.platform-builder-view .card{border-radius:16px!important}.platform-builder-view .platform-link{max-width:100%;padding:8px 12px!important}.platform-builder-view .platform-link code{flex:1}.platform-builder-view .platform-link button{min-width:44px;flex-shrink:0}.platform-builder-view .platform-header-actions{gap:10px!important}.platform-builder-view .builder-theme-btn{min-width:44px;width:44px!important;height:44px!important}.platform-builder-view :where(button,a,input):focus-visible{outline:3px solid #5175cf;outline-offset:3px}
+        @media(max-width:768px){.platform-builder-view .platform-header-identity{width:100%}.platform-builder-view .platform-link{width:100%;font-size:12px!important}.platform-builder-view .platform-header-actions{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.platform-builder-view .platform-header-actions :where(a,button){justify-content:center;padding:8px!important;height:auto!important;font-size:13px!important}.platform-builder-view .platform-search{min-width:0!important;max-width:none!important;width:100%}.platform-builder-view .mobile-tracking-cards{padding:12px;gap:12px}.platform-builder-view .mobile-tracking-cards .tracking-student-row{padding:16px!important;overflow-wrap:anywhere}.platform-builder-view .student-card-heading{flex-wrap:wrap}.platform-builder-view .student-card-details{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.platform-builder-view .student-card-details>div{border:0!important;padding:0!important}.platform-builder-view .student-card-actions{flex-wrap:wrap}.platform-builder-view .student-card-actions a{min-height:44px;white-space:normal!important;text-align:center}.platform-builder-view #builderSettingsFormSection>.card{padding:18px!important}.platform-builder-view .platform-settings-heading{flex-wrap:wrap;gap:12px}.platform-builder-view .platform-image-upload{flex-wrap:wrap}.platform-builder-view .platform-image-upload input{flex-basis:100%!important}.platform-builder-view #btnPublishPlatform{width:100%;justify-content:center}}
+      </style>
 
       <!-- ======================================================== -->
       <!-- 1. شريط الهيدر الهادئ فائق البساطة (Calm Minimal Header) -->
@@ -167,7 +171,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
       <div class="card" style="margin: 0; padding: 0.85rem 1.15rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
 
-          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <div class="platform-header-identity" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <div>
               <div style="display: flex; align-items: center; gap: 6px;">
                 <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
@@ -182,7 +186,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
             </div>
 
             <!-- رابط المنصة المباشر بزر نسخ هادئ -->
-            <div style="display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 8px; font-size: 0.74rem;">
+            <div class="platform-link" style="display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 8px; font-size: 0.74rem;">
               <span style="color: #64748b; font-size: 0.72rem;">${t('الرابط:','Link:')}</span>
               <code style="direction: ltr; font-weight: 600; color: #1e293b; font-family: monospace;">${escapeHtml(livePlatformUrl)}</code>
               <button type="button" onclick="window.teacherPlatformActions.copyPlatformLink(this, '${escapeHtml(livePlatformUrl)}')" title="${t('نسخ الرابط','Copy link')}" style="background: none; border: none; padding: 2px; cursor: pointer; color: #64748b; display: inline-flex; align-items: center;">
@@ -192,7 +196,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
           </div>
 
           <!-- أزرار الإجراءات السريعة -->
-          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <div class="platform-header-actions" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <a href="${escapeHtml(previewPlatformUrl)}" target="_blank" rel="noopener noreferrer"
               style="height: 30px; padding: 0 11px; font-size: 0.76rem; font-weight: 600; background: #0f172a; color: #ffffff; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
               <span>${t('معاينة المنصة','Preview platform')}</span>
@@ -216,7 +220,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
       <div class="card" style="margin: 0; padding: 0.5rem 0.85rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
 
-          <div style="position: relative; flex: 1; min-width: 200px; max-width: 360px;">
+          <div class="platform-search" style="position: relative; flex: 1; min-width: 200px; max-width: 360px;">
             <span style="position: absolute; inset-inline-end: 9px; top: 50%; transform: translateY(-50%); color: #94a3b8; display: flex;">
               ${getIcon('search', 13)}
             </span>
@@ -358,7 +362,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
               <div class="tracking-student-row card" data-search="${escapeHtml(searchAttr)}" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
 
                 <!-- Top Row: Student Name + Status Badge -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.55rem;">
+                <div class="student-card-heading" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.55rem;">
                   <div>
                     <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; line-height: 1.3;">
                       ${escapeHtml(sName)}
@@ -377,7 +381,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
                 </div>
 
                 <!-- Middle Box: Password & Online Quiz Score -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem;">
+                <div class="student-card-details" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem;">
 
                   <div style="border-left: 1px solid #e2e8f0; padding-left: 0.4rem;">
                     <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">${t('دخول المنصة:','Platform login:')}</div>
@@ -411,7 +415,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
                 </div>
 
                 <!-- Bottom Row: Action Buttons -->
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <div class="student-card-actions" style="display: flex; gap: 0.5rem; align-items: center;">
                   <a href="${escapeHtml(waUrl)}" aria-disabled="${!sPhone || !sCode || !sPass}" onclick="if(this.getAttribute('aria-disabled')==='true'){event.preventDefault();window.centrlyApp?.showToast('${t('بيانات الدخول غير مكتملة؛ راجع سجل الطالب أولًا','Login details are incomplete; check the student record.')}','warning');}" target="_blank" rel="noopener noreferrer"
                     style="flex: 1; min-height: 40px; padding: 4px 10px; white-space: nowrap; font-size: 0.76rem; font-weight: 700; background: #15803d; color: #ffffff; border-radius: 6px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 2px rgba(21,128,61,0.15);">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
@@ -441,7 +445,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
       <div id="builderSettingsFormSection" style="display: ${isPublished ? 'none' : 'flex'}; flex-direction: column; gap: 16px; margin-top: 8px;">
 
         <div class="card" style="margin: 0; padding: 1.25rem 1.5rem; background: var(--centrly-white, #ffffff); border: 1px solid var(--centrly-line, #e2e8f0); border-radius: 0.75rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--centrly-line, #e2e8f0);">
+          <div class="platform-settings-heading" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--centrly-line, #e2e8f0);">
             <div>
               <h3 style="margin: 0; font-size: 1rem; font-weight: 800; color: var(--centrly-ink, #182349);">
                 ${t('تخصيص هوية ومظهر المنصة التعليمية','Customize platform identity')}
@@ -515,7 +519,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
             <!-- رفع الصورة المفرغة -->
             <div style="grid-column: 1 / -1;">
               <label style="display: block; font-size: 0.78rem; font-weight: 800; color: #334155; margin-bottom: 5px;">${t('الصورة المفرغة للمدرس (PNG Cutout)','Teacher image (PNG cutout)')}</label>
-              <div style="display: flex; gap: 8px;">
+              <div class="platform-image-upload" style="display: flex; gap: 8px;">
                 <input type="text" id="builderCutoutInput" value="${escapeHtml(cutoutAvatarUrl)}" placeholder="${t('ارفع صورتك بالزر المجاور أو الصق رابط صورة PNG','Upload an image or paste a PNG image URL')}"
                   style="flex: 1; height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; font-size: 0.82rem;"
                   oninput="window.teacherPlatformActions.updatePreviewAvatar(this.value)">

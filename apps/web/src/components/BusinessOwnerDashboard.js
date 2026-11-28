@@ -1,7 +1,7 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.21";
-import { getIcon } from "../utils/icons.js?v=9.99.21";
-import { request } from "../services/api.js?v=9.99.21";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.21";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.22";
+import { getIcon } from "../utils/icons.js?v=9.99.22";
+import { request } from "../services/api.js?v=9.99.22";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.22";
 
 /**
  * Centrly Business Owner & Founder Executive Command Center (HQ)

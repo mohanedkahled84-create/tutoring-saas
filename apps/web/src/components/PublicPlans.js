@@ -1,6 +1,6 @@
-import {cyclePicker,priceMarkup} from '../utils/subscriptionPricing.js?v=9.99.21';
-import {request} from '../services/api.js?v=9.99.21';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.21';
+import {cyclePicker,priceMarkup} from '../utils/subscriptionPricing.js?v=9.99.22';
+import {request} from '../services/api.js?v=9.99.22';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.22';
 let cached=null,loadedAt=0;
 const money=n=>(Number(n)/100).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
 export function renderPublicPricing(){

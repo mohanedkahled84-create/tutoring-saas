@@ -1,5 +1,5 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.21';
-import {request} from '../services/api.js?v=9.99.21';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.22';
+import {request} from '../services/api.js?v=9.99.22';
 
 const dateLabel=value=>value?new Date(value+'T12:00:00').toLocaleDateString('ar-EG'):'';
 const button=(text,action)=>`<button type="button" class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.${action}">${text}</button>`;
