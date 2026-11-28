@@ -26,7 +26,7 @@ try{for(const published of [false,true]){
  await page.goto(origin+'/seed',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('centrly_portal_token','parent-private-token');localStorage.setItem('centrly_portal_role','parent');});
  modules.length=0;
- const url=origin+(published?'/portal-entry':'/portal');
+ const url=origin+(published?'/portal-entry':'/portal?role=parent');
  await page.goto(url,{waitUntil:'networkidle'});await page.locator('#pp-student').waitFor();assert.equal(reads,1);assert.ok(!await page.getByText('PRIVATE DETAILS',{exact:true}).count());
  for(const width of [320,360,390,430,768,1440]){await page.setViewportSize({width,height:844});for(const tab of ['attendance','quizzes','homework']){await page.locator('#tab-btn-'+tab).click();assert.equal(await page.locator('#tab-content-'+tab).isVisible(),true);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);}
   for(const locator of ['#parent-refresh-data-btn','.pp-nav button','button.pp-button']){for(const item of await page.locator(locator).all()){const b=await item.boundingBox();assert.ok(b.width>=44&&b.height>=44);}}
@@ -34,13 +34,13 @@ try{for(const published of [false,true]){
  if(process.env.PARENT_QA_IMAGE && !published){await page.setViewportSize({width:390,height:844});await page.locator('#tab-btn-attendance').click();await page.screenshot({path:process.env.PARENT_QA_IMAGE,fullPage:true});}
  await page.locator('#tab-btn-homework').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#tab-btn-quizzes').getAttribute('aria-selected'),'true');
  reads=0;destinations=0;await page.reload({waitUntil:'networkidle'});await page.locator('#pp-student').waitFor();assert.equal(reads,0);assert.equal(destinations,0);if(published)assert.ok((await page.locator('body').innerText()).includes('منصة مدرس الاختبار'));
- await page.evaluate(()=>{const key='centrly_portal_snapshot_v1:parent',r=JSON.parse(localStorage.getItem(key));r.savedAt-=180000;localStorage.setItem(key,JSON.stringify(r));});
+ await page.evaluate(()=>{const key='centrly_portal_snapshot_v2:parent',r=JSON.parse(localStorage.getItem(key));r.savedAt-=180000;localStorage.setItem(key,JSON.stringify(r));});
  mode='held';release=null;await page.reload({waitUntil:'domcontentloaded'});await page.locator('#pp-student').waitFor();await page.waitForFunction(()=>!!document.querySelector('#pp-student'));
  const deadline=Date.now()+10000;while(!release&&Date.now()<deadline)await page.waitForTimeout(10);assert.ok(release);payload.materials=[];mode='ok';release();await page.waitForFunction(()=>!document.body.innerText.includes('واجب للمراجعة'));await page.waitForTimeout(50);
  mode='held';release=null;await page.locator('#parent-refresh-data-btn').click();await page.waitForFunction(()=>document.getElementById('parent-refresh-data-btn')?.disabled);const refreshDeadline=Date.now()+10000;while(!release&&Date.now()<refreshDeadline)await page.waitForTimeout(10);assert.ok(release);assert.equal(reads,2);mode='offline';release();await page.getByText('تعذر الاتصال؛ نعرض آخر بيانات محفوظة. جرّب التحديث.').waitFor();assert.equal(await page.locator('#pp-student').innerText(),student.name);
  mode='ok';await page.getByRole('button',{name:'خروج',exact:true}).click();
  await page.locator('#portalLoginForm').waitFor();assert.equal(await page.locator('#portalRole').inputValue(),'parent');assert.equal(await page.locator('#portalTabStudent').count(),0);assert.equal(await page.locator('#portalTabParent').count(),0);
- assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_portal_snapshot_v1:parent')),null);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_portal_snapshot_v2:parent')),null);
  if(published)assert.equal(await page.locator('#parent-login-brand').innerText(),presentation.display_title);
  reads=0;destinations=0;await page.reload({waitUntil:'networkidle'});await page.locator('#portalLoginForm').waitFor();assert.equal(reads,0);assert.equal(destinations,0);
  if(published)assert.equal(await page.locator('#parent-login-brand').innerText(),presentation.display_title);
@@ -49,6 +49,6 @@ try{for(const published of [false,true]){
  mode='invalid-login';await page.locator('#portalSubmitBtn').click();await page.getByRole('alert').filter({hasText:'بيانات الدخول غير صحيحة'}).waitFor();assert.equal(await page.locator('#portalRole').inputValue(),'parent');
  mode='ok';await page.locator('#portalSubmitBtn').click();await page.locator('#pp-student').waitFor();
  assert.ok(!modules.some(p=>/\/(?:app|workspace|auth)\.js$|UnifiedPortalLoginView/.test(p)),'Parent journey must not import staff/student SPA');
- mode='unauthorized';await page.locator('#parent-refresh-data-btn').click();await page.waitForFunction(()=>!localStorage.getItem('centrly_portal_token'));assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_portal_snapshot_v1:parent')),null);
+ mode='unauthorized';await page.locator('#parent-refresh-data-btn').click();await page.waitForFunction(()=>!localStorage.getItem('centrly_portal_token'));assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_portal_snapshot_v2:parent')),null);
  assert.deepEqual(errors,[]);results.push({published,mobileWidths:6,warmApiReads:0,offline:true,expiredSessionCleared:true,passed:true});await context.close();
 }console.log(JSON.stringify({results}));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

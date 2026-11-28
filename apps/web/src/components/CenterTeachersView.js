@@ -1,5 +1,5 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.22";
-import { getIcon } from "../utils/icons.js?v=9.99.22";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.23";
+import { getIcon } from "../utils/icons.js?v=9.99.23";
 
 /**
  * Centrly Center Teachers Management Component

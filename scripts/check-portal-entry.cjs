@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('C:/Users/Dell/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const root=path.resolve(__dirname,'..');
+const root=path.resolve(__dirname,'../apps/web');
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 (async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',headless:true});const results=[];
 try{for(const fast of [false,true])for(const width of [390,1440])for(const role of ['parent','student'])for(const published of [false,true]){
@@ -18,6 +18,7 @@ try{for(const fast of [false,true])for(const width of [390,1440])for(const role 
   }
   if(!['centerly-eg.com','teacher-test.centerly-eg.com'].includes(u.hostname))return route.abort();
   let p=u.pathname==='/dashboard'?'/teacher-platform-sample/index.html':u.pathname;
+  if(p.startsWith('/apps/web/'))p=p.slice('/apps/web'.length);
   if(!path.extname(p))p='/index.html';
   const file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep))return route.abort();
   try{return route.fulfill({contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});}catch{return route.fulfill({status:404,body:''});}

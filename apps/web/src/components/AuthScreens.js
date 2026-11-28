@@ -1,11 +1,11 @@
-import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.22';
-import { authService } from '../services/auth.js?v=9.99.22';
-import { request } from '../services/api.js?v=9.99.22';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.22';
-import { getIcon } from '../utils/icons.js?v=9.99.22';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.22';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.22';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.22';
+import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.23';
+import { authService } from '../services/auth.js?v=9.99.23';
+import { request } from '../services/api.js?v=9.99.23';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.23';
+import { getIcon } from '../utils/icons.js?v=9.99.23';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.23';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.23';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.23';
 
 export function renderAuthScreens() {
   return `

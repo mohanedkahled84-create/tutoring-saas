@@ -1,8 +1,8 @@
-import './StudentEmailSettings.js?v=9.99.22';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.22';
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.22';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.22';
-import {getIcon} from '../utils/icons.js?v=9.99.22';
+import './StudentEmailSettings.js?v=9.99.23';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.23';
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.23';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.23';
+import {getIcon} from '../utils/icons.js?v=9.99.23';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['materials','الواجب والمذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;

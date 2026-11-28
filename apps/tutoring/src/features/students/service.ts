@@ -1,3 +1,4 @@
+import {portalPhone} from './portalIdentity.js';
 import {
   Student,
   CreateStudentDTO,
@@ -353,7 +354,7 @@ export class StudentsService {
       throw new Error("MISSING_CREDENTIALS");
     }
 
-    const student = await this.repo.findByIdentifier(rawIdentifier, rawPassword, tenantId);
+    const student = await this.repo.findByIdentifier(rawIdentifier, rawPassword, tenantId, dto.role);
     if (!student) {
       throw new Error("INVALID_CREDENTIALS");
     }
@@ -366,17 +367,18 @@ export class StudentsService {
     const cleanIdent = rawIdentifier.replace(/[\s\-\(\)\.]/g, "");
     const cleanStudentPhone = (student.student_phone || "").replace(/[\s\-\(\)\.]/g, "");
     const cleanParentPhone = (student.parent_phone || "").replace(/[\s\-\(\)\.]/g, "");
+    const identifierPhone=portalPhone(rawIdentifier),studentPhone=portalPhone(cleanStudentPhone),parentPhone=portalPhone(cleanParentPhone);
 
     let role: "parent" | "student" = "parent";
     // 1. If user explicitly requested a role (from /portal tabs), always respect user's choice:
     if (dto.role === "student" || dto.role === "parent") {
       role = dto.role;
-    } else if (cleanStudentPhone && cleanIdent === cleanStudentPhone && cleanIdent !== cleanParentPhone) {
+    } else if (identifierPhone && identifierPhone === studentPhone && identifierPhone !== parentPhone) {
       // 2. Otherwise auto-detect strictly by phone match:
       role = "student";
-    } else if (cleanParentPhone && cleanIdent === cleanParentPhone && cleanIdent !== cleanStudentPhone) {
+    } else if (identifierPhone && identifierPhone === parentPhone && identifierPhone !== studentPhone) {
       role = "parent";
-    } else if (cleanStudentPhone && cleanIdent === cleanStudentPhone) {
+    } else if (identifierPhone && identifierPhone === studentPhone) {
       role = "student";
     }
 

@@ -6,6 +6,7 @@ import {
   IStudentsRepository,
 } from "./types.js";
 import { generateParentPortalToken } from "../../shared/utils/tokens.js";
+import {portalIdentifierFilter,portalIdentifierMatches,sameParentHousehold,type PortalRole} from './portalIdentity.js';
 
 export class SupabaseStudentsRepository implements IStudentsRepository {
   async findByPhone(tenantId:string|undefined,phone:string):Promise<Student|null>{
@@ -146,50 +147,28 @@ export class SupabaseStudentsRepository implements IStudentsRepository {
     return student;
   }
 
-  async findByIdentifier(identifier: string, password?: string, tenantId?: string): Promise<Student | null> {
-    const raw = identifier.trim();
-    if (!raw) return null;
-    const cleanPhone = raw.replace(/[\s\-\(\)\.]/g, "");
-
-    const db = this.privilegedClient || this.client;
-
-    // 1. Try secure RPC function (runs as SECURITY DEFINER to cleanly bypass RLS for public portal login)
-    try {
-      if (!tenantId && typeof db.rpc === "function") {
-        const { data: rpcData, error: rpcError } = await db.rpc("get_student_for_portal", {
-          p_identifier: raw,
-          p_password: password ? password.trim() : null,
-        });
-        if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
-          const student = rpcData[0] as Student;
-          if (!student.parent_portal_token && student.id && student.tenant_id) {
-            student.parent_portal_token = generateParentPortalToken(student.id, student.tenant_id, 365);
-          }
-          return student;
-        }
-      }
-    } catch (_) {
-      // Fall through to direct table query
+  async findByIdentifier(identifier: string, password?: string, tenantId?: string, role?: PortalRole): Promise<Student | null> {
+    const raw=identifier.trim();if(!raw || raw.length>64)return null;
+    const db=this.privilegedClient || this.client;
+    // The old RPC and limit(1) could select an arbitrary teacher or role.
+    const query=()=>{
+      let q=db.from('students').select('id, tenant_id, code, student_code, name, parent_phone, student_phone, fee_override, exempt, notes, parent_portal_sent_at, student_portal_sent_at, parent_portal_token, portal_password, created_at').or(portalIdentifierFilter(raw,role));
+      if(tenantId)q=q.eq('tenant_id',tenantId);
+      if(password)q=q.eq('portal_password',password.trim());
+      return q;
+    };
+    const {data,error}=await query().limit(2);
+    if(error)throw new Error('PORTAL_LOGIN_UNAVAILABLE');
+    if(!Array.isArray(data) || data.length===0)return null;
+    if(data.length!==1){
+      if(!sameParentHousehold(data,raw,role))throw new Error('AMBIGUOUS_CREDENTIALS');
+      // Siblings at one teacher are legitimate. Do not hide a third match at
+      // another teacher merely because the first two rows are siblings.
+      if(!tenantId){const other=await query().neq('tenant_id',data[0].tenant_id).limit(1);if(other.error)throw new Error('PORTAL_LOGIN_UNAVAILABLE');if(other.data?.length)throw new Error('AMBIGUOUS_CREDENTIALS');}
     }
-
-    // 2. Direct table query fallback
-    let q = db
-      .from("students")
-      .select("id, tenant_id, code, student_code, name, parent_phone, student_phone, fee_override, exempt, notes, parent_portal_sent_at, student_portal_sent_at, parent_portal_token, portal_password, created_at")
-      .or(`code.eq.${raw},student_code.eq.${raw},parent_phone.eq.${cleanPhone},student_phone.eq.${cleanPhone}`);
-
-    if (tenantId) q = q.eq("tenant_id", tenantId);
-    if (password) {
-      q = q.eq("portal_password", password.trim());
-    }
-
-    const { data, error } = await q.limit(1).maybeSingle();
-
-    if (error || !data) return null;
-    const student = data as Student;
-    if (!student.parent_portal_token && student.id && student.tenant_id) {
-      student.parent_portal_token = generateParentPortalToken(student.id, student.tenant_id, 365);
-    }
+    const student=data[0] as Student;
+    if(!portalIdentifierMatches(student,raw,role))return null;
+    if(!student.parent_portal_token && student.id && student.tenant_id)student.parent_portal_token=generateParentPortalToken(student.id,student.tenant_id,365);
     return student;
   }
 
@@ -411,37 +390,11 @@ export class FakeStudentsRepository implements IStudentsRepository {
     return found ? { ...found } : null;
   }
 
-  async findByIdentifier(identifier: string, password?: string, tenantId?: string): Promise<Student | null> {
-    const raw = identifier.trim();
-    if (!raw) return null;
-    const cleanPhone = raw.replace(/[\s\-\(\)\.]/g, "");
-
-    if (password) {
-      const matchWithPass = this.students.find((s) => {
-        const sParentPhone = (s.parent_phone || "").replace(/[\s\-\(\)\.]/g, "");
-        const sStudentPhone = (s.student_phone || "").replace(/[\s\-\(\)\.]/g, "");
-        const identMatch =
-          s.code === raw ||
-          s.student_code === raw ||
-          (cleanPhone.length >= 6 && sParentPhone === cleanPhone) ||
-          (cleanPhone.length >= 6 && sStudentPhone === cleanPhone);
-        return (!tenantId || s.tenant_id === tenantId) && identMatch && s.portal_password === password.trim();
-      });
-      if (matchWithPass) return { ...matchWithPass };
-    }
-
-    const student = this.students.find((s) => {
-      if (tenantId && s.tenant_id !== tenantId) return false;
-      const sParentPhone = (s.parent_phone || "").replace(/[\s\-\(\)\.]/g, "");
-      const sStudentPhone = (s.student_phone || "").replace(/[\s\-\(\)\.]/g, "");
-      return (
-        s.code === raw ||
-        s.student_code === raw ||
-        (cleanPhone.length >= 6 && sParentPhone === cleanPhone) ||
-        (cleanPhone.length >= 6 && sStudentPhone === cleanPhone)
-      );
-    });
-    return student ? { ...student } : null;
+  async findByIdentifier(identifier: string, password?: string, tenantId?: string, role?: PortalRole): Promise<Student | null> {
+    const raw=identifier.trim();if(!raw || raw.length>64)return null;
+    const matches=this.students.filter(student=>(!tenantId || student.tenant_id===tenantId) && portalIdentifierMatches(student,raw,role) && (!password || student.portal_password===password.trim()));
+    if(matches.length>1 && !sameParentHousehold(matches,raw,role))throw new Error('AMBIGUOUS_CREDENTIALS');
+    return matches.length?{...matches[0]}:null;
   }
 
   async findByParentPhone(parentPhone: string, tenantId?: string): Promise<Student[]> {

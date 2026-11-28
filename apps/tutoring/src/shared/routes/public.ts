@@ -307,6 +307,12 @@ publicRouter.post("/portal/login", authRateLimiter, async (req: Request, res: Re
     res.json(result);
   } catch (err: unknown) {
     if (err instanceof Error) {
+      if (err.message === 'AMBIGUOUS_CREDENTIALS') {
+        res.status(409).json({error:{code:'AMBIGUOUS_CREDENTIALS',message:'بيانات الدخول تطابق أكثر من حساب. استخدم رابط المدرس المخصص أو راجع المدرس لتأكيد كود الطالب.'}});return;
+      }
+      if (err.message === 'PORTAL_LOGIN_UNAVAILABLE') {
+        res.status(503).json({error:{code:'PORTAL_LOGIN_UNAVAILABLE',message:'تعذر التحقق من الحساب الآن، حاول مجددًا.'}});return;
+      }
       if (err.message === "INVALID_CREDENTIALS") {
         res.status(401).json({
           error: { code: "INVALID_CREDENTIALS", message: "رقم الهاتف أو كلمة المرور غير صحيحة" },

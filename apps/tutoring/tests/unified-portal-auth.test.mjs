@@ -130,23 +130,19 @@ test("DEV-PORTAL: authenticatePortalUser correctly authenticates and determines 
   assert.equal(codeAuth.success, true);
   assert.equal(codeAuth.role, "parent");
 
-  // 3b. Authenticate with student phone but explicit role: 'parent' -> must strictly respect 'parent'
-  const explicitParentAuth = await service.authenticatePortalUser({
+  // A selected role cannot reinterpret a phone stored only for the other role.
+  await assert.rejects(()=>service.authenticatePortalUser({
     identifier: "01055551111",
     password,
     role: "parent",
-  });
-  assert.equal(explicitParentAuth.success, true);
-  assert.equal(explicitParentAuth.role, "parent");
+  }),/INVALID_CREDENTIALS/);
 
   // 3c. Authenticate with parent phone but explicit role: 'student' -> must strictly respect 'student'
-  const explicitStudentAuth = await service.authenticatePortalUser({
+  await assert.rejects(()=>service.authenticatePortalUser({
     identifier: "01055552222",
     password,
     role: "student",
-  });
-  assert.equal(explicitStudentAuth.success, true);
-  assert.equal(explicitStudentAuth.role, "student");
+  }),/INVALID_CREDENTIALS/);
 
   // 4. Invalid password rejects with INVALID_CREDENTIALS
   await assert.rejects(
@@ -333,6 +329,9 @@ test("DEV-PORTAL HTTP: POST /api/public/portal/login rejects missing credentials
 });
 
 test("DEV-PORTAL HTTP: POST /api/public/portal/login rejects invalid credentials with 401", async () => {
+  const original=StudentsService.prototype.authenticatePortalUser;
+  StudentsService.prototype.authenticatePortalUser=async()=>{throw new Error('INVALID_CREDENTIALS');};
+  try{
   const res = await fetch(`${baseUrl}/api/public/portal/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -343,6 +342,7 @@ test("DEV-PORTAL HTTP: POST /api/public/portal/login rejects invalid credentials
   const data = await res.json();
   assert.equal(data.error.code, "INVALID_CREDENTIALS");
   assert.ok(data.error.message.includes("غير صحيحة"));
+  }finally{StudentsService.prototype.authenticatePortalUser=original;}
 });
 
 test("DEV-PORTAL HTTP: POST /api/public/portal/change-password validates input", async () => {

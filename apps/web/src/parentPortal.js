@@ -1,9 +1,9 @@
-import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.22';
-import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.22';
-import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.22';
-import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.22';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.22';
-import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry} from './parentFamily.js?v=9.99.22';
+import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.23';
+import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.23';
+import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.23';
+import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.23';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.23';
+import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry} from './parentFamily.js?v=9.99.23';
 function showPortalPending(app) { const root=app.getAppEl(); if(root) window.renderPortalOpening(root); }
 export function registerParentPortalActions(app) {
   app.switchParentChild = async function switchParentChild(studentId) {
@@ -159,6 +159,7 @@ export async function mountParentPortal(errorMessage = '') {
       try {
         if(await this.tryParentAccountLogin(normalizeDigits(form.elements.identifier.value).trim(),normalizeDigits(form.elements.password.value).trim()))return;
         const response=await portalRequest('/public/portal/login',{method:'POST',body:{identifier:normalizeDigits(form.elements.identifier.value).trim(),password:normalizeDigits(form.elements.password.value).trim(),role:'parent'}});
+        if(window.centrlyApp!==this || !form.isConnected)return;
         if(!response?.success || !response.token) throw Error('تعذر تسجيل الدخول. راجع بياناتك وحاول مجددًا.');
         this.logoutFamily();this._familyMode=false;
         if (response.students && response.students.length > 1) {
