@@ -1,4 +1,5 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.39';
+import {renderPortalNotifications} from './PortalNotifications.js?v=9.99.40';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.40';
 export function renderPortalHomeSummary(data={},role='student',{showRank=true,showContact=false,showWelcome=true}={}){
  const prefs=data.preferences || {},summary=data.summary || {},sections=[];
  if(showWelcome && prefs.welcome_message)sections.push(`<section style="white-space:pre-wrap;line-height:1.8;padding:18px">${e(prefs.welcome_message)}</section>`);
@@ -7,7 +8,7 @@ export function renderPortalHomeSummary(data={},role='student',{showRank=true,sh
  if(showRank && (role==='parent'?prefs.show_parent_rank===true:prefs.show_student_rank!==false) && Object.hasOwn(summary,'student_rank'))sections.push(card(role==='parent'?'ترتيب ابنك في المجموعة':'ترتيبك في المجموعة',`<p style="margin:0">${Number.isInteger(summary.student_rank) && summary.student_rank>0?`المركز ${Number(summary.student_rank)} من ${Number(summary.group_size)} طالبًا`:'يظهر الترتيب بعد رصد الحضور والدرجات'} · هذا الشهر</p>`));
  if(role==='student' && prefs.show_student_leaderboard===true && Array.isArray(data.leaderboard?.entries) && data.leaderboard.entries.length)sections.push(card('أوائل المجموعة هذا الشهر',`<ol style="list-style:none;padding:0;margin:0;display:grid;gap:.6rem">${data.leaderboard.entries.map(row=>`<li style="display:flex;gap:.75rem;align-items:center"><strong style="min-width:32px">${Number(row.position)}</strong><span>${e(row.name)}</span></li>`).join('')}</ol>`));
  if(prefs.show_upcoming_sessions!==false && data.upcoming_sessions?.length)sections.push(card('الحصص القادمة',data.upcoming_sessions.map(row=>`<p style="margin:.5rem 0">${e(row.group_name)} · ${e(row.session_date)} ${row.start_time?'· '+e(String(row.start_time).slice(0,5)):''}</p>`).join('')));
- if(prefs.show_announcements!==false && data.announcements?.length)sections.push(card('تنبيهات المعلم',data.announcements.map(row=>`<article style="margin:.75rem 0"><strong>${e(row.title)}</strong><p style="white-space:pre-wrap;margin:.25rem 0;line-height:1.8">${e(row.body)}</p></article>`).join('')));
+ sections.unshift(renderPortalNotifications(data,role));
  if(showContact && prefs.show_teacher_contact!==false){let phone=String(data.teacher_phone || data.student?.teacher_phone || '').replace(/\D/g,'');if(/^01\d{9}$/.test(phone))phone='2'+phone;if(/^\d{10,15}$/.test(phone))sections.push(card('التواصل مع المعلم',`<a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px">تواصل عبر واتساب</a>`));}
  return sections.length?`<div data-portal-home-summary style="display:grid;gap:14px;margin:16px 0">${sections.join('')}</div>`:'';
 }

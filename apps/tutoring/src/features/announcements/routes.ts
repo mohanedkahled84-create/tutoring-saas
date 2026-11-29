@@ -54,7 +54,7 @@ announcementsRouter.use('/:id',async(req,res,next)=>{if(!uuid.safeParse(req.para
 announcementsRouter.get('/:id',async(req:AuthenticatedRequest,res)=>handle(req,res,async()=>{
  const data=await rpc(req,'announcement_operation','view',{id:req.params.id});
  if(req.user?.assistant_id)return data;
- const result=await getServiceSupabaseClient().from('announcement_email_jobs').select('status').eq('tenant_id',req.user!.tenant_id).eq('announcement_id',req.params.id).eq('revision',data.announcement.revision);
+ const result=await getServiceSupabaseClient().from('announcement_email_jobs').select('status').eq('tenant_id',req.user!.tenant_id).eq('announcement_id',req.params.id);
  if(result.error)throw result.error;
  const email_delivery:Record<string,number>={};for(const job of result.data || [])email_delivery[job.status]=(email_delivery[job.status] || 0)+1;
  return {...data,email_delivery};
@@ -68,6 +68,17 @@ for(const action of ['publish','archive','consent'] as const)announcementsRouter
 }));
 announcementsRouter.post('/:id/preview',async(req:AuthenticatedRequest,res)=>handle(req,res,async()=>{
  const result=await reviewed(req,req.params.id),preview_id=randomUUID();
+ // Scope through reviewed() before reading this announcement's delivery history.
+ // Accepted, pending and uncertain sends must never be offered again, including older revisions.
+ const blocked=new Set<string>();
+ for(let offset=0;;offset+=1000){
+  const history=await getServiceSupabaseClient().from('announcement_recipients').select('phone,status').eq('tenant_id',req.user!.tenant_id).eq('announcement_id',req.params.id).order('id').range(offset,offset+999);
+  if(history.error)throw history.error;
+  for(const row of history.data || [])if(['queued','sending','sent','delivered','read','unknown'].includes(row.status))blocked.add(row.phone);
+  if((history.data || []).length<1000)break;
+ }
+ const before=result.rows.length;result.rows=result.rows.filter((row:any)=>!blocked.has(row.phone));
+ result.excluded_count=before-result.rows.length;
  if(!result.rows.length)return {...result,preview_id:null};
  const saved=await rpc(req,'announcement_queue','preview',{id:req.params.id,expected_revision:result.announcement.revision,preview_id,rows:result.rows});
  return {...result,...saved};

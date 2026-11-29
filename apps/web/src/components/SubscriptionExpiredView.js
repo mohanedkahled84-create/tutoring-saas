@@ -1,4 +1,4 @@
-import { getIcon } from '../utils/icons.js?v=9.99.39';
+import { getIcon } from '../utils/icons.js?v=9.99.40';
 
 export function renderSubscriptionExpiredView({ en = false, delegated = false } = {}) {
   return `

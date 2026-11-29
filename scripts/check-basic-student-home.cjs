@@ -29,7 +29,7 @@ const fixture={student:{name:'مهند خالد',student_code:'1006',teacher_nam
   await page.locator('#basic-tab-dashboard').click();await page.locator('.bs-update').filter({hasText:'آخر درجة'}).click();assert.ok(await page.locator('#basic-panel-grades').isVisible());
   await page.locator('#basic-card-shortcut').click();assert.ok(await page.locator('#basic-panel-card').isVisible());assert.equal(await overflow(),false);
   await page.locator('#basic-tab-dashboard').click();await page.locator('#basic-tool-rank').click();assert.ok(await page.locator('#basic-tool-panel-rank').isVisible());assert.ok((await page.locator('#basic-tool-panel-rank').innerText()).includes('المركز 2'));
-  await page.locator('#basic-tool-alerts').click();assert.ok(await page.locator('#basic-tool-panel-alerts').isVisible());assert.ok(!(await page.locator('#basic-tool-panel-rank').isVisible()));
+  await page.locator('#basic-tool-alerts').click();assert.ok(await page.locator('portal-notifications dialog[open]').isVisible());await page.locator('portal-notifications dialog button').click();
   await page.locator('#basic-tool-email').click();await page.locator('#basic-tool-panel-email input[name="email"]').waitFor();assert.equal(await overflow(),false);
   await page.locator('#basic-tool-email').click();await page.locator('#basic-tab-dashboard').focus();await page.keyboard.press('End');assert.ok(await page.locator(width<700?'#basic-panel-materials':'#basic-panel-card').isVisible());
   assert.deepEqual(errors,[]);results.push({engine:safari?'webkit':'chromium',width,passed:true});await page.close();

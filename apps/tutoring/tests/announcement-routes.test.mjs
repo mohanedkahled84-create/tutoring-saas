@@ -6,8 +6,8 @@ import {delegatedClientScope} from '../dist/shared/delegatedClient.js';
 import {announcementTemplateSeeds} from '../dist/features/announcements/catalog.js';
 const id='10000000-0000-4000-8000-000000000001',group='20000000-0000-4000-8000-000000000001';
 test('HTTP previews generate parameters, identity and links on the server; client-forged send bodies are rejected',async t=>{
- const calls=[],type=announcementTemplateSeeds.find(t=>t.key==='class_reminder');let failure=null;
- const db={rpc:async(name,args)=>{
+ const calls=[],type=announcementTemplateSeeds.find(t=>t.key==='class_reminder');let failure=null,history=[];
+ const db={from(table){assert.equal(table,'announcement_recipients');const filters=[];return {select(){return this;},order(){return this;},range(){return this;},eq(key,value){filters.push([key,value]);return this;},then(resolve){assert.deepEqual(filters,[['tenant_id','verified-tenant'],['announcement_id',id]]);resolve({data:history});}};},rpc:async(name,args)=>{
   calls.push([name,args]);if(failure)return {error:failure};
   if(name==='portal_tenant_context')return {data:{}};
   if(args.p_action==='catalog')return {data:[{...type,meta_name:type.name,meta_id:type.id}]};
@@ -20,6 +20,9 @@ test('HTTP previews generate parameters, identity and links on the server; clien
  const base=`http://127.0.0.1:${server.address().port}/announcements`,post=(path,body)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const list=await (await fetch(base)).json();assert.ok(Array.isArray(list.catalog));assert.deepEqual(list.announcements,[]);
  const response=await post('/'+id+'/preview',{});assert.equal(response.status,200);const result=await response.json();assert.equal(result.rows[0].parameters.length,type.fields.length);assert.ok(result.rows[0].rendered_body.includes('أحمد حسن'));
+ history=[{phone:'201000000001',status:'delivered'}];const repeated=await (await post('/'+id+'/preview',{})).json();assert.deepEqual(repeated.rows,[]);assert.equal(repeated.preview_id,null);assert.equal(repeated.excluded_count,1);
+ history=[{phone:'201000000001',status:'unknown'}];assert.equal((await (await post('/'+id+'/preview',{})).json()).rows.length,0);
+ history=[{phone:'201000000001',status:'failed'}];assert.equal((await (await post('/'+id+'/preview',{})).json()).rows.length,1);history=[];
  const preview=calls.find(([name,args])=>name==='announcement_queue' && args.p_action==='preview')[1];assert.equal(preview.p_user,'verified-owner');assert.equal(preview.p_assistant,'verified-helper');assert.equal(preview.p_data.rows[0].parameters.at(-1),'201000000000');
  const before=calls.length;assert.equal((await post('/'+id+'/enqueue',{phones:['201000000002'],parameters:['forged'],p_user:'forged'})).status,400);assert.equal(calls.length,before);
  failure={code:'42501',message:'FORBIDDEN'};assert.equal((await fetch(base)).status,403);
