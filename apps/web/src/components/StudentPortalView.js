@@ -1,12 +1,12 @@
-import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.34';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.34";
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.34';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.34';
-import { getIcon } from "../utils/icons.js?v=9.99.34";
-import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.34";
-import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.34";
-import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.34";
-import { request } from "../services/api.js?v=9.99.34";
+import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.35';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.35";
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.35';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.35';
+import { getIcon } from "../utils/icons.js?v=9.99.35";
+import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.35";
+import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.35";
+import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.35";
+import { request } from "../services/api.js?v=9.99.35";
 
 /**
  * Centrly Student Web Portal Component
