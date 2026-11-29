@@ -1,15 +1,14 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.33';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.33';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.33';
-import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.33';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.33';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.33';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.33';
-import { getIcon } from '../utils/icons.js?v=9.99.33';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.33';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.33';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.33';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.33';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.34';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.34';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.34';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.34';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.34';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.34';
+import { getIcon } from '../utils/icons.js?v=9.99.34';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.34';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.34';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.34';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.34';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -231,7 +230,7 @@ export function registerUnifiedPortalActions(app) {
         sessionStorage.setItem('centrly_portal_role', 'student');
       }
       if (window.history && window.history.replaceState && (window.location.pathname !== '/portal' || window.location.search || window.location.hash)) {
-        window.history.replaceState(null, '', window.location.pathname === '/portal-entry' ? '/portal-entry' : '/portal?role=student');
+        window.history.replaceState(null, '', '/student');
       }
     } catch (_) {}
 
@@ -408,7 +407,6 @@ export function registerUnifiedPortalActions(app) {
       if((window.centrlyApp && window.centrlyApp!==this) || !identInput?.isConnected || roleInput?.value!==role)return;
 
       if (res && res.success && res.token) {
-        clearFamilyForOtherLogin();
         const targetRole = (role === 'student' || role === 'parent') ? role : (res.role || 'parent');
         try {
           localStorage.removeItem('centrly_explicit_logout');
@@ -462,7 +460,6 @@ export function registerUnifiedPortalActions(app) {
   }
 
   app.handlePortalLogout = function handlePortalLogout() {
-    clearFamilyForOtherLogin();
     const logoutRole = localStorage.getItem('centrly_portal_role');
     if (logoutRole === 'parent') saveParentBranding(this._portalPresentation);
     localStorage.setItem('centrly_portal_entry_role', logoutRole || 'parent');

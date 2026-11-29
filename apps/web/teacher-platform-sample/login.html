@@ -451,32 +451,19 @@
           localStorage.removeItem('portal_student');
           localStorage.removeItem('portal_student_code');
           localStorage.removeItem('centrly_portal_token');
+          sessionStorage.removeItem('centrly_portal_token');
+          sessionStorage.removeItem('centrly_portal_role');
           localStorage.removeItem('centrly_explicit_logout');
           return;
         }
 
-        const savedStudent = localStorage.getItem('portal_student');
-        const savedCode = localStorage.getItem('portal_student_code');
-        const token = localStorage.getItem('centrly_portal_token');
-
-        const role = localStorage.getItem('centrly_portal_role');
-        if (!urlParams.has('reauth') && token && (!role || role === 'student') && (savedStudent || savedCode)) {
-          let code = savedCode;
-          if (!code && savedStudent) {
-            try {
-              const parsed = JSON.parse(savedStudent);
-              code = parsed.code || parsed.student_code;
-            } catch (_) {}
-          }
-          if (code) {
-            const host = window.location.hostname;
-            const currentPath = window.location.pathname;
-            const isSub = host.includes('mr-omar') || (host.split('.').length > 2 && !host.includes('vercel.app') && !host.includes('localhost') && !host.includes('127.0.0.1'));
-            const isSample = currentPath.includes('/teacher-platform-sample/');
-            const dest = isSample ? 'index.html' : (isSub ? '/dashboard' : (currentPath.startsWith('/mr-omar') ? '/mr-omar/dashboard' : '/dashboard'));
-            const tokenParam = token ? `&token=${encodeURIComponent(token)}` : '';
-            window.location.replace(`${dest}?code=${encodeURIComponent(code)}${tokenParam}`);
-          }
+        const token = localStorage.getItem('centrly_portal_token') || sessionStorage.getItem('centrly_portal_token');
+        const role = localStorage.getItem('centrly_portal_role') || sessionStorage.getItem('centrly_portal_role');
+        // The dashboard verifies the saved session; legacy profile/code caches are optional.
+        if (!urlParams.has('reauth') && token && (!role || role === 'student')) {
+          const currentPath = window.location.pathname;
+          const dest = currentPath.includes('/teacher-platform-sample/') ? 'index.html' : (currentPath.startsWith('/mr-omar/') ? '/mr-omar/dashboard' : '/dashboard');
+          window.location.replace(dest);
         }
       } catch (_) {}
     })();

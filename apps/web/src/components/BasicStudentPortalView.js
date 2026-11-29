@@ -1,7 +1,7 @@
-import './StudentEmailSettings.js?v=9.99.33';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.33';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.33';
-import {getIcon} from '../utils/icons.js?v=9.99.33';
+import './StudentEmailSettings.js?v=9.99.34';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.34';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.34';
+import {getIcon} from '../utils/icons.js?v=9.99.34';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;

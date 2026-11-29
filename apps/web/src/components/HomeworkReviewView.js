@@ -1,7 +1,7 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.33";
-import { getIcon } from "../utils/icons.js?v=9.99.33";
-import { request } from "../services/api.js?v=9.99.33";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.33';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.34";
+import { getIcon } from "../utils/icons.js?v=9.99.34";
+import { request } from "../services/api.js?v=9.99.34";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.34';
 
 /**
  * Centrly Homework Review & Grading Component (DEV-HOMEWORK)

@@ -1,7 +1,7 @@
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.33';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.33';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.33';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.33';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.34';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.34';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.34';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.34';
 
 const TOKEN='centrly_family_token_v2',CACHE='centrly_family_snapshot_v2',SELECTED='centrly_family_selected_v2';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});
@@ -11,11 +11,8 @@ export function parentEntryPath(tenantScope){return '/parent';}
 export function clearFamilyDevice(){for(const storage of [localStorage,sessionStorage])for(const key of [TOKEN,CACHE,SELECTED])storage.removeItem(key);}
 export function adoptFamilySession(token){
  if(!/^[A-Za-z0-9_-]{43}$/.test(token || ''))throw Error('تعذر التحقق من جلسة المتابعة');
- clearFamilyDevice();portalCache.clear('parent');portalCache.clear('student');
- for(const storage of [localStorage,sessionStorage]){
-  for(const key of ['centrly_portal_token','centrly_student_portal_token','centrly_portal_last_id','centrly_parent_students'])storage.removeItem(key);
-  storage.setItem('centrly_portal_role','parent');storage.setItem('centrly_portal_entry_role','parent');
- }
+ clearFamilyDevice();portalCache.clear('parent');
+ // Parent credentials and student credentials have independent lifetimes.
  localStorage.setItem(TOKEN,token);
 }
 // Keep each teacher's roster separate, using the server-provided tenant ID.

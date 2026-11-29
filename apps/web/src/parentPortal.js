@@ -1,7 +1,7 @@
-import {renderParentPortalLogin, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.33';
-import {portalCache} from './utils/portalSession.js?v=9.99.33';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.33';
-import {registerFamilyActions,savedFamilyToken,parentEntryPath} from './parentFamily.js?v=9.99.33';
+import {renderParentPortalLogin, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.34';
+import {portalCache} from './utils/portalSession.js?v=9.99.34';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.34';
+import {registerFamilyActions,savedFamilyToken,parentEntryPath} from './parentFamily.js?v=9.99.34';
 export function registerParentPortalActions(app) {
  app.loadParentPortal=async function(){this.renderPortalLogin('استخدم رقم ولي الأمر وكلمة مرور المدرس المرسلة في واتساب');return false;};
  app.reloadParentPortal=async function(){return this.loadFamilyPortal({force:true});};
@@ -21,10 +21,7 @@ export async function mountParentPortal(errorMessage = '') {
     handlePortalLogout() {
       this.logoutFamily();
       saveParentBranding(this._portalPresentation);
-      portalCache.clear('parent'); portalCache.clear('student');
-      for(const storage of [localStorage,sessionStorage]) {
-        for(const key of ['centrly_portal_token','centrly_portal_role','centrly_student_portal_token','centrly_portal_last_id','centrly_parent_students']) storage.removeItem(key);
-      }
+      portalCache.clear('parent');
       this._parentPortalToken=null;this._parentPortalRenderedToken=null;
       window.__centrlyPortalArrival=null;
       this.renderPortalLogin();
