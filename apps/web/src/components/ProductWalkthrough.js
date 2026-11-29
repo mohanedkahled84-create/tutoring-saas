@@ -1,4 +1,4 @@
-import {getIcon} from '../utils/icons.js?v=9.99.32';
+import {getIcon} from '../utils/icons.js?v=9.99.33';
 const roles=[['teacher','المدرس'],['assistant','المساعد'],['parent','ولي الأمر']];
 export function renderProductWalkthrough(state={}){
  const active=roles.some(([key])=>key===state.role)?state.role:'teacher',attended=!!state.attended;

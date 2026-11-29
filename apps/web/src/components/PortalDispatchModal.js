@@ -1,7 +1,7 @@
-import { request } from '../services/api.js?v=9.99.32';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.32';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.32';
-import { getIcon } from '../utils/icons.js?v=9.99.32';
+import { request } from '../services/api.js?v=9.99.33';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.33';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.33';
+import { getIcon } from '../utils/icons.js?v=9.99.33';
 
 /**
  * Centrly Portal Link Dispatch & Batch Sharing Module
@@ -246,7 +246,7 @@ export function registerPortalDispatchActions(app) {
     if(!student)throw new Error('الطالب غير متاح');
     const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);
     if(!links.family_url)throw new Error('تعذر تجهيز رابط المتابعة');
-    return `متابعة الطالب: ${student.name || 'الطالب'}\nمع ${this.user?.full_name || this.user?.name || 'المدرس'}\nرابط المتابعة:\n${links.family_url}\nرقم الدخول: ${student.parent_phone || student.parentPhone || ''}\nاستخدم كلمة مرور حساب ولي الأمر التي وصلتك من قبل.`;
+    return `تقرير متابعة الطالب | منظومة سنترلي\n\nالسيد ولي أمر: ${student.name || 'الطالب'}\nتم تفعيل بوابة المتابعة مع ${this.user?.full_name || this.user?.name || 'المدرس'}.\n\nمن خلال بوابتك يمكنك متابعة:\n📅 الحضور والغياب المسجّل لكل حصة.\n📊 درجات الكويزات والامتحانات وملاحظات المعلم.\n📝 حالة تسليم الواجبات المنزلية ومواعيدها.\n🔄 تحديث المتابعة لعرض أحدث التقارير دون تسجيل خروج.\n\nرابط بوابة ولي الأمر المباشر:\n${links.family_url}\nرقم الدخول: ${student.parent_phone || student.parentPhone || ''}\nاستخدم كلمة مرور ولي الأمر الخاصة بهذا المدرس التي وصلتك من قبل.\nيمكنك التبديل بين أبنائك عند هذا المدرس من نفس البوابة.`;
   };
   app.copyParentLink = async function(studentId) {
     try{await this.copyToClipboard(await this.parentSharingMessage(studentId),'تم نسخ رابط متابعة ولي الأمر','رابط المتابعة');}
@@ -601,20 +601,19 @@ export function registerPortalDispatchActions(app) {
           <div id="previewParentMsg" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.75rem; font-size: 0.8rem; color: #334155; line-height: 1.6; white-space: pre-line;">
 *تقرير متابعة الطالب | منظومة سنترلي*
 
-السيد ولي أمر الطالب (اسم الطالب) 
-تم تفعيل بوابة المتابعة المباشرة لنجلكم لمادتنا مع ${escapeHtml(teacherName)}.
+السيد ولي أمر الطالب (اسم الطالب)
+تم تفعيل متابعة الطالب المسجّل في مادة (المادة الدراسية) مع مستر ${escapeHtml(teacherName)}.
 
 من خلال بوابتك يمكنك متابعة:
-📅 الحضور والغياب اللحظي فور مسح باركود الطالب عند باب السنتر.
-📊 كشف درجات الكويزات والامتحانات وملاحظات المعلم أولاً بأول.
-📝 متابعة تسليم الواجبات المنزلية ومستوى الحل.
-🔄 زر تحديث فوري لعرض أحدث التقارير دون تسجيل خروج.
+📅 الحضور والغياب المسجّل لكل حصة.
+📊 درجات الكويزات والامتحانات وملاحظات المعلم.
+📝 حالة تسليم الواجبات المنزلية ومواعيدها.
+🔄 تحديث المتابعة لعرض أحدث التقارير دون تسجيل خروج.
 
-💡 بمجرد فتح الرابط، ستظهر جولة توضيحية تشرح لسيادتكم كافة أقسام التقرير وكيفية استخدامه بسهولة.
-
-🔘 *أزرار الرسالة:*
-[الدخول للمنصة]  |  [الحصول على اسم المستخدم وكلمه السر]
-          </div>
+رابط بوابة ولي الأمر المباشر: https://centerly-eg.com/parent
+للحصول على رقم الدخول وكلمة مرور ولي الأمر، اضغط «بيانات الدخول».
+هذه البيانات خاصة بأبنائك عند هذا المدرس فقط، ويمكنك التبديل بينهم من نفس البوابة.
+                    </div>
         </div>
       </div>
     `;

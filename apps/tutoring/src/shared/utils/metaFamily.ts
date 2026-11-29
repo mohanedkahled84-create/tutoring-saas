@@ -23,6 +23,7 @@ export function verifyMetaSignature(raw:unknown,signature:unknown,secret=config.
 export function configuredMetaFamilyGateway(budgetPolicy={reserve:reserveMetaBudget,settle:settleMetaBudget}):MetaFamilyGateway {
  const approved=(name:string,language:string)=>approvedUtilityTemplate({baseUrl:'https://graph.facebook.com/v22.0',accessToken:config.meta.accessToken,wabaId:config.meta.wabaId,name,language});
  const notificationTemplate=async(accessUrl?:string)=>{
+  if(accessUrl && await approved('centerly_parent_access_v3','ar'))return {name:'centerly_parent_access_v3',language:'ar',direct:true};
   if(accessUrl && await approved('centerly_parent_access_v2','ar'))return {name:'centerly_parent_access_v2',language:'ar',direct:true};
   return null;
  };

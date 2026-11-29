@@ -56,7 +56,7 @@ export class MetaCloudService {
       // must not be blocked by missing subject metadata in one workspace.
       if(!access?.subject?.trim())return null;
       const parameters=[item.parameters[0],access.subject,item.parameters[2]];
-      const directTemplate=item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2';
+      const directTemplate=item.recipient_type==='student'?'centerly_student_access_v2':statuses.centerly_parent_access_v3==='APPROVED'?'centerly_parent_access_v3':'centerly_parent_access_v2';
       // A pending direct template must never fall back to the retired shared entry.
       return {...item,template_name:directTemplate,language_code:'ar',
         parameters:[...parameters,access[item.recipient_type]]};

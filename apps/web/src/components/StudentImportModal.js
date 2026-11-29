@@ -1,7 +1,7 @@
-import { request } from '../services/api.js?v=9.99.32';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.32';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.32';
-import { getIcon } from '../utils/icons.js?v=9.99.32';
+import { request } from '../services/api.js?v=9.99.33';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.33';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.33';
+import { getIcon } from '../utils/icons.js?v=9.99.33';
 
 /**
  * Centrly Student Excel / CSV Import Engine

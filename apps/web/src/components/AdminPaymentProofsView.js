@@ -1,5 +1,5 @@
-import { getIcon } from '../utils/icons.js?v=9.99.32';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.32';
+import { getIcon } from '../utils/icons.js?v=9.99.33';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.33';
 
 /**
  * Centrly Superadmin - Payment Proofs Review View

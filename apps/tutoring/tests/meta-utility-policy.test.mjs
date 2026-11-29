@@ -97,8 +97,8 @@ test('approval lookup follows metadata pages and fails closed on repeated cursor
 test('welcome template status lookup handles pagination and the correct language',async()=>{
  const original=globalThis.fetch;let calls=0;
  try{
-  globalThis.fetch=async url=>{calls++;return calls===1?{ok:true,json:async()=>({data:[{name:'centerly',language:'ar',status:'REJECTED'}],paging:{next:'present',cursors:{after:'second'}}})}:{ok:true,json:async()=>({data:[{name:'centerly',language:'en',status:'APPROVED'},{name:'centerly_student',language:'en',status:'PENDING'}]})};};
+  globalThis.fetch=async url=>{calls++;return calls===1?{ok:true,json:async()=>({data:[{name:'centerly',language:'ar',status:'REJECTED'}],paging:{next:'present',cursors:{after:'second'}}})}:{ok:true,json:async()=>({data:[{name:'centerly',language:'en',status:'APPROVED',category:'UTILITY'},{name:'centerly_student',language:'en',status:'PENDING'},{name:'centerly_parent_access_v3',language:'ar',status:'APPROVED',category:'MARKETING'}]})};};
   const statuses=await new HttpMetaCloudGateway('phone','token','waba').getTemplateStatuses();
-  assert.deepEqual(statuses,{centerly:'APPROVED',centerly_student:'PENDING'});assert.equal(calls,2);
+  assert.deepEqual(statuses,{centerly:'APPROVED',centerly_student:'PENDING',centerly_parent_access_v3:'UNKNOWN'});assert.equal(calls,2);
  }finally{globalThis.fetch=original;}
 });

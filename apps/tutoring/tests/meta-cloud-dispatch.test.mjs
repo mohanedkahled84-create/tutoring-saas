@@ -229,3 +229,18 @@ test('missing subject rejects a new dispatch before enqueue and does not block o
  for(const tenant of ['bad','good'])await repo.enqueueItems([{id:tenant,tenant_id:tenant,student_id:tenant,recipient_type:'student',recipient_phone:'201012345678',template_name:'centerly',parameters:['طالب','المادة الدراسية','المعلم'],scheduled_date:new Date().toISOString().slice(0,10),status:'queued'}]);
  await service.processScheduledQueue();assert.equal(gateway.sentMessages.length,1);assert.equal(repo.items.find(i=>i.id==='bad').status,'queued');
 });
+
+
+test('batch and queued parent welcomes use the approved explanation and preserve student templates',async()=>{
+ for(const status of ['APPROVED','PENDING','REJECTED','UNKNOWN']){
+  const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
+  gateway.getTemplateStatuses=async()=>({centerly_student_access_v2:'APPROVED',centerly_parent_access_v2:'APPROVED',centerly_parent_access_v3:status});
+  await service.dispatchBatchPortalLinks({tenant_id:'teacher',students:[{student_id:'fresh',student_name:'Student',student_phone:'01011111111',parent_phone:'01022222222'}],pacingDelayMs:0});
+  await new Promise(r=>setTimeout(r,30));
+  const expected=status==='APPROVED'?'centerly_parent_access_v3':'centerly_parent_access_v2';
+  assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly_student_access_v2',expected]);
+  await repo.enqueueItems([{id:'queued-parent',tenant_id:'teacher',student_id:'queued',recipient_type:'parent',recipient_phone:'201033333333',template_name:'centerly_parent_access_v2',language_code:'ar',parameters:['Child','Physics','Teacher'],status:'queued',scheduled_date:new Date().toISOString().slice(0,10)}]);
+  await service.processScheduledQueue();assert.equal(gateway.sentMessages.at(-1).templateName,expected);
+  assert.equal(gateway.sentMessages.at(-1).parameters[3],repo.portalLinks.parent);
+ }
+});
