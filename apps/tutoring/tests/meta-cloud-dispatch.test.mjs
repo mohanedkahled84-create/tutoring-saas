@@ -146,6 +146,20 @@ test('pending parent template does not block approved student welcome', async ()
  await new Promise(r=>setTimeout(r,20));assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly']);
 });
 
+test('approved direct-link templates serve Basic students and parents for both fresh and queued welcomes',async()=>{
+ for(const queued of [false,true]){
+  const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
+  repo.portalLinks={student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/portal?role=parent&teacher=teacher-a',branded:false,subject:'Physics'};
+  gateway.simulatePending=queued;
+  await service.dispatchBatchPortalLinks({tenant_id:'teacher-a',students:[{student_id:'one',student_name:'Student',student_phone:'01011111111',parent_phone:'01022222222'}],pacingDelayMs:0});
+  if(queued){assert.equal(gateway.sentMessages.length,0);gateway.simulatePending=false;await service.processScheduledQueue();}
+  else await new Promise(resolve=>setTimeout(resolve,20));
+  assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly_student_access_v2','centerly_parent_access_v2']);
+  assert.equal(gateway.sentMessages[0].parameters[3],repo.portalLinks.student);
+  assert.equal(gateway.sentMessages[1].parameters[3],repo.portalLinks.parent);
+ }
+});
+
 test('an existing parent welcome cannot disappear silently when a new student welcome is queued',async()=>{
  const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
  await service.dispatchBatchPortalLinks({tenant_id:'teacher',students:[{student_id:'older-child',student_name:'Older child',parent_phone:'01022222222'}],pacingDelayMs:0});

@@ -22,6 +22,11 @@ export function verifyMetaSignature(raw:unknown,signature:unknown,secret=config.
 }
 export function configuredMetaFamilyGateway(budgetPolicy={reserve:reserveMetaBudget,settle:settleMetaBudget}):MetaFamilyGateway {
  const approved=(name:string,language:string)=>approvedUtilityTemplate({baseUrl:'https://graph.facebook.com/v22.0',accessToken:config.meta.accessToken,wabaId:config.meta.wabaId,name,language});
+ const notificationTemplate=async(accessUrl?:string)=>{
+  if(accessUrl && await approved('centerly_parent_access_v2','ar'))return {name:'centerly_parent_access_v2',language:'ar',direct:true};
+  if(accessUrl && new URL(accessUrl).origin!==portalOrigin())return null;
+  return await approved('centerly_student','en')?{name:'centerly_student',language:'en',direct:false}:null;
+ };
  const send=async(phone:string,message:Record<string,unknown>)=>{
   if(!config.meta.accessToken || !config.meta.phoneNumberId)return false;
   const budget=await budgetPolicy.reserve(phone);if(!budget.allowed)return false;
@@ -33,13 +38,12 @@ export function configuredMetaFamilyGateway(budgetPolicy={reserve:reserveMetaBud
   }catch{await budgetPolicy.settle(budget.id,'unknown');return false;}
  };
  return {
-  readyForNotification:accessUrl=>approved(accessUrl && new URL(accessUrl).origin!==portalOrigin()?'centerly_parent_access_v2':'centerly_student',accessUrl && new URL(accessUrl).origin!==portalOrigin()?'ar':'en'),
+  readyForNotification:async accessUrl=>!!await notificationTemplate(accessUrl),
   notify:async(phone,parameters,payload,accessUrl)=>{
    if(!/^201[0125]\d{8}$/.test(phone))return false;
    // Never send a pending, marketing, authentication or unverified template.
-   const direct=!!accessUrl && new URL(accessUrl).origin!==portalOrigin();
-   const template=direct?'centerly_parent_access_v2':'centerly_student',language=direct?'ar':'en';
-   if(!await approved(template,language))return false;
+   const selected=await notificationTemplate(accessUrl);if(!selected)return false;
+   const {name:template,language,direct}=selected;
    return send(phone,{type:'template',template:{name:template,language:{code:language},components:[{type:'body',parameters:metaTemplateParameters(template,direct?[...parameters,accessUrl!]:parameters).map(text=>({type:'text',text}))},{type:'button',sub_type:'quick_reply',index:'0',parameters:[{type:'payload',payload}]}]}});
   },
   reply:(phone,text)=>send(phone,{type:'text',text:{preview_url:false,body:text}}),

@@ -47,7 +47,7 @@ export interface BatchPortalDispatchResult {
 }
 
 export class MetaCloudService {
-  private async preparePortalItems(items:MetaQueueItem[]):Promise<MetaQueueItem[]> {
+  private async preparePortalItems(items:MetaQueueItem[],statuses:Record<string,string>):Promise<MetaQueueItem[]> {
     const links=new Map<string,ReturnType<IMetaPortalQueueRepository['getPortalMessageLinks']>>();
     const prepared=await Promise.all(items.map(async (item):Promise<MetaQueueItem|null>=>{
       if(!links.has(item.tenant_id))links.set(item.tenant_id,this.repository.getPortalMessageLinks(item.tenant_id));
@@ -56,8 +56,9 @@ export class MetaCloudService {
       // must not be blocked by missing subject metadata in one workspace.
       if(!access?.subject?.trim())return null;
       const parameters=[item.parameters[0],access.subject,item.parameters[2]];
-      if(!access.branded)return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters};
-      return {...item,template_name:item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2',language_code:'ar',
+      const directTemplate=item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2';
+      if(!access.branded && statuses[directTemplate]!=='APPROVED')return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters};
+      return {...item,template_name:directTemplate,language_code:'ar',
         parameters:[...parameters,access[item.recipient_type]]};
     }));
     return prepared.filter((item):item is MetaQueueItem=>item!==null);
@@ -228,7 +229,8 @@ export class MetaCloudService {
 
     // 3. Persist all in queue database
     const persisted=await this.repository.enqueueItems([...immediateItems, ...queuedItems]);
-    const enqueued = await this.preparePortalItems(persisted);
+    const statuses = await this.gateway.getTemplateStatuses();
+    const enqueued = await this.preparePortalItems(persisted,statuses);
     const recipientSummary=Object.fromEntries((['student','parent'] as const).map(role=>{
       const requested=itemsToEnqueue.filter(item=>item.recipient_type===role).length;
       const queued=persisted.filter(item=>item.recipient_type===role).length;
@@ -242,7 +244,6 @@ export class MetaCloudService {
     if(!enqueued.length)return {total_students:students.length,total_messages:persisted.length,sent_today:0,queued_tomorrow:persisted.length,daily_limit:this.dailyLimit,remaining_today:remainingQuota,is_template_pending:false,skipped_existing:skippedExisting,recipient_summary:recipientSummary,message:`${persisted.length?'حُفظت الرسائل وتنتظر اكتمال بيانات المنصة قبل الإرسال.':'لم تُجهّز رسائل جديدة؛ راجع الإرسال السابق أو شارك من نافذة واتساب.'} ${recipientMessage} تسجيل الإرسال السابق لا يؤكد وصول الرسالة.`};
 
     // Check only the template required by each recipient.
-    const statuses = await this.gateway.getTemplateStatuses();
     const blocked = enqueued.filter(item => statuses[item.template_name] !== "APPROVED");
     const ready = enqueued.filter(item => item.scheduled_date === today && item.status === "pending" && statuses[item.template_name] === "APPROVED");
     if (ready.length) this.executeBatchAsync(ready, pacingDelayMs).catch(() => {});
@@ -274,7 +275,7 @@ export class MetaCloudService {
 
     // Resolve again immediately before sending: a queued Basic invitation may
     // now belong to a Pro platform, or the teacher may have renamed the domain.
-    for (const item of await this.preparePortalItems(items)) {
+    for (const item of await this.preparePortalItems(items,statuses)) {
       if (!item.id || statuses[item.template_name]!=='APPROVED') continue;
 
       try {
@@ -328,13 +329,13 @@ export class MetaCloudService {
       return { processed: 0, sent: 0, failed: 0 };
     }
 
-    const pendingItems = await this.preparePortalItems(await this.repository.getPendingItemsForDate(today, remainingQuota));
+    const statuses=await this.gateway.getTemplateStatuses();
+    const pendingItems = await this.preparePortalItems(await this.repository.getPendingItemsForDate(today, remainingQuota),statuses);
     if (pendingItems.length === 0) {
       return { processed: 0, sent: 0, failed: 0 };
     }
 
     let sent = 0;
-    const statuses=await this.gateway.getTemplateStatuses();
     let failed = 0;
     const nowIso = new Date().toISOString();
 

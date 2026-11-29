@@ -182,6 +182,23 @@ test('Pro parent notification includes its direct domain using only the approved
  }finally{globalThis.fetch=original;Object.assign(config.meta,old);}
 });
 
+test('an approved new parent template also carries the teacher-scoped Basic link and family button',async()=>{
+ const original=globalThis.fetch,token=config.meta.accessToken;config.meta.accessToken='isolated-token';let sent;
+ try{
+  globalThis.fetch=async(_url,options)=>{
+   if(!options.body)return {ok:true,json:async()=>({data:[{name:'centerly_parent_access_v2',status:'APPROVED',language:'ar',category:'UTILITY'}]})};
+   sent=JSON.parse(options.body);return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};
+  };
+  const gateway=configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});
+  const link='https://centerly-eg.com/portal?role=parent&teacher=teacher-a';
+  assert.equal(await gateway.readyForNotification(link),true);
+  assert.equal(await gateway.notify(phone,['Child','Physics','Teacher'],'CENTRLY_FAMILY:child:teacher-a',link),true);
+  assert.equal(sent.template.name,'centerly_parent_access_v2');assert.equal(sent.template.language.code,'ar');
+  assert.equal(sent.template.components[0].parameters[3].text,link);
+  assert.equal(sent.template.components[1].parameters[0].payload,'CENTRLY_FAMILY:child:teacher-a');
+ }finally{globalThis.fetch=original;config.meta.accessToken=token;}
+});
+
 
 test('pending direct parent template never consumes the first welcome claim',async()=>{
  const f=fixture();f.gateway.readyForNotification=async url=>{assert.equal(url,'https://teacher.centerly-eg.com/portal?role=parent');return false;};
