@@ -1,6 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.26";
-import { getIcon } from "../utils/icons.js?v=9.99.26";
-import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.26';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.27";
+import { getIcon } from "../utils/icons.js?v=9.99.27";
+import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.27';
 
 /**
  * Centrly Teacher Calendar (DEV-89)

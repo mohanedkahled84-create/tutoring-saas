@@ -1,7 +1,7 @@
-import { request } from "../services/api.js?v=9.99.26";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.26";
-import { getIcon } from "../utils/icons.js?v=9.99.26";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.26";
+import { request } from "../services/api.js?v=9.99.27";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.27";
+import { getIcon } from "../utils/icons.js?v=9.99.27";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.27";
 
 /**
  * Centrly Onboarding Wizard (DEV-15 & DEV-38)
