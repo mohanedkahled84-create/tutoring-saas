@@ -1,6 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.28";
-import { getIcon } from "../utils/icons.js?v=9.99.28";
-import { localize as t } from "../utils/language.js?v=9.99.28";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.29";
+import { getIcon } from "../utils/icons.js?v=9.99.29";
+import { localize as t } from "../utils/language.js?v=9.99.29";
 
 /**
  * Centrly Center Assistants Management Component

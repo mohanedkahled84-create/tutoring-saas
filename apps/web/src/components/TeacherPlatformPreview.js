@@ -1,4 +1,4 @@
-import { getIcon } from '../utils/icons.js?v=9.99.28';
+import { getIcon } from '../utils/icons.js?v=9.99.29';
 
 /**
  * Two teacher-selected preview panels, with no horizontal cropping or autoplay.

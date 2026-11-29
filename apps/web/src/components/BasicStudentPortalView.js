@@ -1,7 +1,7 @@
-import './StudentEmailSettings.js?v=9.99.28';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.28';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.28';
-import {getIcon} from '../utils/icons.js?v=9.99.28';
+import './StudentEmailSettings.js?v=9.99.29';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.29';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.29';
+import {getIcon} from '../utils/icons.js?v=9.99.29';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;
@@ -126,6 +126,11 @@ export function renderBasicStudentPortal(data={},activeTab='dashboard'){
  <div class="bs-layout"><aside class="bs-sidebar"><p class="bs-eyebrow">مساحة الطالب</p><nav class="bs-nav" role="tablist" aria-label="أقسام بوابة الطالب" onkeydown="window.basicStudentTabKey(event)">${tabs.map(([id,label,icon])=>`<button type="button" role="tab" id="basic-tab-${id}" aria-controls="basic-panel-${id}" aria-selected="${id===tab}" tabindex="${id===tab?'0':'-1'}" onclick="window.switchBasicStudentPortalTab('${id}')"><span aria-hidden="true">${getIcon(icon,19)}</span><span>${label}</span></button>`).join('')}</nav></aside>
  <main class="bs-content">
  <section class="bs-hero" aria-label="بيانات الطالب"><div class="bs-student"><span class="bs-avatar" aria-hidden="true">${e(Array.from(student.name || 'ط')[0])}</span><div><h1>أهلًا، ${e(student.name || 'طالبنا')}</h1><p>${e(student.teacher_name || 'المعلم')}${student.subject_name?' · '+e(student.subject_name):''}${student.group_name?' · '+e(student.group_name):''}</p></div></div><div class="bs-hero-actions">${student.student_code?`<small>كودك <b class="bs-code">${e(student.student_code)}</b></small>`:''}<button class="bs-button" id="basic-card-shortcut" type="button" aria-pressed="${tab==='card'}" onclick="window.switchBasicStudentPortalTab('card')">${getIcon('cards',16)}بطاقتي</button></div></section>
+ <section class="bs-utilities" aria-label="المتابعة والإعدادات"><div class="bs-tool-row">${rankVisible?tool('rank','ترتيبي','reports'):''}${prefs.show_announcements!==false || upcoming.length?tool('alerts','التنبيهات','bell',announcements.length || ''):''}${contactLink?contactLink.replace('التواصل مع المعلم','المعلم').replace('class="bs-button"','class="bs-tool" aria-label="التواصل مع المعلم"'):''}${tool('email','البريد','mail')}</div>
+ ${rankVisible?toolPanel('rank','ترتيبك في المجموعة',`<p>${e(rank)} <small>· هذا الشهر</small></p>${prefs.show_student_leaderboard===true && data.leaderboard?.entries?.length?`<ol class="bs-leaderboard">${data.leaderboard.entries.map(row=>`<li><b>${Number(row.position)}</b><span>${e(row.name)}</span></li>`).join('')}</ol>`:''}`):''}
+ ${toolPanel('alerts','تنبيهات المعلم',`${announcements.length?announcements.map(row=>`<article class="bs-list-row"><strong>${e(row.title)}</strong><p style="white-space:pre-wrap">${e(row.body)}</p></article>`).join(''):empty('لا توجد تنبيهات جديدة.')}${upcoming.length?`<h3>الحصص القادمة</h3>${upcoming.map(row=>`<p>${e(row.group_name)} · ${e(row.session_date)} ${row.start_time?'· '+e(String(row.start_time).slice(0,5)):''}</p>`).join('')}`:''}`)}
+ ${toolPanel('email','البريد الإلكتروني','<student-email-settings></student-email-settings>')}
+ </section>
  <p id="basic-sync-status" role="status" aria-live="polite" class="bs-muted bs-sync"></p>
  <section class="bs-panel" id="basic-panel-dashboard" role="tabpanel" aria-labelledby="basic-tab-dashboard" ${tab==='dashboard'?'':'hidden'}>
  <div class="bs-summary" aria-label="ملخص متابعتك">${metric('نسبة الحضور',summary.total_sessions?percent(summary.attendance_rate):'—',summary.total_sessions?`${summary.attended_count ?? 0} من ${summary.total_sessions} حصص`:'لا توجد حصص مسجلة')}${metric('متوسط الدرجات',quizzes.length?percent(summary.quiz_average_percentage):'—',quizzes.length?`${quizzes.length} اختبار مسجل`:'لم تُرصد درجات بعد')}${metric('تسليم الواجب',homework.length?Math.round(submitted/homework.length*100)+'%':'—',homework.length?`${submitted} من ${homework.length} واجبات`:'لا توجد واجبات')}</div>
@@ -136,11 +141,6 @@ export function renderBasicStudentPortal(data={},activeTab='dashboard'){
  <section class="bs-panel" id="basic-panel-homework" role="tabpanel" aria-labelledby="basic-tab-homework" ${tab==='homework'?'':'hidden'}><h2>الواجبات</h2>${homework.length?homework.map(assignment).join(''):empty('لا توجد واجبات حتى الآن.')}</section>
  <section class="bs-panel" id="basic-panel-materials" role="tabpanel" aria-labelledby="basic-tab-materials" ${tab==='materials'?'':'hidden'}><h2>المذكرات</h2>${notes.length?notes.map(note).join(''):empty('لا توجد مذكرات حتى الآن.')}</section>
  <section class="bs-panel" id="basic-panel-card" role="tabpanel" aria-labelledby="basic-tab-card" ${tab==='card'?'':'hidden'}><h2>بطاقة الحضور</h2>${student.student_code || student.code?renderStudentAttendancePassHtml(student):empty('لم يُسجَّل كود حضور للطالب بعد.')}</section>
- <section class="bs-utilities" aria-label="المتابعة والإعدادات"><div class="bs-tool-row">${rankVisible?tool('rank','ترتيبي','reports'):''}${prefs.show_announcements!==false || upcoming.length?tool('alerts','التنبيهات','bell',announcements.length || ''):''}${contactLink?contactLink.replace('التواصل مع المعلم','المعلم').replace('class="bs-button"','class="bs-tool" aria-label="التواصل مع المعلم"'):''}${tool('email','البريد','mail')}</div>
- ${rankVisible?toolPanel('rank','ترتيبك في المجموعة',`<p>${e(rank)} <small>· هذا الشهر</small></p>${prefs.show_student_leaderboard===true && data.leaderboard?.entries?.length?`<ol class="bs-leaderboard">${data.leaderboard.entries.map(row=>`<li><b>${Number(row.position)}</b><span>${e(row.name)}</span></li>`).join('')}</ol>`:''}`):''}
- ${toolPanel('alerts','تنبيهات المعلم',`${announcements.length?announcements.map(row=>`<article class="bs-list-row"><strong>${e(row.title)}</strong><p style="white-space:pre-wrap">${e(row.body)}</p></article>`).join(''):empty('لا توجد تنبيهات جديدة.')}${upcoming.length?`<h3>الحصص القادمة</h3>${upcoming.map(row=>`<p>${e(row.group_name)} · ${e(row.session_date)} ${row.start_time?'· '+e(String(row.start_time).slice(0,5)):''}</p>`).join('')}`:''}`)}
- ${toolPanel('email','البريد الإلكتروني','<student-email-settings></student-email-settings>')}
- </section>
  <footer class="bs-footer">متابعتك الدراسية · سنترلي</footer>
  </main></div></div>`;
 }

@@ -1,8 +1,8 @@
-import { request } from "../services/api.js?v=9.99.28";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.28";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.28";
-import { getIcon } from "../utils/icons.js?v=9.99.28";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.28';
+import { request } from "../services/api.js?v=9.99.29";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.29";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.29";
+import { getIcon } from "../utils/icons.js?v=9.99.29";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.29';
 
 /**
  * Centrly Groups Management Component (DEV-89)
