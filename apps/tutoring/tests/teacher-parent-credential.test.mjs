@@ -18,6 +18,12 @@ test('unprovisioned parent password is explained without creating or resetting c
  const foreign={from(){return {select(){return this;},eq(){return this;},maybeSingle:async()=>({data:null,error:null})};}};
  await assert.rejects(()=>readTeacherParentCredential(foreign,'teacher-a','foreign-student'),e=>e.status===404);
 });
+test('status refresh checks current membership without selecting or disclosing the parent secret',async()=>{
+ const selected=[];
+ const db={from(table){return {select(columns){selected.push([table,columns]);return this;},eq(){return this;},maybeSingle:async()=>({error:null,data:table==='students'?{parent_phone:'01012345678'}:{id:'parent-account'}})};}};
+ const result=await readTeacherParentCredential(db,'teacher-a','student-a',false);
+ assert.equal(result.exists,true);assert.equal(result.password,undefined);assert.ok(!JSON.stringify(selected).includes('password_cipher'));assert.match(result.message,/جاهزة/);
+});
 test('delegated assistants cannot reveal parent credentials even with an owner-shaped delegated user',async()=>{
  for(const user of [null,{tenant_id:'tenant',role:'assistant'},{tenant_id:'tenant',role:'owner',assistant_id:'assistant-id'}]){
   let status;const res={setHeader(){},status(n){status=n;return this;},json(){}};

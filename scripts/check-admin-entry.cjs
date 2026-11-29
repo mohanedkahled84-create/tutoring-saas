@@ -49,7 +49,7 @@ const { chromium, webkit } = require(
       );
       await p.evaluate(async () => {
         window.__CENTRLY_ASSISTANT_RUNTIME__ = false;
-        const { authService } = await import("/src/services/auth.js?v=9.99.30");
+        const { authService } = await import("/src/services/auth.js?v=9.99.31");
         const user = {
           id: "11111111-1111-4111-8111-111111111111",
           role: "admin",
@@ -85,7 +85,7 @@ const { chromium, webkit } = require(
         "/admin/inbox",
       );
       await p.evaluate(async()=>{
-        const {authService}=await import('/src/services/auth.js?v=9.99.30');
+        const {authService}=await import('/src/services/auth.js?v=9.99.31');
         window.entryCalls=[];window.entryAdmin={id:'11111111-1111-4111-8111-111111111111',role:'admin',name:'إدارة الاختبار'};
         window.entryTeacher={id:'22222222-2222-4222-8222-222222222222',role:'owner',name:'عمر المحمدي',tenant_id:'teacher-tenant'};
         window.entryToken='e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))+'.fixture';

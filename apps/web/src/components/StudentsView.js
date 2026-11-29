@@ -1,11 +1,11 @@
-import {getLocale} from '../utils/locale.js?v=9.99.30';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.30';
-import { request } from "../services/api.js?v=9.99.30";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.30";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.30";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.30";
-import { getIcon } from "../utils/icons.js?v=9.99.30";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.30';
+import {getLocale} from '../utils/locale.js?v=9.99.31';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.31';
+import { request } from "../services/api.js?v=9.99.31";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.31";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.31";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.31";
+import { getIcon } from "../utils/icons.js?v=9.99.31";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.31';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -405,17 +405,35 @@ function studentFeeLabel(student,group) {
 }
 
 export function registerStudentsActions(app) {
+  app.refreshParentCredentialStatus=async function(field){
+    if(this.delegation || !field?.isConnected || field.querySelector('[aria-busy="true"]'))return;
+    const revision=field._credentialRevision=(field._credentialRevision || 0)+1;
+    try{
+      const data=await request('/students/'+encodeURIComponent(field.dataset.studentId)+'/parent-credential?status=1');
+      if(!field.isConnected || field._credentialRevision!==revision)return;
+      field.dataset.credentialExists=String(data.exists===true);
+      field.querySelector('.parent-password-status').textContent=data.message || (data.exists?'كلمة المرور جاهزة':'لم تُنشأ بعد');
+      field.querySelector('.student-password-copy').disabled=!data.exists;
+      const button=field.querySelector('.student-password-toggle');
+      if(!data.exists){button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','إظهار كلمة مرور ولي الأمر');button.querySelector('.student-password-icon').innerHTML=getIcon('eye',16);}
+      if(button.getAttribute('aria-pressed')!=='true')button.querySelector('.student-password-value').textContent=data.exists?'•••••••':'لم تُنشأ';
+    }catch{if(field.isConnected && field._credentialRevision===revision)field.querySelector('.parent-password-status').textContent='تعذر التحقق من الحالة؛ اضغط إظهار للمحاولة مجددًا';}
+  };
   const parentCredential=async(owner,button)=>{
     if(owner.delegation)return null;
     const field=button.closest('.parent-password'),id=field?.dataset.studentId;if(!id)return null;
+    const revision=field._credentialRevision=(field._credentialRevision || 0)+1;
     const status=field.querySelector('.parent-password-status');button.disabled=true;button.setAttribute('aria-busy','true');
     try{
       const data=await request('/students/'+encodeURIComponent(id)+'/parent-credential');
-      if(!field.isConnected)return null;
+      if(!field.isConnected || field._credentialRevision!==revision)return null;
+      field.dataset.credentialExists=String(!!data.password);
+      field.querySelector('.student-password-copy').disabled=!data.password;
+      if(!data.password)field.querySelector('.student-password-value').textContent='لم تُنشأ';
       status.textContent=data.password?'خاصة بولي الأمر عند هذا المدرس فقط':data.message || 'لم تُنشأ بعد';
       return data.password || null;
     }catch(error){if(status?.isConnected)status.textContent=error.message || 'تعذر قراءة كلمة المرور';return null;}
-    finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}}
+    finally{if(button.isConnected){button.disabled=button.classList.contains('student-password-copy') && field.dataset.credentialExists==='false';button.removeAttribute('aria-busy');}}
   };
   app.toggleParentCredential=async function(button){
     const value=button.querySelector('.student-password-value'),icon=button.querySelector('.student-password-icon');
@@ -430,6 +448,12 @@ export function registerStudentsActions(app) {
     const student=(this.students || []).find(s=>s.id===id);if(!student)return;
     this.showModal('تفاصيل الطالب',renderStudentDetails(student,this.groups || [],this),'<button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>','720px');
     const dialog=document.querySelector('#centrlyCustomModal .modal-dialog');if(dialog){dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','تفاصيل الطالب');const close=dialog.querySelector('button');close?.setAttribute('aria-label','إغلاق تفاصيل الطالب');close?.focus();}
+    const parentField=dialog?.querySelector('.parent-password');
+    if(parentField){
+      parentField.querySelector('.parent-password-status').textContent='جارٍ التحقق من حالة كلمة المرور…';
+      const refresh=async()=>{if(!parentField.isConnected)return;await this.refreshParentCredentialStatus(parentField);if(parentField.isConnected && parentField.dataset.credentialExists!=='true')setTimeout(refresh,10000);};
+      void refresh();
+    }
     const status=document.querySelector('#centrlyCustomModal .portal-delivery-status'),en=getLocale()==='en';
     if(status)request('/students/'+encodeURIComponent(id)+'/portal-delivery').then(result=>{
       if(!status.isConnected)return;
@@ -440,6 +464,9 @@ export function registerStudentsActions(app) {
     }).catch(()=>{if(status.isConnected){status.textContent=en?'Delivery status is unavailable.':'تعذر تحميل حالة التسليم.';status.removeAttribute('aria-busy');}});
 
   };
+  if(typeof window!=='undefined')window.addEventListener?.('focus',()=>{
+    const field=document.querySelector('#centrlyCustomModal .parent-password');if(field)void app.refreshParentCredentialStatus(field);
+  });
   app.studentDiscountPayload=function(prefix) {
     const input=document.getElementById(prefix+'Discount');
     if(prefix==='editStudent' && input?.dataset.changed!=='true')return {};
