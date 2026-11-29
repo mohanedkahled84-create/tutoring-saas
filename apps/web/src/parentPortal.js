@@ -1,143 +1,22 @@
-import {renderParentPortalView, parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.24';
-import {renderParentPortalLogin, getParentBranding, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.24';
-import {portalCache, portalRequest, adoptVerifiedPortalSession} from './utils/portalSession.js?v=9.99.24';
-import {preparePortalDestination} from './utils/portalDestination.js?v=9.99.24';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.24';
-import {registerFamilyActions,savedFamilyToken,redeemFamilyEntry,parentEntryPath} from './parentFamily.js?v=9.99.24';
-function showPortalPending(app) { const root=app.getAppEl(); if(root) window.renderPortalOpening(root); }
+import {renderParentPortalLogin, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.25';
+import {portalCache} from './utils/portalSession.js?v=9.99.25';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.25';
+import {registerFamilyActions,savedFamilyToken,parentEntryPath} from './parentFamily.js?v=9.99.25';
 export function registerParentPortalActions(app) {
-  app.switchParentChild = async function switchParentChild(studentId) {
-    try {
-      const stored = localStorage.getItem('centrly_parent_students') || sessionStorage.getItem('centrly_parent_students');
-      if (!stored) return;
-      const students = JSON.parse(stored);
-      const target = students.find(s => s.id === studentId);
-      if (target && target.token) {
-        await adoptVerifiedPortalSession(target.token, 'parent');
-        await this.loadParentPortal(target.token, { force: true });
-      }
-    } catch (e) {
-      console.error('switchParentChild error:', e);
-    }
-  };
-  app.loadParentPortal = async function loadParentPortal(token, options = {}) {
-    window.__centrlyLoaded = true;
-    this._parentPortalToken = token;
-    try {
-      if (typeof localStorage !== 'undefined' && token) {
-        localStorage.setItem('centrly_portal_token', token);
-        localStorage.setItem('centrly_portal_role', 'parent');
-      }
-      if (typeof sessionStorage !== 'undefined' && token) {
-        sessionStorage.setItem('centrly_portal_token', token);
-        sessionStorage.setItem('centrly_portal_role', 'parent');
-      }
-      const entryPath = window.location.pathname === '/portal-entry' ? '/portal-entry' : '/portal?role=parent';
-      if (window.location.pathname + window.location.search + window.location.hash !== entryPath) {
-        window.history.replaceState(null, '', entryPath);
-      }
-    } catch (_) {}
-
-    const paint = data => {
-      const appEl = this.getAppEl();
-      if (!appEl) return;
-      let tab = 'attendance';
-      try { tab = localStorage.getItem('centrly_portal_parent_tab') || 'attendance'; } catch (_) {}
-      // Branding is refreshed with the verified destination, not inferred from phone numbers.
-      const focused = appEl.contains(document.activeElement) ? document.activeElement.id : '';
-      appEl.innerHTML = renderParentPortalView({...data, portal_presentation:this._portalPresentation || data.portal_presentation}, tab);
-      if (focused) document.getElementById(focused)?.focus({preventScroll:true});
-      this._parentPortalRenderedToken = token;
-      saveParentBranding(this._portalPresentation || data.portal_presentation);
-      const refresh = appEl.querySelector('#parent-refresh-data-btn');
-      if (refresh && this._parentPortalRefreshing) { refresh.disabled = true; refresh.setAttribute('aria-busy','true'); }
-    };
-    const status = failed => {
-      const node = this.getAppEl()?.querySelector('#parent-sync-status');
-      if (node) node.textContent = failed ? 'تعذر الاتصال؛ نعرض آخر بيانات محفوظة. جرّب التحديث.' : '';
-    };
-    try {
-      const arrival=window.__centrlyPortalArrival;
-      if(!options.force && arrival?.token===token && arrival.role==='parent' && arrival.origin===location.origin && arrival.initial_data?.student?.id) {
-        await portalCache.write(token,{...parentPortalSnapshot(arrival.initial_data),portal_presentation:arrival.presentation},'parent');
-      }
-      const cached = await portalCache.read(token, 'parent');
-      if (cached && (this._parentPortalRenderedToken !== token || !this.getAppEl()?.querySelector('#pp-student'))) paint(cached.data);
-      else if (this._parentPortalRenderedToken !== token) showPortalPending(this);
-      if (!cached?.fresh || options.force || window.__centrlyPortalArrival) {
-        if (await preparePortalDestination(this, token, 'parent', portalRequest)) return false;
-      }
-      const result = await portalCache.load(token, {
-        role:'parent', request:async path => {
-          const data = await portalRequest(path+'&view=parent');
-          return {...parentPortalSnapshot(data), portal_presentation:this._portalPresentation};
-        }, force:options.force === true,
-        onData:(data, meta) => { if (!meta.cached || !cached) paint(data); }
-      });
-      status(!!result.error);
-      return !result.error;
-    } catch (err) {
-      if (err?.code === 'PORTAL_CACHE_INVALIDATED' || err?.code === 'PORTAL_SESSION_CHANGED') {
-        if (this._parentPortalToken === token && this.getAppEl()?.querySelector('.portal-opening')) {
-          this.renderPortalLogin('تغيّرت جلسة المتابعة. سجّل الدخول مجددًا.');
-        }
-        return false;
-      }
-      if (err?.status === 401 || err?.status === 403) {
-        portalCache.clear('parent');
-        try {
-          localStorage.removeItem('centrly_portal_token'); localStorage.removeItem('centrly_portal_role');
-          sessionStorage.removeItem('centrly_portal_token'); sessionStorage.removeItem('centrly_portal_role');
-        } catch (_) {}
-        this._parentPortalRenderedToken = null;
-        this.renderPortalLogin('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً');
-        return false;
-      }
-      const fallback = await portalCache.read(token, 'parent');
-      if (fallback) { paint(fallback.data); status(true); return false; }
-      const root = this.getAppEl();
-      if (root) root.innerHTML = renderParentPortalView({error:err?.message || 'تعذر تحميل المتابعة. تحقق من الاتصال وأعد المحاولة.'});
-      return false;
-    }
-  }
-
-  app.reloadParentPortal = async function reloadParentPortal() {
-    if (this._parentPortalRefreshing) return false;
-    const button = this.getAppEl()?.querySelector('#parent-refresh-data-btn');
-    if (button) { button.disabled = true; button.setAttribute('aria-busy','true'); }
-    this._parentPortalRefreshing = true;
-    try {
-      if(savedFamilyToken())return await this.loadFamilyPortal({force:true});
-      if (!this._parentPortalToken) { this.renderPortalLogin(); return false; }
-      return await this.loadParentPortal(this._parentPortalToken, {force:true});
-    } finally {
-      this._parentPortalRefreshing = false;
-      const current = this.getAppEl()?.querySelector('#parent-refresh-data-btn');
-      if (current) { current.disabled = false; current.removeAttribute('aria-busy'); }
-    }
-  }
-
+ app.loadParentPortal=async function(){this.renderPortalLogin('استخدم رقم ولي الأمر وكلمة مرور المدرس المرسلة في واتساب');return false;};
+ app.reloadParentPortal=async function(){return this.loadFamilyPortal({force:true});};
 }
 
 export async function mountParentPortal(errorMessage = '') {
   // Public parent pages do not initialize staff authentication, dashboards or student UI.
   const app = {
     getAppEl:()=>document.getElementById('app'),
-    _portalPresentation:getParentBranding(),
-    _familyTenantScope:new URLSearchParams(location.search).get('teacher') || null,
+    _portalPresentation:null,
+    _familyTenantScope:null,
     renderPortalLogin(message='') {
       window.__centrlyLoaded=true;
-      saveParentBranding(this._portalPresentation || getParentBranding());
-      this.getAppEl().innerHTML=renderParentPortalLogin(message,this._portalPresentation || getParentBranding(),this._familyMode);
-      history.replaceState(null,'',parentEntryPath(this._familyTenantScope));
-      const slug=location.hostname.match(/^([a-z0-9-]+)\.centerly-eg\.com$/)?.[1];
-      if(!this._portalPresentation && slug && slug!=='www')portalRequest('/platform/public/'+encodeURIComponent(slug)).then(response=>{
-        const settings=response?.settings;
-        if(!settings || settings.subdomain!==slug || settings.is_active===false || settings.is_published===false)return;
-        if(window.centrlyApp!==this || !document.getElementById('parent-login-brand'))return;
-        this._portalPresentation=settings;saveParentBranding(settings);
-        document.getElementById('parent-login-brand').textContent=settings.display_title || 'متابعة ولي الأمر';
-      }).catch(()=>{});
+      this.getAppEl().innerHTML=renderParentPortalLogin(message,null,true);
+      history.replaceState(null,'',parentEntryPath());
     },
     handlePortalLogout() {
       this.logoutFamily();
@@ -158,20 +37,7 @@ export async function mountParentPortal(errorMessage = '') {
       this._loginPending=true;button.disabled=true;button.setAttribute('aria-busy','true');
       alert.hidden=true;
       try {
-        if(await this.tryParentAccountLogin(normalizeDigits(form.elements.identifier.value).trim(),normalizeDigits(form.elements.password.value).trim()))return;
-        const response=await portalRequest('/public/portal/login',{method:'POST',body:{identifier:normalizeDigits(form.elements.identifier.value).trim(),password:normalizeDigits(form.elements.password.value).trim(),role:'parent',...(this._familyTenantScope?{tenant_id:this._familyTenantScope}:{})}});
-        if(window.centrlyApp!==this || !form.isConnected)return;
-        if(!response?.success || !response.token) throw Error('تعذر تسجيل الدخول. راجع بياناتك وحاول مجددًا.');
-        this.logoutFamily();this._familyMode=false;
-        if (response.students && response.students.length > 1) {
-          localStorage.setItem('centrly_parent_students', JSON.stringify(response.students));
-          sessionStorage.setItem('centrly_parent_students', JSON.stringify(response.students));
-        } else {
-          localStorage.removeItem('centrly_parent_students');
-          sessionStorage.removeItem('centrly_parent_students');
-        }
-        await adoptVerifiedPortalSession(response.token,'parent');
-        await this.loadParentPortal(response.token);
+        await this.loginFamily(normalizeDigits(form.elements.identifier.value).trim(),normalizeDigits(form.elements.password.value).trim());
       } catch(error) {
         alert.textContent=error.message || 'تعذر الاتصال، حاول مجددًا.';alert.hidden=false;alert.style.display='block';alert.focus();
       } finally {
@@ -185,20 +51,13 @@ export async function mountParentPortal(errorMessage = '') {
     }
   };
   registerParentPortalActions(app);registerFamilyActions(app);window.centrlyApp=app;window.__centrlyLoaded=true;
-  app._familyMode=!!savedFamilyToken();
-  const familyTicket=new URLSearchParams(location.hash.slice(1)).get('family');
-  if(familyTicket){
-    history.replaceState(null,'','/portal?role=parent');app._familyMode=true;
-    try{const arrival=await redeemFamilyEntry(familyTicket);if(arrival.tenant_scope)app._familyTenantScope=arrival.tenant_scope;await app.loadFamilyPortal({arrival});}catch(error){app.renderPortalLogin(error.message);}return app;
+  app._familyMode=true;
+  // Version 1 was global across teachers. Never restore its token, children or snapshot.
+  for(const storage of [localStorage,sessionStorage]){
+   for(const key of ['centrly_family_token_v1','centrly_family_snapshot_v1','centrly_family_selected_v1','centrly_parent_students'])storage.removeItem(key);
   }
-  // An explicit legacy capability stays scoped to that student, even on a family device.
-  if(window.__centrlyPortalArrival?.role==='parent' && savedFamilyToken()){app.logoutFamily();app._familyMode=false;}
-  if(savedFamilyToken() && !errorMessage){await app.loadFamilyPortal();return app;}
-  if(app._familyMode){app.renderPortalLogin(errorMessage);return app;}
-  const token=localStorage.getItem('centrly_portal_token') || sessionStorage.getItem('centrly_portal_token');
-  const role=localStorage.getItem('centrly_portal_role') || sessionStorage.getItem('centrly_portal_role');
-  if(token && role==='parent' && !errorMessage) await app.loadParentPortal(token);
-  else {
-    app.renderPortalLogin(errorMessage);
-  }
+  portalCache.clear('parent');
+  if(savedFamilyToken() && !errorMessage)await app.loadFamilyPortal();
+  else app.renderPortalLogin(errorMessage);
+  return app;
 }

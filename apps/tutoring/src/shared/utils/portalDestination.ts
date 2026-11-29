@@ -39,8 +39,8 @@ export async function currentPortalDestination(db: SupabaseClient, tenantId: str
 // currently published, verified domain without trusting a client-supplied URL.
 export function portalAccessLinks(destination: ReturnType<typeof portalDestinationFromContext>,tenantId?:string) {
   return {
-    student: destination.origin + (destination.presentation ? '/login' : '/portal?role=student'),
-    parent: destination.origin + '/portal?role=parent'+(!destination.presentation && tenantId?'&teacher='+encodeURIComponent(tenantId):''),
+    student: destination.origin + (destination.presentation ? '/login' : '/student'),
+    parent: portalOrigin() + '/parent',
   };
 }
 export async function currentPortalAccessLinks(db: SupabaseClient, tenantId: string) {

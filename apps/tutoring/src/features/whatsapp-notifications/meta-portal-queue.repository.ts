@@ -190,7 +190,7 @@ export class SupabaseMetaPortalQueueRepository implements IMetaPortalQueueReposi
 }
 
 export class FakeMetaPortalQueueRepository implements IMetaPortalQueueRepository {
-  public portalLinks:PortalMessageLinks={student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/portal?role=parent',branded:false,subject:'الفيزياء'};
+  public portalLinks:PortalMessageLinks={student:'https://centerly-eg.com/student',parent:'https://centerly-eg.com/parent',branded:false,subject:'الفيزياء'};
   async getPortalMessageLinks(_tenantId:string){return {...this.portalLinks,subject:this.portalLinks.subject || 'الفيزياء'};}
   public items: MetaQueueItem[] = [];
   private claimed=new Set<string>();

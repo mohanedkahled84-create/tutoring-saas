@@ -3,7 +3,7 @@ const {chromium}=require('C:/Users/Dell/.cache/codex-runtimes/codex-primary-runt
 const root=path.resolve(__dirname,'../apps/web');
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 (async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',headless:true});const results=[];
-try{for(const fast of [false,true])for(const width of [390,1440])for(const role of ['parent','student'])for(const published of [false,true]){
+try{for(const fast of [false,true])for(const width of [390,1440])for(const role of ['student'])for(const published of [false,true]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[],calls=[];let consumed=false;
  const modules=[];page.on('request',r=>{const p=new URL(r.url()).pathname;if(p.endsWith('.js'))modules.push(p);});page.on('pageerror',e=>errors.push(e.message));const fixture={student:{id:'student-id',tenant_id:'tenant-id',name:'طالب فحص الروابط',student_code:'3210'},summary:{},materials:[],sessions:[],quizzes:[]};const token='browser-private-token',ticket='a'.repeat(43),target='https://teacher-test.centerly-eg.com';
  const presentation=published?{subdomain:'teacher-test',display_title:'منصة فحص الروابط',theme_preset:'slate'}:null;

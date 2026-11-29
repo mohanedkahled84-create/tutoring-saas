@@ -57,7 +57,7 @@ export class MetaCloudService {
       if(!access?.subject?.trim())return null;
       const parameters=[item.parameters[0],access.subject,item.parameters[2]];
       const directTemplate=item.recipient_type==='student'?'centerly_student_access_v2':'centerly_parent_access_v2';
-      if(!access.branded && statuses[directTemplate]!=='APPROVED')return {...item,template_name:item.recipient_type==='student'?'centerly':'centerly_student',language_code:'en',parameters};
+      // A pending direct template must never fall back to the retired shared entry.
       return {...item,template_name:directTemplate,language_code:'ar',
         parameters:[...parameters,access[item.recipient_type]]};
     }));

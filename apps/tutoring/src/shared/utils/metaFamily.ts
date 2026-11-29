@@ -24,8 +24,7 @@ export function configuredMetaFamilyGateway(budgetPolicy={reserve:reserveMetaBud
  const approved=(name:string,language:string)=>approvedUtilityTemplate({baseUrl:'https://graph.facebook.com/v22.0',accessToken:config.meta.accessToken,wabaId:config.meta.wabaId,name,language});
  const notificationTemplate=async(accessUrl?:string)=>{
   if(accessUrl && await approved('centerly_parent_access_v2','ar'))return {name:'centerly_parent_access_v2',language:'ar',direct:true};
-  if(accessUrl && new URL(accessUrl).origin!==portalOrigin())return null;
-  return await approved('centerly_student','en')?{name:'centerly_student',language:'en',direct:false}:null;
+  return null;
  };
  const send=async(phone:string,message:Record<string,unknown>)=>{
   if(!config.meta.accessToken || !config.meta.phoneNumberId)return false;
@@ -99,7 +98,7 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
   }
   const parents=(records || []).filter((s:any)=>s.parent_match);
   const students=(records || []).filter((s:any)=>s.student_match);
-  const parent=scope?scope.role==='parent'?parents.find((s:any)=>s.id===scope.studentId && s.tenant_id===scope.tenantId):null:students.length===0?parents[0]:null;
+  const parent=scope?scope.role==='parent'?parents.find((s:any)=>s.id===scope.studentId && s.tenant_id===scope.tenantId):null:students.length===0 && new Set(parents.map((s:any)=>s.tenant_id)).size===1?parents[0]:null;
   const student=scope?scope.role==='student'?students.find((s:any)=>s.id===scope.studentId && s.tenant_id===scope.tenantId):null:parents.length===0 && students.length===1?students[0]:null;
   // Reassigned/deleted records and mismatched roles cannot fall back to anyone else.
   if(scope && !parent && !student)return;
@@ -111,9 +110,9 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
    return;
   }
   if(parent){
-   await deliverFamilyAccess(db,parent.tenant_id,parent.id,{ready:async()=>true,send:async(to,password,url,names)=>{
+   await deliverFamilyAccess(db,parent.tenant_id,parent.id,{ready:async()=>true,send:async(to,password,url,names,teacherName)=>{
     if(to!==phone)throw familyError(403,'تغيّر رقم ولي الأمر أثناء الطلب');
-    return gateway.reply(phone,`مرحبًا بولي أمر: ${familyNamesText(names)}\nحساب ولي الأمر\nرقم الدخول: ${phone}\nكلمة المرور: ${password}\nرابط المتابعة المباشر:\n${url}\n\nكل متابعات أبنائك المسجلة برقمك متاحة من نفس الحساب. احتفظ بكلمة المرور لنفسك ولا تشاركها مع الطلاب.`);
+    return gateway.reply(phone,`مرحبًا بولي أمر: ${familyNamesText(names)}\nمتابعة ولي الأمر لدى: ${teacherName || 'المعلم'}\nرقم الدخول: ${phone}\nكلمة المرور: ${password}\nرابط المتابعة المباشر:\n${url}\n\nهذه البيانات خاصة بهذا المدرس فقط، وتعرض أبناءك المسجلين عنده. لكل مدرس كلمة مرور مختلفة. احتفظ بكلمة المرور لنفسك ولا تشاركها مع الطلاب.`);
    }});
   }else if(student){
    const s=student;
@@ -124,6 +123,8 @@ export async function processMetaPortalMessage(db:SupabaseClient,message:any,gat
    if(!await gateway.reply(phone,`بيانات بوابة الطالب (${current.name})\nاسم المستخدم: ${current.student_code || current.code || phone}\nكلمة المرور: ${current.portal_password}\nرابط الدخول المباشر:\n${links.student}`))throw familyError(502,'تعذر إرسال الرد');
   }else if(parents.length && students.length){
    if(!await gateway.reply(phone,'رقمك مسجّل كطالب وكولي أمر. اضغط زر بيانات الدخول في رسالة المدرس المطلوبة لتحديد الحساب الصحيح، أو استخدم بيانات الدخول التي شاركها معك المدرس.'))throw familyError(502,'تعذر إرسال الرد');
+  }else if(parents.length>1){
+   if(!await gateway.reply(phone,'اضغط زر بيانات الدخول في رسالة المدرس المطلوب. لكل مدرس كلمة مرور مستقلة لولي الأمر.'))throw familyError(502,'تعذر إرسال الرد');
   }else if(students.length>1){
    if(!await gateway.reply(phone,'رقمك مرتبط بأكثر من متابعة طالب. استخدم كود الطالب وكلمة المرور المرسلين من معلمك للدخول إلى المتابعة المطلوبة.'))throw familyError(502,'تعذر إرسال الرد');
   }else return;

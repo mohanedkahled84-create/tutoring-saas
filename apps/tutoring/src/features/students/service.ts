@@ -347,6 +347,8 @@ export class StudentsService {
    * DEV-PORTAL: Authenticate student or parent from unified /portal entry
    */
   async authenticatePortalUser(dto: PortalLoginDTO, tenantId?: string): Promise<PortalLoginResult> {
+    // Parent passwords have a separate teacher-scoped account and endpoint.
+    if(dto.role==='parent')throw new Error('INVALID_CREDENTIALS');
     const rawIdentifier = normalizeDigits(dto.identifier || "").trim();
     const rawPassword = normalizeDigits(dto.password || "").trim();
 
@@ -354,7 +356,7 @@ export class StudentsService {
       throw new Error("MISSING_CREDENTIALS");
     }
 
-    const student = await this.repo.findByIdentifier(rawIdentifier, rawPassword, tenantId, dto.role);
+    const student = await this.repo.findByIdentifier(rawIdentifier, rawPassword, tenantId, "student");
     if (!student) {
       throw new Error("INVALID_CREDENTIALS");
     }
@@ -364,55 +366,8 @@ export class StudentsService {
       throw new Error("INVALID_CREDENTIALS");
     }
 
-    const cleanIdent = rawIdentifier.replace(/[\s\-\(\)\.]/g, "");
-    const cleanStudentPhone = (student.student_phone || "").replace(/[\s\-\(\)\.]/g, "");
-    const cleanParentPhone = (student.parent_phone || "").replace(/[\s\-\(\)\.]/g, "");
-    const identifierPhone=portalPhone(rawIdentifier),studentPhone=portalPhone(cleanStudentPhone),parentPhone=portalPhone(cleanParentPhone);
-
-    let role: "parent" | "student" = "parent";
-    // 1. If user explicitly requested a role (from /portal tabs), always respect user's choice:
-    if (dto.role === "student" || dto.role === "parent") {
-      role = dto.role;
-    } else if (identifierPhone && identifierPhone === studentPhone && identifierPhone !== parentPhone) {
-      // 2. Otherwise auto-detect strictly by phone match:
-      role = "student";
-    } else if (identifierPhone && identifierPhone === parentPhone && identifierPhone !== studentPhone) {
-      role = "parent";
-    } else if (identifierPhone && identifierPhone === studentPhone) {
-      role = "student";
-    }
-
-    const token = generateParentPortalToken(student.id, student.tenant_id, 365);
-
-    let siblings: Array<{ id: string; name: string; code: string; tenant_id: string; token: string }> = [];
-    const normPhone = (value: string) => value.replace(/[^\d]/g, "").replace(/^0020|^20/, "0");
-    const normIdent = normPhone(cleanIdent);
-    const normStudent = normPhone(cleanStudentPhone);
-    const normParent = normPhone(cleanParentPhone);
-    const loggedInAsStudentPhoneOnly = Boolean(cleanStudentPhone) && normIdent === normStudent && normIdent !== normParent;
-    if (role === "parent" && cleanParentPhone && normIdent === normParent && !loggedInAsStudentPhoneOnly) {
-      try {
-        const siblingTenantId = tenantId || student.tenant_id;
-        const allSiblings = this.repo.findByParentPhone ? await this.repo.findByParentPhone(cleanParentPhone, siblingTenantId) : [];
-        if (allSiblings.length > 0) {
-          allSiblings.sort(
-            (a, b) =>
-              String(a.student_code || a.code || "").localeCompare(String(b.student_code || b.code || ""), undefined, { numeric: true }) ||
-              String(a.name || "").localeCompare(String(b.name || ""), "ar")
-          );
-          // A child PIN does not prove access to siblings with different credentials.
-          // The verified parent account provides the complete child directory.
-          siblings = allSiblings.filter(s=>normalizeDigits(s.portal_password || '').trim()===rawPassword).map((s) => ({
-            id: s.id,
-            name: s.name,
-            code: s.student_code || s.code || "",
-            tenant_id: s.tenant_id,
-            token: generateParentPortalToken(s.id, s.tenant_id, 365),
-          }));
-        }
-      } catch (_) {}
-    }
-
+    const role='student' as const;
+    const token=generateParentPortalToken(student.id,student.tenant_id,365);
     return {
       success: true,
       token,
@@ -425,7 +380,7 @@ export class StudentsService {
         tenant_id: student.tenant_id,
       },
       role,
-      students: siblings.length > 0 ? siblings : undefined,
+      students: undefined,
     };
   }
 

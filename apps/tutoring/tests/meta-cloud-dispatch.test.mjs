@@ -139,17 +139,17 @@ test('scheduled welcomes wait for approval and concurrent workers claim each mes
 
 test('pending parent template does not block approved student welcome', async () => {
  const repo=new FakeMetaPortalQueueRepository(), gateway=new FakeMetaCloudGateway();
- gateway.getTemplateStatuses=async()=>({centerly:'APPROVED',centerly_student:'PENDING'});
+ gateway.getTemplateStatuses=async()=>({centerly_student_access_v2:'APPROVED',centerly_parent_access_v2:'PENDING'});
  const service=new MetaCloudService(repo,gateway,250);
  const result=await service.dispatchBatchPortalLinks({tenant_id:'mixed',students:[{student_id:'s',student_name:'طالب',student_phone:'01011111111',parent_phone:'01022222222'}],pacingDelayMs:0});
  assert.equal(result.scheduled_today,1);assert.equal(result.queued_pending,1);assert.equal(result.is_template_pending,true);
- await new Promise(r=>setTimeout(r,20));assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly']);
+ await new Promise(r=>setTimeout(r,20));assert.deepEqual(gateway.sentMessages.map(m=>m.templateName),['centerly_student_access_v2']);
 });
 
 test('approved direct-link templates serve Basic students and parents for both fresh and queued welcomes',async()=>{
  for(const queued of [false,true]){
   const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway(),service=new MetaCloudService(repo,gateway,250);
-  repo.portalLinks={student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/portal?role=parent&teacher=teacher-a',branded:false,subject:'Physics'};
+  repo.portalLinks={student:'https://centerly-eg.com/student',parent:'https://centerly-eg.com/parent',branded:false,subject:'Physics'};
   gateway.simulatePending=queued;
   await service.dispatchBatchPortalLinks({tenant_id:'teacher-a',students:[{student_id:'one',student_name:'Student',student_phone:'01011111111',parent_phone:'01022222222'}],pacingDelayMs:0});
   if(queued){assert.equal(gateway.sentMessages.length,0);gateway.simulatePending=false;await service.processScheduledQueue();}
@@ -173,7 +173,7 @@ test('an existing parent welcome cannot disappear silently when a new student we
 
 test('unused parent template does not delay student-only dispatch', async () => {
  const repo=new FakeMetaPortalQueueRepository(),gateway=new FakeMetaCloudGateway();
- gateway.getTemplateStatuses=async()=>({centerly:'APPROVED',centerly_student:'PENDING'});
+ gateway.getTemplateStatuses=async()=>({centerly_student_access_v2:'APPROVED',centerly_parent_access_v2:'PENDING'});
  const service=new MetaCloudService(repo,gateway,250);
  const result=await service.dispatchBatchPortalLinks({tenant_id:'student-only',students:[{student_id:'s',student_name:'طالب',student_phone:'01011111111'}],pacingDelayMs:0});
  assert.equal(result.is_template_pending,false);assert.equal(result.scheduled_today,1);
@@ -197,7 +197,7 @@ test('Pro welcome and queued Basic upgrades resolve the current teacher domain a
  const service=new MetaCloudService(repo,gateway,250);
  const today=new Date().toISOString().slice(0,10);
  await repo.enqueueItems([{id:'old-basic',tenant_id:'teacher-a',student_id:'student-a',recipient_type:'student',recipient_phone:'201012345678',template_name:'centerly',language_code:'en',parameters:['طالب','الفيزياء','معلم'],status:'queued',scheduled_date:today}]);
- repo.portalLinks={student:'https://shiko.centerly-eg.com/login',parent:'https://shiko.centerly-eg.com/portal?role=parent',branded:true};
+ repo.portalLinks={student:'https://shiko.centerly-eg.com/login',parent:'https://centerly-eg.com/parent',branded:true};
  gateway.getTemplateStatuses=async()=>({centerly:'APPROVED',centerly_student_access_v2:'PENDING',centerly_parent_access_v2:'APPROVED'});
  await service.processScheduledQueue();assert.equal(gateway.sentMessages.length,0,'Do not fall back to the fixed generic button while Pro template approval is pending');
  gateway.getTemplateStatuses=async()=>({centerly_student_access_v2:'APPROVED',centerly_parent_access_v2:'APPROVED'});
@@ -207,7 +207,7 @@ test('Pro welcome and queued Basic upgrades resolve the current teacher domain a
  assert.deepEqual(gateway.sentMessages[0].parameters,['طالب','الفيزياء','معلم','https://renamed.centerly-eg.com/login']);
  await service.dispatchBatchPortalLinks({tenant_id:'teacher-a',students:[{student_id:'new-pro',student_name:'طالب جديد',student_phone:'01112345678',parent_phone:'01212345678'}],pacingDelayMs:0});
  await new Promise(r=>setTimeout(r,40));
- assert.ok(gateway.sentMessages.some(m=>m.templateName==='centerly_parent_access_v2' && m.parameters[3]==='https://shiko.centerly-eg.com/portal?role=parent'));
+ assert.ok(gateway.sentMessages.some(m=>m.templateName==='centerly_parent_access_v2' && m.parameters[3]==='https://centerly-eg.com/parent'));
  assert.ok(gateway.sentMessages.every(m=>m.parameters.length===4));
 });
 

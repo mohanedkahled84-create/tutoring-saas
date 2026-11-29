@@ -1,4 +1,4 @@
-import { portalCache } from './portalCache.js?v=9.99.24';
+import { portalCache } from './portalCache.js?v=9.99.25';
 export { portalCache };
 const API = 'https://tutoring-backend-production-c8dd.up.railway.app/api';
 
@@ -31,8 +31,8 @@ export async function portalRequest(path, options = {}) {
 }
 
 export function clearFamilyForOtherLogin() {
-  const previous=localStorage.getItem('centrly_family_token_v1');
-  for(const storage of [localStorage,sessionStorage])for(const key of ['centrly_family_token_v1','centrly_family_snapshot_v1','centrly_family_selected_v1'])storage.removeItem(key);
+  const previous=localStorage.getItem('centrly_family_token_v2');
+  for(const storage of [localStorage,sessionStorage])for(const key of ['centrly_family_token_v2','centrly_family_snapshot_v2','centrly_family_selected_v2'])storage.removeItem(key);
   if(previous)void portalRequest('/public/family/logout',{method:'POST',body:{family_token:previous}}).catch(()=>{});
 }
 

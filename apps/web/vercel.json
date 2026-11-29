@@ -8,6 +8,20 @@
   "outputDirectory": ".",
   "routes": [
     {
+      "src": "/parent/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?!www\\.)[a-z0-9-]+\\.centerly-eg\\.com$"
+        }
+      ],
+      "status": 307,
+      "headers": {
+        "Location": "https://centerly-eg.com/parent",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "src": "/portal/?$",
       "has": [
         {

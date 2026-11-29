@@ -5,6 +5,7 @@ import { config } from "./shared/config/index.js";
 import {getServiceSupabaseClient} from './supabase.js';
 import {MetaCloudService,HttpMetaCloudGateway,SupabaseMetaPortalQueueRepository} from './features/whatsapp-notifications/index.js';
 import {createMetaPortalWorker} from './features/whatsapp-notifications/meta-portal-worker.js';
+import {processPlatformLinkUpdates} from './shared/utils/platformLinkUpdates.js';
 
 import {createAccountDeletionWorker} from './features/auth/accountDeletionWorker.js';
 import {createAnnouncementWorker} from './features/announcements/worker.js';
@@ -30,6 +31,9 @@ if(config.nodeEnv==='production' && config.supabaseServiceRoleKey){
 }
 
 if(config.nodeEnv==='production' && config.meta.accessToken && config.meta.phoneNumberId && config.meta.wabaId && config.supabaseServiceRoleKey){
+ const platformUpdates=createMetaPortalWorker({processScheduledQueue:()=>processPlatformLinkUpdates(getServiceSupabaseClient(),new HttpMetaCloudGateway(config.meta.phoneNumberId,config.meta.accessToken,config.meta.wabaId))},()=>console.warn('[Platform links] Update deferred.'));
+ const platformInterval=setInterval(()=>void platformUpdates.tick(),60_000);platformInterval.unref();
+ server.once('close',()=>{platformUpdates.stop();clearInterval(platformInterval);});
  const announcements=createAnnouncementWorker(getServiceSupabaseClient(),new HttpMetaCloudGateway(config.meta.phoneNumberId,config.meta.accessToken,config.meta.wabaId),()=>console.warn('[Announcements] Processing deferred.'));
  const announcementInterval=setInterval(()=>void announcements.tick(),15_000);announcementInterval.unref();
  server.once('close',()=>{announcements.stop();clearInterval(announcementInterval);});

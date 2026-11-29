@@ -34,7 +34,7 @@ test('cold family route mounts the family-aware parent entry without teacher or 
  // session, provider request or staff application is initialized by this test.
  const executable=code.replace(/^import .*;\r?\n/gm,'').replace(/import\(['"]([^'"]+)['"]\)/g,(_m,url)=>`load(${JSON.stringify(url)})`);
  const empty={getItem:()=>null};
- const context={URLSearchParams,location:{pathname:'/family',search:'',hash:'',hostname:'mr-omar.centerly-eg.com'},localStorage:empty,sessionStorage:empty,load:async url=>{loads.push(url);return {mountParentPortal:async()=>mounts.push('parent'),mountStudentPortal:async()=>mounts.push('student')};}};
+ const context={URLSearchParams,location:{pathname:'/family',search:'',hash:'',hostname:'centerly-eg.com'},localStorage:empty,sessionStorage:empty,load:async url=>{loads.push(url);return {mountParentPortal:async()=>mounts.push('parent'),mountStudentPortal:async()=>mounts.push('student')};}};
  await vm.runInNewContext(executable,context);
  assert.deepEqual(mounts,['parent']);assert.equal(loads.length,1);assert.match(loads[0],/\/parentPortal\.js/);
 });
@@ -62,5 +62,5 @@ test('parent session restore keeps the explicit route and recovers if the sessio
   context.registerParentPortalActions(app);
   assert.equal(await app.loadParentPortal('fixture-token'), false);
   assert.deepEqual(replacements, []);
-  assert.match(app.message, /سجّل الدخول مجددًا/);
+  assert.match(app.message, /كلمة مرور المدرس/);
 });

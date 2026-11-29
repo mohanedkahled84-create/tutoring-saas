@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderParentPortalLogin,saveParentBranding,getParentBranding} from '../../web/src/components/ParentPortalLoginView.js';
-test('dedicated parent login preserves public teacher identity without role tabs or remembered credentials',()=>{
+test('dedicated parent login stays identical on Basic and Pro without role tabs or remembered credentials',()=>{
  const html=renderParentPortalLogin('',{display_title:'منصة <مدرس>',theme_preset:'emerald'});
- assert.ok(html.includes('منصة &lt;مدرس&gt;'));
+ assert.ok(html.includes('سنترلي'));assert.ok(!html.includes('منصة &lt;مدرس&gt;'));
  assert.ok(html.includes('value="parent"'));
  for(const forbidden of ['portalTabStudent','portalTabParent','portalRememberMe','العودة للصفحة الرئيسية','value="123456"'])assert.ok(!html.includes(forbidden));
  assert.ok(html.includes('autocomplete="current-password"'));

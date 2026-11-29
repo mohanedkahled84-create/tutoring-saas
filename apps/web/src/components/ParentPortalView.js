@@ -1,6 +1,6 @@
-import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.24';
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.24';
-import { getIcon } from '../utils/icons.js?v=9.99.24';
+import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.25';
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.25';
+import { getIcon } from '../utils/icons.js?v=9.99.25';
 
 // Keep only the fields needed by a read-only parent dashboard in the device cache.
 export function parentPortalSnapshot(data) {

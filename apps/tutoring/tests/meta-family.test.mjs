@@ -35,8 +35,8 @@ test('family notification uses the approved parent template and never provisions
 });
 test('verified parent reply receives a separate family secret only on the same phone, without inbox secrets',async()=>{
  const f=fixture();await processMetaPortalMessage(f.db,message(),f.gateway);
- assert.equal(f.replies.length,1);assert.equal(f.replies[0][0],phone);assert.match(f.replies[0][1],/كلمة المرور: \d{12}/);assert.ok(!f.replies[0][1].includes('123456\n'));
- assert.match(f.replies[0][1],/https:\/\/teacher.centerly-eg.com\/portal\?role=parent/);assert.ok(!JSON.stringify(f.inbox).includes('كلمة مرور الأسرة:'));
+ assert.equal(f.replies.length,1);assert.equal(f.replies[0][0],phone);assert.match(f.replies[0][1],/كلمة المرور: \d{6}[A-Z]/);assert.ok(!f.replies[0][1].includes('123456\n'));
+ assert.match(f.replies[0][1],/https:\/\/centerly-eg.com\/parent/);assert.ok(!JSON.stringify(f.inbox).includes('كلمة مرور الأسرة:'));
  await processMetaPortalMessage(f.db,message(),f.gateway);assert.equal(f.replies.length,1,'A duplicate webhook must not resend');
 });
 test('family notices list siblings only at the sending teacher and resolve current publication on each send',async()=>{
@@ -44,9 +44,9 @@ test('family notices list siblings only at the sending teacher and resolve curre
  await notifyMetaFamily(f.db,'tenant','own','معلم',f.gateway,true);
  assert.deepEqual(f.notices[0][1],['أحمد، منى','الفيزياء','معلم']);
  const rpc=f.db.rpc;f.db.rpc=async(name,args)=>name==='portal_tenant_context'?{data:{platform:{subdomain:'renamed',is_active:true},bound_subdomain:'renamed'},error:null}:rpc(name,args);
- assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://renamed.centerly-eg.com/portal?role=parent');
+ assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://centerly-eg.com/parent');
  f.db.rpc=async(name,args)=>name==='portal_tenant_context'?{data:{platform:{subdomain:'renamed',is_active:true},bound_subdomain:'foreign'},error:null}:rpc(name,args);
- assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://centerly-eg.com/portal?role=parent&teacher=tenant');
+ assert.equal((await familyAccessDetails(f.db,'tenant',phone)).url,'https://centerly-eg.com/parent');
 });
 test('stale events, wrong recipients and reassigned teacher/student buttons cannot provision a family',async()=>{
  for(const msg of [message({timestamp:String(Math.floor(Date.now()/1000)-1000)}),message({from:'123'}),message({button:{payload:'CENTRLY_FAMILY:foreign:other',text:'كلمة السر'}})]){
@@ -110,18 +110,18 @@ test('legacy context must belong to the same receiving phone and a current stude
 });
 test('Meta transport sends a quick reply payload; provider failures cannot report sent',async()=>{
  const original=globalThis.fetch,token=config.meta.accessToken;config.meta.accessToken='isolated-token';const captured=[];
- try{globalThis.fetch=async(url,options)=>{if(!options.body)return {ok:true,json:async()=>({data:[{name:'centerly_student',status:'APPROVED',language:'en',category:'UTILITY'}]})};captured.push(JSON.parse(options.body));return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};};
-  const gateway=configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});assert.equal(await gateway.notify(phone,['ابن','مادة','معلم'],'CENTRLY_FAMILY:id:tenant'),true);
-  assert.equal(captured[0].template.name,'centerly_student');assert.equal(captured[0].template.language.code,'en');assert.equal(captured[0].template.components[1].parameters[0].payload,'CENTRLY_FAMILY:id:tenant');
+ try{globalThis.fetch=async(url,options)=>{if(!options.body)return {ok:true,json:async()=>({data:[{name:'centerly_parent_access_v2',status:'APPROVED',language:'ar',category:'UTILITY'}]})};captured.push(JSON.parse(options.body));return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};};
+  const gateway=configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});assert.equal(await gateway.notify(phone,['ابن','مادة','معلم'],'CENTRLY_FAMILY:id:tenant','https://centerly-eg.com/parent'),true);
+  assert.equal(captured[0].template.name,'centerly_parent_access_v2');assert.equal(captured[0].template.language.code,'ar');assert.equal(captured[0].template.components[1].parameters[0].payload,'CENTRLY_FAMILY:id:tenant');
   globalThis.fetch=async()=>({ok:false,json:async()=>({error:{message:'private provider detail'}})});assert.equal(await gateway.reply(phone,'fixture response'),false);
  }finally{globalThis.fetch=original;config.meta.accessToken=token;}
 });
-test('family uses only the existing approved parent template and its three original variable slots',async()=>{
+test('parent template includes the fixed parent URL and normalizes the teacher title',async()=>{
  const original=globalThis.fetch,token=config.meta.accessToken;config.meta.accessToken='isolated-token';let sent;const lookups=[];
  try{
-  globalThis.fetch=async(url,options)=>{if(options.body){sent=JSON.parse(options.body);return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};}lookups.push(new URL(url).searchParams.get('name'));return {ok:true,json:async()=>({data:[{name:'centerly_student',language:'en',status:'APPROVED',category:'UTILITY'},{name:'unused_new_template',language:'ar',status:'APPROVED',category:'UTILITY'}]})};};
-  assert.equal(await configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}}).notify(phone,['أحمد، منى','الفيزياء','مستر مستر معلم'],'CENTRLY_FAMILY:id:tenant'),true);
-  assert.deepEqual(lookups,['centerly_student']);assert.equal(sent.template.name,'centerly_student');assert.deepEqual(sent.template.components[0].parameters.map(p=>p.text),['أحمد، منى','الفيزياء','معلم']);
+  globalThis.fetch=async(url,options)=>{if(options.body){sent=JSON.parse(options.body);return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};}lookups.push(new URL(url).searchParams.get('name'));return {ok:true,json:async()=>({data:[{name:'centerly_parent_access_v2',language:'ar',status:'APPROVED',category:'UTILITY'},{name:'unused_new_template',language:'ar',status:'APPROVED',category:'UTILITY'}]})};};
+  assert.equal(await configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}}).notify(phone,['أحمد، منى','الفيزياء','مستر مستر معلم'],'CENTRLY_FAMILY:id:tenant','https://centerly-eg.com/parent'),true);
+  assert.deepEqual(lookups,['centerly_parent_access_v2']);assert.equal(sent.template.name,'centerly_parent_access_v2');assert.deepEqual(sent.template.components[0].parameters.map(p=>p.text),['أحمد، منى','الفيزياء','معلم','https://centerly-eg.com/parent']);
  }finally{globalThis.fetch=original;config.meta.accessToken=token;}
 });
 test('family notification rejects even approved marketing templates and stops if the fallback is not verified utility',async()=>{
@@ -132,8 +132,8 @@ test('family notification rejects even approved marketing templates and stops if
     if(options.body){posts.push(JSON.parse(options.body));return {ok:true,json:async()=>({messages:[{id:'wamid.fixture'}]})};}
     const name=new URL(url).searchParams.get('name');return {ok:true,json:async()=>({data:[{name,language:name==='centerly_student'?'en':'ar',status:'APPROVED',category:name==='centerly_student'?fallbackCategory:'MARKETING'}]})};
    };
-   assert.equal(await configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}}).notify(phone,['ابن','معلم','https://teacher.centerly-eg.com/portal?role=parent'],'CENTRLY_FAMILY:id:tenant'),fallbackCategory==='UTILITY');
-   assert.equal(posts.length,fallbackCategory==='UTILITY'?1:0);if(posts.length)assert.equal(posts[0].template.name,'centerly_student');
+   assert.equal(await configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}}).notify(phone,['ابن','معلم','https://teacher.centerly-eg.com/portal?role=parent'],'CENTRLY_FAMILY:id:tenant'),false);
+   assert.equal(posts.length,0);
   }
   globalThis.fetch=async()=>{throw Error('Metadata unavailable');};assert.equal(await configuredMetaFamilyGateway({reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}}).notify(phone,['ابن','معلم','رابط'],'payload'),false);
  }finally{globalThis.fetch=original;config.meta.accessToken=token;}
@@ -201,7 +201,7 @@ test('an approved new parent template also carries the teacher-scoped Basic link
 
 
 test('pending direct parent template never consumes the first welcome claim',async()=>{
- const f=fixture();f.gateway.readyForNotification=async url=>{assert.equal(url,'https://teacher.centerly-eg.com/portal?role=parent');return false;};
+ const f=fixture();f.gateway.readyForNotification=async url=>{assert.equal(url,'https://centerly-eg.com/parent');return false;};
  await assert.rejects(notifyMetaFamily(f.db,'tenant','own','معلم',f.gateway,true),e=>e.status===503);
  assert.ok(!f.calls.some(c=>c.name==='portal_onboarding_claim_parent'));assert.equal(f.notices.length,0);
 });

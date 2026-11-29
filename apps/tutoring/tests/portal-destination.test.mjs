@@ -27,12 +27,12 @@ test('frontend routes only to a verified target and never puts the reusable cred
 test('direct message links follow current Pro publication for upgrades, new subscriptions and renames',async()=>{
  let context={platform:null};const calls=[];
  const db={rpc:async(name,args)=>{calls.push({name,args});return {data:context,error:null};}};
- assert.deepEqual(await currentPortalAccessLinks(db,'teacher-a'),{student:'https://centerly-eg.com/portal?role=student',parent:'https://centerly-eg.com/portal?role=parent&teacher=teacher-a'});
+ assert.deepEqual(await currentPortalAccessLinks(db,'teacher-a'),{student:'https://centerly-eg.com/student',parent:'https://centerly-eg.com/parent'});
  context={platform:{is_active:true,subdomain:'shiko'},bound_subdomain:'shiko',commercial:{teaching_platform:true}};
- assert.deepEqual(await currentPortalAccessLinks(db,'teacher-a'),{student:'https://shiko.centerly-eg.com/login',parent:'https://shiko.centerly-eg.com/portal?role=parent'});
+ assert.deepEqual(await currentPortalAccessLinks(db,'teacher-a'),{student:'https://shiko.centerly-eg.com/login',parent:'https://centerly-eg.com/parent'});
  context={...context,platform:{is_active:true,subdomain:'renamed'},bound_subdomain:'renamed'};
  assert.equal((await currentPortalAccessLinks(db,'teacher-a')).student,'https://renamed.centerly-eg.com/login');
  context.bound_subdomain='old-domain';
- assert.equal((await currentPortalAccessLinks(db,'teacher-a')).student,'https://centerly-eg.com/portal?role=student','Unverified domains must never be sent to recipients');
+ assert.equal((await currentPortalAccessLinks(db,'teacher-a')).student,'https://centerly-eg.com/student','Unverified domains must never be sent to recipients');
  assert.ok(calls.every(c=>c.name==='portal_tenant_context' && c.args.p_tenant_id==='teacher-a'));
 });

@@ -112,23 +112,10 @@ test("DEV-PORTAL: authenticatePortalUser correctly authenticates and determines 
   assert.equal(verifiedStudentToken.student_id, student.id);
   assert.equal(verifiedStudentToken.tenant_id, "tenant-1");
 
-  // 2. Authenticate with parent phone -> role must be 'parent'
-  const parentAuth = await service.authenticatePortalUser({
-    identifier: "01055552222",
-    password,
-  });
-  assert.equal(parentAuth.success, true);
-  assert.equal(parentAuth.role, "parent");
-  assert.ok(parentAuth.token);
-  assert.equal(parentAuth.student.id, student.id);
-
-  // 3. Authenticate with student code -> defaults to 'parent'
-  const codeAuth = await service.authenticatePortalUser({
-    identifier: student.student_code,
-    password,
-  });
-  assert.equal(codeAuth.success, true);
-  assert.equal(codeAuth.role, "parent");
+  // Parent credentials never use the student endpoint, even without a role hint.
+  await assert.rejects(()=>service.authenticatePortalUser({identifier:'01055552222',password}),/INVALID_CREDENTIALS/);
+  const codeAuth=await service.authenticatePortalUser({identifier:student.student_code,password});
+  assert.equal(codeAuth.role,'student');assert.equal(codeAuth.students,undefined);
 
   // A selected role cannot reinterpret a phone stored only for the other role.
   await assert.rejects(()=>service.authenticatePortalUser({
@@ -275,25 +262,8 @@ test("DEV-PORTAL: parent login returns siblings within same teacher with valid t
     parent_phone: "01123671177",
   });
 
-  const auth = await service.authenticatePortalUser({
-    identifier: "01123671177",
-    password: son1.portal_password,
-    role: "parent",
-  });
+  await assert.rejects(()=>service.authenticatePortalUser({identifier:'01123671177',password:son1.portal_password,role:'parent'}),/INVALID_CREDENTIALS/);
 
-  assert.equal(auth.success, true);
-  assert.equal(auth.role, "parent");
-  assert.ok(auth.students, "Must return siblings list");
-  assert.equal(auth.students.length, 2);
-  assert.ok(auth.students.some(s => s.name === "باسل خالد" && s.token));
-  assert.ok(auth.students.some(s => s.name === "باسل امير" && s.token));
-  assert.ok(!auth.students.some(s => s.tenant_id === "tenant-other"), "Must not leak siblings from other teachers");
-
-  // Son 2 token is valid for Son 2
-  const son2Item = auth.students.find(s => s.name === "باسل امير");
-  const verified = verifyParentPortalToken(son2Item.token);
-  assert.equal(verified.student_id, son2.id);
-  assert.equal(verified.tenant_id, "tenant-multi");
 });
 
 // ============================================================================
@@ -363,8 +333,7 @@ test('a single child credential cannot discover siblings using a different passw
  const one=await service.createStudent('tenant-safe',{name:'One',parent_phone:'01012345678',student_phone:'01112345678'});
  const two=await service.createStudent('tenant-safe',{name:'Private sibling',parent_phone:'01012345678',student_phone:'01212345678'});
  await repo.update(one.id,{portal_password:'111111'});await repo.update(two.id,{portal_password:'222222'});
- const result=await service.authenticatePortalUser({identifier:'01012345678',password:'111111',role:'parent'});
- assert.ok(!result.students?.some(s=>s.id===two.id));
- const byCode=await service.authenticatePortalUser({identifier:one.student_code,password:'111111',role:'parent'});
+ for(const identifier of ['01012345678',one.student_code])await assert.rejects(()=>service.authenticatePortalUser({identifier,password:'111111',role:'parent'}),/INVALID_CREDENTIALS/);
+ const byCode=await service.authenticatePortalUser({identifier:one.student_code,password:'111111',role:'student'});
  assert.equal(byCode.students,undefined);
 });

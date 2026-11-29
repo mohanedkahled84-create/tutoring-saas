@@ -1,15 +1,15 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.24';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.24';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.24';
-import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.24';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.24';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.24';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.24';
-import { getIcon } from '../utils/icons.js?v=9.99.24';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.24';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.24';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.24';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.24';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.25';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.25';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.25';
+import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.25';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.25';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.25';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.25';
+import { getIcon } from '../utils/icons.js?v=9.99.25';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.25';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.25';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.25';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.25';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -50,16 +50,16 @@ function showPortalCacheStatus(app, savedAt, failed) {
 
 export function renderUnifiedPortalLoginView(errorMessage = '', initialIdentifier = '') {
   let presetIdentifier = initialIdentifier;
-  let currentRole = 'parent';
+  let currentRole = 'student';
 
   if (typeof window !== 'undefined') {
-    currentRole = localStorage.getItem('centrly_portal_entry_role') === 'student' ? 'student' : 'parent';
+    currentRole = 'student';
     const params = new URLSearchParams(window.location.search);
     if (!presetIdentifier) {
       presetIdentifier = params.get('phone') || params.get('user') || params.get('identifier') || '';
     }
     const roleParam = params.get('role');
-    if (roleParam === 'parent') currentRole = 'parent';
+    if (roleParam === 'parent') currentRole = 'student';
     else if (roleParam === 'student' || window.__teacherSubdomain) {
       currentRole = 'student';
     }
@@ -99,26 +99,6 @@ export function renderUnifiedPortalLoginView(errorMessage = '', initialIdentifie
           <p id="portalSubheadingText" style="font-size: 0.85rem; color: #64748b; margin: 0; line-height: 1.5;">
             ${isStudent ? 'سجّل دخولك لتحميل المذكرات، تسليم الواجبات، ومتابعة درجاتك' : 'سجّل دخولك لمتابعة الحضور والغياب، الدرجات، والواجبات'}
           </p>
-        </div>
-
-        <!-- Account Type Switcher Tabs -->
-        <div style="display: flex; background: #f1f5f9; padding: 4px; border-radius: 0.75rem; margin-bottom: 1.5rem; gap: 4px; border: 1px solid #e2e8f0;">
-          <button 
-            type="button" 
-            id="portalTabParent" 
-            onclick="window.switchPortalLoginRole ? window.switchPortalLoginRole('parent') : (window.centrlyApp && window.centrlyApp.switchPortalLoginRole ? window.centrlyApp.switchPortalLoginRole('parent') : null)"
-            style="flex: 1; padding: 0.65rem 0.5rem; border: none; border-radius: 0.55rem; font-family: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; background: ${!isStudent ? '#ffffff' : 'transparent'}; color: ${!isStudent ? '#1e3a8a' : '#64748b'}; box-shadow: ${!isStudent ? '0 2px 6px rgba(0,0,0,0.08)' : 'none'};"
-          >
-            <span>ولي أمر</span>
-          </button>
-          <button 
-            type="button" 
-            id="portalTabStudent" 
-            onclick="window.switchPortalLoginRole ? window.switchPortalLoginRole('student') : (window.centrlyApp && window.centrlyApp.switchPortalLoginRole ? window.centrlyApp.switchPortalLoginRole('student') : null)"
-            style="flex: 1; padding: 0.65rem 0.5rem; border: none; border-radius: 0.55rem; font-family: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; background: ${isStudent ? '#ffffff' : 'transparent'}; color: ${isStudent ? '#1d4ed8' : '#64748b'}; box-shadow: ${isStudent ? '0 2px 6px rgba(0,0,0,0.08)' : 'none'};"
-          >
-            <span>طالب</span>
-          </button>
         </div>
 
         ${alertHtml}
@@ -379,72 +359,14 @@ export function registerUnifiedPortalActions(app) {
     this.currentRoute = 'portal';
     const appEl = this.getAppEl();
     if (appEl) {
-      const parentEntry = this._portalPresentation || getParentBranding();
-      const explicitStudent = new URLSearchParams(window.location.search).get('role') === 'student';
-      const isParent = !explicitStudent && (this._parentPortalToken || localStorage.getItem('centrly_portal_entry_role') === 'parent');
-      appEl.innerHTML = isParent ? renderParentPortalLogin(errorMessage, parentEntry) : renderUnifiedPortalLoginView(errorMessage);
+      appEl.innerHTML = renderUnifiedPortalLoginView(errorMessage);
     }
     if (window.history?.replaceState && (window.location.pathname !== '/portal' || window.location.search || window.location.hash)) {
-      window.history.replaceState(null, '', window.location.search ? `/portal${window.location.search}` : '/portal');
+      window.history.replaceState(null, '', '/student');
     }
   }
 
-  app.switchPortalLoginRole = async function switchPortalLoginRole(role) {
-    if(role==='parent'){
-      const {mountParentPortal}=await import('../parentPortal.js?v=9.99.24');
-      window.history?.replaceState(null,'','/portal?role=parent');
-      await mountParentPortal();return;
-    }
-    const isStudent = role === 'student';
-    const tabParent = document.getElementById('portalTabParent');
-    const tabStudent = document.getElementById('portalTabStudent');
-    const heading = document.getElementById('portalHeadingText');
-    const subheading = document.getElementById('portalSubheadingText');
-    const roleInput = document.getElementById('portalRole');
-    const identLabel = document.getElementById('portalIdentifierLabel');
-    const identHelp = document.getElementById('portalIdentifierHelp');
-    const submitText = document.getElementById('portalSubmitBtnText');
-
-    if (roleInput) roleInput.value = isStudent ? 'student' : 'parent';
-
-    if (tabParent && tabStudent) {
-      if (isStudent) {
-        tabStudent.style.background = '#ffffff';
-        tabStudent.style.color = '#1d4ed8';
-        tabStudent.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
-
-        tabParent.style.background = 'transparent';
-        tabParent.style.color = '#64748b';
-        tabParent.style.boxShadow = 'none';
-      } else {
-        tabParent.style.background = '#ffffff';
-        tabParent.style.color = '#1e3a8a';
-        tabParent.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
-
-        tabStudent.style.background = 'transparent';
-        tabStudent.style.color = '#64748b';
-        tabStudent.style.boxShadow = 'none';
-      }
-    }
-
-    if (heading) heading.textContent = isStudent ? 'بوابة الطالب' : 'بوابة ولي الأمر';
-    if (subheading) subheading.textContent = isStudent
-      ? 'سجّل دخولك لتحميل المذكرات، تسليم الواجبات، ومتابعة درجاتك'
-      : 'سجّل دخولك لمتابعة الحضور والغياب، الدرجات، والواجبات';
-    if (identLabel) identLabel.textContent = isStudent
-      ? 'رقم هاتف الطالب أو كود الطالب'
-      : 'رقم هاتف ولي الأمر أو كود الطالب';
-    if (identHelp) identHelp.textContent = isStudent
-      ? 'اكتب رقم هاتفك المسجل لدى المعلم أو كودك الشخصي'
-      : 'اكتب رقم هاتف ولي الأمر أو كود الطالب';
-    if (submitText) submitText.textContent = isStudent ? 'دخول بوابة الطالب' : 'دخول بوابة ولي الأمر';
-
-    if (window.history?.replaceState) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('role', isStudent ? 'student' : 'parent');
-      window.history.replaceState(null, '', url.pathname + url.search);
-    }
-  }
+  app.switchPortalLoginRole=function(role){location.assign(role==='parent'?'/parent':'/student');};
 
   app.togglePortalPasswordVisibility = function togglePortalPasswordVisibility(btn, event) {
     this.togglePasswordVisibility('portalPassword', btn, event);
@@ -463,7 +385,7 @@ export function registerUnifiedPortalActions(app) {
     try {
       const identifier = identInput ? normalizeDigits(identInput.value).trim() : '';
       const password = passInput ? normalizeDigits(passInput.value).trim() : '';
-      const role = roleInput ? roleInput.value : 'parent';
+      const role = 'student';
       const rememberMe = rememberCheckbox ? rememberCheckbox.checked : true;
 
       if (!identifier || !password) {
@@ -475,12 +397,6 @@ export function registerUnifiedPortalActions(app) {
         return;
       }
 
-      if(role==='parent'){
-        const {mountParentPortal}=await import('../parentPortal.js?v=9.99.24');
-        window.history?.replaceState(null,'','/portal?role=parent');
-        const parent=await mountParentPortal(),form=document.getElementById('portalLoginForm');
-        if(form){form.elements.identifier.value=identifier;form.elements.password.value=password;await parent.handlePortalLogin({preventDefault(){}});}return;
-      }
       if (submitBtn) submitBtn.disabled = true;
       if (spinner) spinner.style.display = 'inline';
       if (alertEl) alertEl.style.display = 'none';
