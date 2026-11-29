@@ -1,4 +1,4 @@
-import { localize as t } from './language.js?v=9.99.25';
+import { localize as t } from './language.js?v=9.99.26';
 
 export function assistantInvitationStatus(assistant, now = Date.now()) {
  if (!assistant.access) return t('سجل قديم — لم يُربط بحساب مستقل', 'Legacy record — not linked to an independent account');

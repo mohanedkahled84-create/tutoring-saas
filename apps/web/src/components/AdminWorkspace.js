@@ -1,7 +1,7 @@
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.25";
-import { getIcon } from "../utils/icons.js?v=9.99.25";
-import { getLocale } from "../utils/locale.js?v=9.99.25";
-import { request } from "../services/api.js?v=9.99.25";
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.26";
+import { getIcon } from "../utils/icons.js?v=9.99.26";
+import { getLocale } from "../utils/locale.js?v=9.99.26";
+import { request } from "../services/api.js?v=9.99.26";
 const en = () => getLocale() === "en",
   t = (ar, english) => (en() ? english : ar);
 const arg = (value) => e(JSON.stringify(String(value ?? "")));

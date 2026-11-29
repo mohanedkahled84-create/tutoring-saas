@@ -1,8 +1,8 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.25';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.25";
-import { getIcon } from "../utils/icons.js?v=9.99.25";
-import { request } from "../services/api.js?v=9.99.25";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.25';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.26';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.26";
+import { getIcon } from "../utils/icons.js?v=9.99.26";
+import { request } from "../services/api.js?v=9.99.26";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.26';
 
 /**
  * Centrly Teacher Study Materials & Homework Component

@@ -1,11 +1,11 @@
-import {getLocale} from '../utils/locale.js?v=9.99.25';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.25';
-import { request } from "../services/api.js?v=9.99.25";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.25";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.25";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.25";
-import { getIcon } from "../utils/icons.js?v=9.99.25";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.25';
+import {getLocale} from '../utils/locale.js?v=9.99.26';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.26';
+import { request } from "../services/api.js?v=9.99.26";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.26";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.26";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.26";
+import { getIcon } from "../utils/icons.js?v=9.99.26";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.26';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -363,6 +363,14 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           <button type="button" class="student-password-copy" aria-label="نسخ كلمة مرور الطالب" title="نسخ كلمة المرور" onclick="window.centrlyApp.copyStudentPassword(this)">${getIcon('copy',16)}</button>
                         </div>
                       </div>` : ''}
+                      ${!appObj.delegation ? `<div class="student-password parent-password" data-student-id="${escapeHtml(s.id)}">
+                        <span class="student-password-label">كلمة مرور ولي الأمر</span>
+                        <div class="student-password-controls">
+                          <button type="button" class="student-password-toggle" aria-label="إظهار كلمة مرور ولي الأمر" aria-pressed="false" onclick="window.centrlyApp.toggleParentCredential(this)"><span class="student-password-value" dir="ltr">•••••••</span><span class="student-password-icon" aria-hidden="true">${getIcon('eye',16)}</span></button>
+                          <button type="button" class="student-password-copy" aria-label="نسخ كلمة مرور ولي الأمر" title="نسخ كلمة مرور ولي الأمر" onclick="window.centrlyApp.copyParentCredential(this)">${getIcon('copy',16)}</button>
+                        </div>
+                        <small class="parent-password-status" role="status" style="max-width:260px;white-space:normal">خاصة بولي الأمر عند هذا المدرس فقط</small>
+                      </div>` : ''}
                       <div class="portal-delivery-status" role="status" aria-live="polite" aria-busy="true" style="font-size:.75rem;margin-top:.35rem"><span class="skeleton-box" style="display:block;width:180px;height:1em"></span></div>
                     </div>
                   </div>
@@ -397,6 +405,27 @@ function studentFeeLabel(student,group) {
 }
 
 export function registerStudentsActions(app) {
+  const parentCredential=async(owner,button)=>{
+    if(owner.delegation)return null;
+    const field=button.closest('.parent-password'),id=field?.dataset.studentId;if(!id)return null;
+    const status=field.querySelector('.parent-password-status');button.disabled=true;button.setAttribute('aria-busy','true');
+    try{
+      const data=await request('/students/'+encodeURIComponent(id)+'/parent-credential');
+      if(!field.isConnected)return null;
+      status.textContent=data.password?'خاصة بولي الأمر عند هذا المدرس فقط':data.message || 'لم تُنشأ بعد';
+      return data.password || null;
+    }catch(error){if(status?.isConnected)status.textContent=error.message || 'تعذر قراءة كلمة المرور';return null;}
+    finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}}
+  };
+  app.toggleParentCredential=async function(button){
+    const value=button.querySelector('.student-password-value'),icon=button.querySelector('.student-password-icon');
+    if(button.getAttribute('aria-pressed')==='true'){value.textContent='•••••••';icon.innerHTML=getIcon('eye',16);button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','إظهار كلمة مرور ولي الأمر');return;}
+    const password=await parentCredential(this,button);if(!password || !button.isConnected)return;
+    value.textContent=password;icon.innerHTML=getIcon('eyeOff',16);button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','إخفاء كلمة مرور ولي الأمر');
+  };
+  app.copyParentCredential=async function(button){
+    const password=await parentCredential(this,button);if(password && button.isConnected)await this.copyToClipboard(password,'تم نسخ كلمة مرور ولي الأمر','كلمة مرور ولي الأمر');
+  };
   app.openStudentDetails=function(id) {
     const student=(this.students || []).find(s=>s.id===id);if(!student)return;
     this.showModal('تفاصيل الطالب',renderStudentDetails(student,this.groups || [],this),'<button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>','720px');

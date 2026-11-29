@@ -1,6 +1,6 @@
-import {request} from '../services/api.js?v=9.99.25';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.25';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.25';
+import {request} from '../services/api.js?v=9.99.26';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.26';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.26';
 
 const ASSETS='/assets/home/v1/';
 const features={
