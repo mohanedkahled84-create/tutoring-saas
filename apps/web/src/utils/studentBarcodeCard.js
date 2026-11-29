@@ -1,5 +1,5 @@
-import { escapeHtml } from "./escapeHtml.js?v=9.99.36";
-import { getIcon } from "./icons.js?v=9.99.36";
+import { escapeHtml } from "./escapeHtml.js?v=9.99.37";
+import { getIcon } from "./icons.js?v=9.99.37";
 
 // Standard ISO/IEC 15417 Code 128 (Subset B) Patterns
 const CODE128_PATTERNS = [

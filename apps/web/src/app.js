@@ -1,24 +1,24 @@
-import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.36';
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.36';
-import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.36';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.36';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.36';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.36";
-import { authService } from './services/auth.js?v=9.99.36';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.36';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.36';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.36';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.36';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.36';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.36';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.36';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.36';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.36';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.36';
-import { getIcon } from './utils/icons.js?v=9.99.36';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.36';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.36';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.36';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.37';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.37';
+import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.37';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.37';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.37';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.37";
+import { authService } from './services/auth.js?v=9.99.37';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.37';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.37';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.37';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.37';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.37';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.37';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.37';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.37';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.37';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.37';
+import { getIcon } from './utils/icons.js?v=9.99.37';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.37';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.37';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.37';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -155,7 +155,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.36').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.37').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         registerAdminWorkspaceActions(this);
@@ -2178,7 +2178,8 @@ export class CentrlyApp {
   getContentHtml(route) {
     if (this.delegation && !this.delegation.canNavigate(route)) return '<section class="card"><h1>هذه الصفحة غير متاحة ضمن صلاحياتك</h1></section>';
     // Decide the final view only after the route request settles, including access checks.
-    if (this.routeLoadingState[route]) return this.renderRouteLoading(route);
+    const isRouteFetching = Boolean(this.routeLoadingState[route]);
+    if (isRouteFetching) return this.renderRouteLoading(route);
     const adminContent = renderAdminPage(this);
     if (adminContent !== null) return adminContent;
     if (this.commercialRouteBlocks?.[route]==='PLAN_FEATURE_REQUIRED' && ['platform-builder','video-lessons'].includes(route)) {

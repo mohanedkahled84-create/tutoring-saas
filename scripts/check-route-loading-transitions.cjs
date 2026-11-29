@@ -15,6 +15,18 @@ const root=path.resolve(__dirname,'../apps/web');
  for(const route of ['video-lessons','platform-builder','students','materials','billing','dashboard','homework','quizzes','sessions','reports','calendar','settings']){
   assert.equal(await page.evaluate(route=>{const app=centrlyApp;app.routeLoadingState[route]=true;const html=app.getContentHtml(route);app.routeLoadingState[route]=false;return html.includes('class="route-skeleton"')&&!html.includes('plan-feature-preview');},route),true);
  }
+ // Exercise settled routes as well: all consumers of the shared loading flag.
+ for(const route of ['groups','students','teacher-dashboard']){
+  const html=await page.evaluate(route=>{const app=centrlyApp;app.currentRoute=route;app.routeLoadingState[route]=false;app.dataLoadedState[route]=true;return app.getContentHtml(route);},route);
+  assert.ok(html.length>0);assert.ok(!html.includes('class="route-skeleton"'));
+ }
+ for(const populated of [false,true]){
+  await page.evaluate(populated=>{const app=centrlyApp;app.currentRoute='groups';app.groups=[];app.students=[];window.__CENTRLY_DELEGATED_REQUEST__=async endpoint=>endpoint==='/groups'?(populated?[{id:'g',name:'Loaded group',price:100}]:[]):[];},populated);
+  await page.evaluate(()=>centrlyApp.loadRouteData('groups'));
+  assert.equal(await page.locator('#mainContent .route-skeleton').count(),0);
+  assert.equal(await page.evaluate(()=>centrlyApp.routeLoadingState.groups),false);
+  if(populated)assert.ok((await page.locator('#mainContent').innerText()).includes('Loaded group'));
+ }
  for(const route of ['video-lessons','platform-builder'])for(const mode of ['blocked','allowed','offline']){
   await page.evaluate(({route,mode})=>{const app=centrlyApp;app.currentRoute=route;app.commercialRouteBlocks={[route]:'PLAN_FEATURE_REQUIRED'};app.routeErrors={};window.releases=[];window.frames=[];
    const render=app.renderMainContent.bind(app);app.renderMainContent=function(){render();frames.push(document.getElementById('mainContent').innerHTML);};
