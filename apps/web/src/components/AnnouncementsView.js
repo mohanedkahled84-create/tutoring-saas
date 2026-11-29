@@ -1,7 +1,7 @@
-import {localize} from '../utils/language.js?v=9.99.37';
-import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.37';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.37';
-import {request} from '../services/api.js?v=9.99.37';
+import {localize} from '../utils/language.js?v=9.99.38';
+import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.38';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.38';
+import {request} from '../services/api.js?v=9.99.38';
 const statuses=()=>({draft:localize("مسودة", "Draft"),published:localize("منشور", "Published"),archived:localize("مؤرشف", "Archived"),queued:localize("في الانتظار", "Queued"),sending:localize("جار الإرسال", "Sending"),sent:localize("تم الإرسال", "Sent"),delivered:localize("تم التسليم", "Delivered"),read:localize("تمت القراءة", "Read"),failed:localize("لم يصل", "Failed"),unknown:localize("نتيجة غير مؤكدة", "Unconfirmed"),skipped:localize("لم يُرسل", "Not sent")});
 const requestStates=()=>({submitted:localize("وصل طلبك", "Request received"),reviewing:localize("قيد المراجعة", "Under review"),meta_pending:localize("بانتظار اعتماد واتساب", "Awaiting WhatsApp approval"),available:localize("متاح", "Available"),rejected:localize("يحتاج تعديلًا", "Changes needed")});
 // Translate only the system's known catalog labels; preserve administrator-authored text.
@@ -32,10 +32,15 @@ function savedSessionTime(row,groups){
  const candidates=[row.rescheduled_to_time,row.session_time,row.start_time,groupTime];
  for(const candidate of candidates){
   const text=String(candidate || '').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).toLowerCase();
-  const match=text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(ص|م|am|pm)?$/);if(!match)continue;
-  let hour=Number(match[1]);const minute=Number(match[2]);if(minute>59)continue;
-  if(match[3]){if(hour<1 || hour>12)continue;hour=hour%12+(['م','pm'].includes(match[3])?12:0);}else if(hour>23)continue;
-  return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+  const parts=text.split(/\s*[-–—]\s*/);if(parts.length>2)continue;
+  const times=parts.map(part=>{
+   const match=part.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(ص|م|am|pm)?$/);if(!match)return null;
+   let hour=Number(match[1]);const minute=Number(match[2]);if(minute>59)return null;
+   if(match[3]){if(hour<1 || hour>12)return null;hour=hour%12+(['م','pm'].includes(match[3])?12:0);}else if(hour>23)return null;
+   return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+  });
+  // Timetables store either a start time or a complete start/end range.
+  if(times.every(time=>time!==null))return times[0];
  }
  return null;
 }

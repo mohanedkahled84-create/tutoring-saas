@@ -1,5 +1,5 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.37';
-import {request} from '../services/api.js?v=9.99.37';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.38';
+import {request} from '../services/api.js?v=9.99.38';
 
 const names={students:'الطلاب',groups:'المجموعات'};
 export function registerClassroomLifecycle(app){

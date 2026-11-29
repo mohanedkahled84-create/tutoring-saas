@@ -105,3 +105,15 @@ test('announcement channels keep portal and WhatsApp selections independent', ()
   assert.deepEqual(announcementChannels(true, true), {publish_on_portal:true, review_whatsapp:true, selected:true});
   assert.equal(announcementChannels(false, false).selected, false);
 });
+
+
+test('class choices accept stored start/end ranges without inventing times for malformed schedules',()=>{
+ for(const [value,expected] of [['04:00 م - 06:00 م','16:00'],['٠٤:٠٠ م – ٠٦:٠٠ م','16:00'],['16:00 - 18:00','16:00'],['4:00 pm — 6:00 pm','16:00']]){
+  const group={id:'range',name:'Physics',day_of_week:'الأحد، الأربعاء',session_time:value};
+  const upcoming=announcementClasses([],[group],'2026-11-29');assert.equal(upcoming.length,8);assert.equal(upcoming[0].datetime,'2026-11-29T'+expected);
+  const saved=announcementClasses([{id:'saved-range',group_id:group.id,session_date:'2026-11-29'}],[group]);assert.equal(saved[0].datetime,'2026-11-29T'+expected);
+ }
+ for(const value of ['04:00 م - unknown','25:00 - 26:00','16:99 - 18:00','16:00 - 18:00 - 19:00'])assert.deepEqual(announcementClasses([],[{id:'invalid',name:'Invalid',day_of_week:'الأحد',session_time:value}],'2026-11-29'),[]);
+ const twoDays={id:'two',name:'Physics',day_of_week:'الأحد، الأربعاء',session_time:'04:00 م - 06:00 م / 07:00 م - 09:00 م'};
+ const rows=announcementClasses([],[twoDays],'2026-11-29');assert.equal(rows[0].datetime,'2026-11-29T16:00');assert.equal(rows[1].datetime,'2026-12-02T19:00');
+});
