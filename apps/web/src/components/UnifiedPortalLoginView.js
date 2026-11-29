@@ -1,15 +1,15 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.31';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.31';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.31';
-import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.31';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.31';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.31';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.31';
-import { getIcon } from '../utils/icons.js?v=9.99.31';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.31';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.31';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.31';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.31';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.32';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.32';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.32';
+import {clearFamilyForOtherLogin} from '../utils/portalSession.js?v=9.99.32';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.32';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.32';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.32';
+import { getIcon } from '../utils/icons.js?v=9.99.32';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.32';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.32';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.32';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.32';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
