@@ -1,11 +1,11 @@
-import {getLocale} from '../utils/locale.js?v=9.99.35';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.35';
-import { request } from "../services/api.js?v=9.99.35";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.35";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.35";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.35";
-import { getIcon } from "../utils/icons.js?v=9.99.35";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.35';
+import {getLocale} from '../utils/locale.js?v=9.99.36';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.36';
+import { request } from "../services/api.js?v=9.99.36";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.36";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.36";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.36";
+import { getIcon } from "../utils/icons.js?v=9.99.36";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.36';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -447,7 +447,7 @@ export function registerStudentsActions(app) {
   app.openStudentDetails=function(id) {
     const student=(this.students || []).find(s=>s.id===id);if(!student)return;
     this.showModal('تفاصيل الطالب',renderStudentDetails(student,this.groups || [],this),'<button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>','720px');
-    const dialog=document.querySelector('#centrlyCustomModal .modal-dialog');if(dialog){dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','تفاصيل الطالب');const close=dialog.querySelector('button');close?.setAttribute('aria-label','إغلاق تفاصيل الطالب');close?.focus();}
+    const dialog=document.querySelector('#centrlyCustomModal .modal-dialog');if(dialog){dialog.dataset.studentId=id;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','تفاصيل الطالب');const close=dialog.querySelector('button');close?.setAttribute('aria-label','إغلاق تفاصيل الطالب');close?.focus();}
     const parentField=dialog?.querySelector('.parent-password');
     if(parentField){
       parentField.querySelector('.parent-password-status').textContent='جارٍ التحقق من حالة كلمة المرور…';
@@ -1054,6 +1054,8 @@ export function registerStudentsActions(app) {
   }
 
   app.confirmDeleteStudent = function(studentId, studentName) {
+    const detailsModal=document.getElementById('centrlyCustomModal');
+    const deletingOpenStudent=detailsModal?.querySelector('.modal-dialog')?.dataset.studentId===studentId;
     const currentGroupFilter = document.getElementById('studentGroupFilter')?.value;
     if (currentGroupFilter !== undefined && currentGroupFilter !== null) {
       this.studentsGroupFilter = currentGroupFilter;
@@ -1068,6 +1070,9 @@ export function registerStudentsActions(app) {
       onConfirm: async () => {
         try {
           await request(`/students/${studentId}`, { method: 'DELETE' });
+          if(deletingOpenStudent && detailsModal.isConnected && document.getElementById('centrlyCustomModal')===detailsModal)this.closeModal();
+          this.students=(this.students || []).filter(student=>student.id!==studentId);
+          this.saveCache('students',this.students);
           this.showToast(`تم حذف الطالب (${studentName}) بنجاح`, 'success');
           await this.loadRouteData(this.currentRoute);
           if (typeof this.filterStudentsTable === 'function') {

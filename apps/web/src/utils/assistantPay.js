@@ -1,4 +1,4 @@
-import { localize as t } from './language.js?v=9.99.35';
+import { localize as t } from './language.js?v=9.99.36';
 
 /** Financial views consume the same server calculation, including its selected month. */
 export function assistantPay(assistant, period) {

@@ -1,9 +1,9 @@
-import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.35';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.35";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.35";
-import { getIcon } from "../utils/icons.js?v=9.99.35";
-import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.35';
-import {getLocale} from '../utils/locale.js?v=9.99.35';
+import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.36';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.36";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.36";
+import { getIcon } from "../utils/icons.js?v=9.99.36";
+import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.36';
+import {getLocale} from '../utils/locale.js?v=9.99.36';
 
 /**
  * Centrly Teacher Dashboard

@@ -1,5 +1,5 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.35";
-import { getIcon } from "../utils/icons.js?v=9.99.35";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.36";
+import { getIcon } from "../utils/icons.js?v=9.99.36";
 
 /**
  * Centrly Teacher Settlements & Financials Component (Notion DEV-72)

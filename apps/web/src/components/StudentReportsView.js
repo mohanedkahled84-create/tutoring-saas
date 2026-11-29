@@ -1,8 +1,8 @@
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.35";
-import { request } from "../services/api.js?v=9.99.35";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.35";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.35";
-import { getIcon } from "../utils/icons.js?v=9.99.35";
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.36";
+import { request } from "../services/api.js?v=9.99.36";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.36";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.36";
+import { getIcon } from "../utils/icons.js?v=9.99.36";
 
 /**
  * Centrly Teacher Reports & Monthly Performance View (DEV-89 & DEV-72)
