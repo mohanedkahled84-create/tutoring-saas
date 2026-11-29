@@ -292,6 +292,7 @@ export class MetaCloudService {
         if (sendRes.success) {
           await this.repository.updateItemStatus(item.id, {
             status: "sent",
+            error_message:sendRes.providerStatus==='held_for_quality_assessment'?'PORTAL_HELD_FOR_QUALITY_ASSESSMENT':null,
             meta_message_id: sendRes.messageId || null,
             sent_at: nowIso,
           });
@@ -357,6 +358,7 @@ export class MetaCloudService {
           sent++;
           await this.repository.updateItemStatus(item.id, {
             status: "sent",
+            error_message:res.providerStatus==='held_for_quality_assessment'?'PORTAL_HELD_FOR_QUALITY_ASSESSMENT':null,
             meta_message_id: res.messageId || null,
             sent_at: nowIso,
           });

@@ -1,7 +1,7 @@
-import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.29';
-import { getIcon } from '../utils/icons.js?v=9.99.29';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.29';
-import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.29';
+import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.30';
+import { getIcon } from '../utils/icons.js?v=9.99.30';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.30';
+import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.30';
 
 export function renderSidebar(currentRoute = 'sessions', user = {}, securityState = { hasPin: false, isUnlocked: true }, accessState = null) {
   const locale=getLocale(), t=key=>translate(key,locale);

@@ -15,6 +15,7 @@ import {reserveMetaBudget,settleMetaBudget,type MetaBudgetContext} from '../../s
 
 export interface MetaTemplateSendResult {
   success: boolean;
+  providerStatus?:'accepted'|'held_for_quality_assessment';
   outcome?:'not_sent'|'accepted'|'unknown';
   messageId?: string;
   error?: string;
@@ -139,6 +140,7 @@ export class HttpMetaCloudGateway implements IMetaCloudGateway {
         success: true,
         outcome:'accepted',
         messageId,
+        ...(['accepted','held_for_quality_assessment'].includes((data as any)?.messages?.[0]?.message_status)?{providerStatus:(data as any).messages[0].message_status}:{}),
       };
     } catch (err: any) {
       await this.budgetPolicy.settle(budget.id,'unknown');

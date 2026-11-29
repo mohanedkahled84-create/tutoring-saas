@@ -38,8 +38,8 @@ if(config.nodeEnv==='production' && config.meta.accessToken && config.meta.phone
  const announcementInterval=setInterval(()=>void announcements.tick(),15_000);announcementInterval.unref();
  server.once('close',()=>{announcements.stop();clearInterval(announcementInterval);});
  const worker=createMetaPortalWorker(new MetaCloudService(new SupabaseMetaPortalQueueRepository(getServiceSupabaseClient()),new HttpMetaCloudGateway(config.meta.phoneNumberId,config.meta.accessToken,config.meta.wabaId),config.meta.dailyLimit),()=>console.warn('[Meta portal queue] Processing deferred; will check again.'));
- const interval=setInterval(()=>void worker.tick(),5*60*1000);interval.unref();
- const initial=setTimeout(()=>void worker.tick(),60*1000);initial.unref();
+ const interval=setInterval(()=>void worker.tick(),30*1000);interval.unref();
+ const initial=setTimeout(()=>void worker.tick(),5*1000);initial.unref();
  server.once('close',()=>{worker.stop();clearInterval(interval);clearTimeout(initial);});
 }
 

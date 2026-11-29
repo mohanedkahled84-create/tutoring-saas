@@ -18,6 +18,7 @@ import {authRateLimiter} from '../../shared/middleware/rateLimit.js';
 import {currentPortalDestination,currentPortalAccessLinks,portalAccessLinks} from '../../shared/utils/portalDestination.js';
 import {registerStudentLifecycle} from './lifecycle.js';
 import {parentCredentialHandler} from './parentCredential.js';
+import {familyPhone} from '../../shared/utils/parentFamily.js';
 
 export const studentsRouter = Router();
 export const importRouter = Router();
@@ -78,6 +79,21 @@ studentsRouter.get('/:id/portal-delivery', async (req:AuthenticatedRequest,res:R
   if(queue.error)throw queue.error;
   const latest=new Map<string,any>();
   for(const row of queue.data || [])if(['student','parent'].includes(row.recipient_type) && !latest.has(row.recipient_type))latest.set(row.recipient_type,row);
+  if(!req.user?.assistant_id){
+   const student=await db.from('students').select('parent_phone').eq('id',req.params.id).eq('tenant_id',req.user!.tenant_id!).maybeSingle();
+   if(student.error)throw student.error;
+   const phone=familyPhone(student.data?.parent_phone);
+   if(phone){
+    const [reissue,parent]=await Promise.all([
+     db.from('portal_parent_credential_reissues').select('migrated_at').eq('tenant_id',req.user!.tenant_id!).eq('phone',phone).maybeSingle(),
+     db.from('meta_portal_dispatch_queue').select('recipient_type,status,meta_message_id,created_at,error_message').eq('tenant_id',req.user!.tenant_id!).eq('recipient_type','parent').eq('recipient_phone',phone).order('created_at',{ascending:false}).limit(1),
+    ]);
+    if(reissue.error || parent.error)throw reissue.error || parent.error;
+    const current=parent.data?.[0];
+    if(current)latest.set('parent',current);
+    if(reissue.data && (!current || new Date(current.created_at).getTime()<new Date(reissue.data.migrated_at).getTime()))latest.set('parent',{recipient_type:'parent',status:'new_credentials_required',created_at:reissue.data.migrated_at});
+   }
+  }
   const ids=[...latest.values()].map(row=>row.meta_message_id).filter(Boolean);
   const received=ids.length?await db.from('portal_delivery_receipts').select('message_id,delivery_status').in('message_id',ids):{data:[],error:null};
   if(received.error)throw received.error;

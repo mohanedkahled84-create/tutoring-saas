@@ -1,11 +1,11 @@
-import {getLocale} from '../utils/locale.js?v=9.99.29';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.29';
-import { request } from "../services/api.js?v=9.99.29";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.29";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.29";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.29";
-import { getIcon } from "../utils/icons.js?v=9.99.29";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.29';
+import {getLocale} from '../utils/locale.js?v=9.99.30';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.30';
+import { request } from "../services/api.js?v=9.99.30";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.30";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.30";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.30";
+import { getIcon } from "../utils/icons.js?v=9.99.30";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.30';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -433,7 +433,7 @@ export function registerStudentsActions(app) {
     const status=document.querySelector('#centrlyCustomModal .portal-delivery-status'),en=getLocale()==='en';
     if(status)request('/students/'+encodeURIComponent(id)+'/portal-delivery').then(result=>{
       if(!status.isConnected)return;
-      const labels=en?{accepted:'Accepted by WhatsApp; delivery unconfirmed',sent:'Sent by WhatsApp; delivery unconfirmed',delivered:'Delivered',read:'Read',failed:'Delivery failed',unknown:'Send outcome unconfirmed',not_sent:'Could not send',pending:'Awaiting processing',queued:'Queued'}:{accepted:'قبِل واتساب الطلب؛ الوصول غير مؤكد',sent:'أرسل واتساب الرسالة؛ الوصول غير مؤكد',delivered:'وصلت الرسالة',read:'تمت قراءة الرسالة',failed:'فشل تسليم الرسالة',unknown:'نتيجة الإرسال غير مؤكدة',not_sent:'تعذر إرسال الرسالة',pending:'في انتظار المعالجة',queued:'في قائمة الانتظار'};
+      const labels=en?{provider_held:'Held by WhatsApp for template quality assessment',new_credentials_required:'New parent login invitation required',accepted:'Accepted by WhatsApp; delivery unconfirmed',sent:'Sent by WhatsApp; delivery unconfirmed',delivered:'Delivered',read:'Read',failed:'Delivery failed',unknown:'Send outcome unconfirmed',not_sent:'Could not send',pending:'Awaiting processing',queued:'Queued'}:{provider_held:'معلّقة لدى واتساب لتقييم جودة القالب',new_credentials_required:'يلزم إرسال بيانات دخول ولي الأمر الجديدة',accepted:'قبِل واتساب الطلب؛ الوصول غير مؤكد',sent:'أرسل واتساب الرسالة؛ الوصول غير مؤكد',delivered:'وصلت الرسالة',read:'تمت قراءة الرسالة',failed:'فشل تسليم الرسالة',unknown:'نتيجة الإرسال غير مؤكدة',not_sent:'تعذر إرسال الرسالة',pending:'في انتظار المعالجة',queued:'في قائمة الانتظار'};
       const rows=Array.isArray(result.deliveries)?result.deliveries:[];
       status.textContent=rows.length?rows.map(row=>(row.recipient_type==='parent'?(en?'Parent':'ولي الأمر'):(en?'Student':'الطالب'))+': '+(labels[row.status] || (en?'Status unconfirmed':'الحالة غير مؤكدة'))).join(' · '):(en?'No official delivery confirmation. Manual sharing is not tracked.':'لا يوجد تأكيد لتسليم رسمي. المشاركة اليدوية لا تُتبع هنا.');
       status.removeAttribute('aria-busy');

@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {HttpMetaCloudGateway} from '../dist/features/whatsapp-notifications/meta-cloud.gateway.js';
 import {matchesUtilityTemplate,approvedUtilityTemplate} from '../dist/shared/utils/metaTemplatePolicy.js';
 
+test('Meta template quality holds remain visible separately from ordinary acceptance',async()=>{
+ const previous=globalThis.fetch;
+ const gateway=new HttpMetaCloudGateway('fixture-phone','fixture-token','fixture-waba',{reserve:async()=>({allowed:true,id:'fixture-budget'}),settle:async()=>{}});
+ try{
+  globalThis.fetch=async(_url,options)=>({ok:true,json:async()=>options.method==='POST'?{messages:[{id:'wamid.fixture',message_status:'held_for_quality_assessment'}]}:{data:[{name:'fixture_hold',language:'ar',status:'APPROVED',category:'UTILITY'}]}});
+  const result=await gateway.sendTemplate({to:'201012345678',templateName:'fixture_hold',languageCode:'ar',bodyParameters:[]});
+  assert.equal(result.success,true);assert.equal(result.providerStatus,'held_for_quality_assessment');
+ }finally{globalThis.fetch=previous;}
+});
+
 test('announcement templates must retain the exact approved body, identifier and parameter mapping',()=>{
  const expected={id:'template-fixture',body:'موعد حصة {{1}} مع {{2}}',parameterCount:2};
  const options={name:'class_fixture',language:'ar',expected};
