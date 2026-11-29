@@ -1,11 +1,11 @@
-import {getLocale} from '../utils/locale.js?v=9.99.27';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.27';
-import { request } from "../services/api.js?v=9.99.27";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.27";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.27";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.27";
-import { getIcon } from "../utils/icons.js?v=9.99.27";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.27';
+import {getLocale} from '../utils/locale.js?v=9.99.28';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.28';
+import { request } from "../services/api.js?v=9.99.28";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.28";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.28";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.28";
+import { getIcon } from "../utils/icons.js?v=9.99.28";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.28';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -321,9 +321,9 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                     ${escapeHtml(parentPhone || '—')}
                   </div>
                   <div data-label="روابط المتابعة" class="student-links">
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem; min-width: 165px;">
-                      <!-- Repeated sharing is manual; the password stays masked until requested. -->
-                      <div style="display: flex; align-items: center; gap: 0.2rem;">
+                    <div class="student-access-list">
+                      <section class="student-access-row" aria-label="بيانات دخول ولي الأمر">
+<div class="student-access-links">
                         <span style="font-size: 0.65rem; color: #64748b; font-weight: 700; width: 35px;">ولي الأمر:</span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.copyParentLink('${escapeHtml(s.id)}')" title="نسخ رسالة واتساب كاملة لولي الأمر جاهزة للإرسال اليدوي" style="padding: 0.15rem 0.4rem; font-size: 0.72rem; display: flex; align-items: center; gap: 0.2rem;">
                           ${getIcon('copy', 12)}
@@ -337,9 +337,17 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           ${getIcon('link', 12)}
                         </a>
                       </div>
-
-                      <!-- Student Link Row -->
-                      <div style="display: flex; align-items: center; gap: 0.2rem;">
+                      ${!appObj.delegation ? `<div class="student-password parent-password" data-student-id="${escapeHtml(s.id)}">
+                        <span class="student-password-label">كلمة مرور ولي الأمر</span>
+                        <div class="student-password-controls">
+                          <button type="button" class="student-password-toggle" aria-label="إظهار كلمة مرور ولي الأمر" aria-pressed="false" onclick="window.centrlyApp.toggleParentCredential(this)"><span class="student-password-value" dir="ltr">•••••••</span><span class="student-password-icon" aria-hidden="true">${getIcon('eye',16)}</span></button>
+                          <button type="button" class="student-password-copy" aria-label="نسخ كلمة مرور ولي الأمر" title="نسخ كلمة مرور ولي الأمر" onclick="window.centrlyApp.copyParentCredential(this)">${getIcon('copy',16)}</button>
+                        </div>
+                        <small class="parent-password-status" role="status" style="max-width:260px;white-space:normal">خاصة بولي الأمر عند هذا المدرس فقط</small>
+                      </div>` : ''}
+                      </section>
+                      <section class="student-access-row" aria-label="بيانات دخول الطالب">
+<div class="student-access-links">
                         <span style="font-size: 0.65rem; color: #1d4ed8; font-weight: 700; width: 35px;">الطالب:</span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.copyStudentLink('${escapeHtml(s.id)}')" title="نسخ رسالة واتساب كاملة للطالب جاهزة للإرسال اليدوي" style="padding: 0.15rem 0.4rem; font-size: 0.72rem; display: flex; align-items: center; gap: 0.2rem; background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 700;">
                           ${getIcon('copy', 12)}
@@ -353,7 +361,6 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           ${getIcon('link', 12)}
                         </a>
                       </div>
-
                       ${portalPassword && canViewPassword ? `<div class="student-password" data-student-id="${escapeHtml(s.id)}">
                         <span class="student-password-label">كلمة مرور الطالب</span>
                         <div class="student-password-controls">
@@ -363,14 +370,7 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           <button type="button" class="student-password-copy" aria-label="نسخ كلمة مرور الطالب" title="نسخ كلمة المرور" onclick="window.centrlyApp.copyStudentPassword(this)">${getIcon('copy',16)}</button>
                         </div>
                       </div>` : ''}
-                      ${!appObj.delegation ? `<div class="student-password parent-password" data-student-id="${escapeHtml(s.id)}">
-                        <span class="student-password-label">كلمة مرور ولي الأمر</span>
-                        <div class="student-password-controls">
-                          <button type="button" class="student-password-toggle" aria-label="إظهار كلمة مرور ولي الأمر" aria-pressed="false" onclick="window.centrlyApp.toggleParentCredential(this)"><span class="student-password-value" dir="ltr">•••••••</span><span class="student-password-icon" aria-hidden="true">${getIcon('eye',16)}</span></button>
-                          <button type="button" class="student-password-copy" aria-label="نسخ كلمة مرور ولي الأمر" title="نسخ كلمة مرور ولي الأمر" onclick="window.centrlyApp.copyParentCredential(this)">${getIcon('copy',16)}</button>
-                        </div>
-                        <small class="parent-password-status" role="status" style="max-width:260px;white-space:normal">خاصة بولي الأمر عند هذا المدرس فقط</small>
-                      </div>` : ''}
+                      </section>
                       <div class="portal-delivery-status" role="status" aria-live="polite" aria-busy="true" style="font-size:.75rem;margin-top:.35rem"><span class="skeleton-box" style="display:block;width:180px;height:1em"></span></div>
                     </div>
                   </div>

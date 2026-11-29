@@ -1308,8 +1308,18 @@ select.form-input, select.form-select, select.form-control {
 .student-discount-field label { display:block; }.student-discount-field input { min-height:44px; }.student-discount-field p { margin:.5rem 0; font-weight:700; line-height:1.8; }.student-discount-field small { font-size:.8rem; color:var(--centrly-text); line-height:1.8; }
 @media(max-width:480px){.student-detail-dialog .roster-detail-panel{grid-template-columns:1fr;}.student-detail-dialog .roster-detail-panel>div{grid-column:1;}}
 
-@media(min-width:641px){.student-detail-dialog .student-links>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}.student-detail-dialog .student-links>div>.student-password{grid-column:2;grid-row:1/span 2;}.student-detail-dialog .student-links>div>div:last-child{grid-column:1/-1;}}
-.student-detail-dialog .student-links>div>div>span:first-child{width:auto!important;min-width:3rem;}
+/* Keep each role's links and credential in the same independent row. */
+.student-detail-dialog .student-access-list { display:grid; gap:1rem; }
+.student-detail-dialog .student-access-row { display:grid; grid-template-columns:minmax(0,1fr) 230px; align-items:center; gap:1.25rem; padding:.75rem 0; min-width:0; }
+.student-detail-dialog .student-access-row + .student-access-row { border-top:1px solid var(--centrly-line); }
+.student-detail-dialog .student-access-links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; min-width:0; }
+.student-detail-dialog .student-access-links > span:first-child { width:100%!important; font-weight:700; }
+.student-detail-dialog .student-access-row .student-password { grid-column:auto; grid-row:auto; margin:0; min-width:0; gap:.4rem; }
+.student-detail-dialog .student-password-label { display:block; white-space:normal; line-height:1.6; }
+.student-detail-dialog .student-password-controls { width:220px; max-width:100%; flex-wrap:nowrap; }
+.student-detail-dialog .parent-password-status { display:block; line-height:1.6; overflow-wrap:anywhere; }
+.student-detail-dialog .portal-delivery-status { grid-column:1/-1; }
+@media(max-width:760px){.student-detail-dialog .student-access-row { grid-template-columns:minmax(0,1fr); gap:.85rem; }.student-detail-dialog .student-access-row .student-password { padding-top:.5rem; }.student-detail-dialog .student-access-links > span:first-child { width:auto!important; min-width:4rem; }}
 
 .locale-button {
   min-height: 44px;
