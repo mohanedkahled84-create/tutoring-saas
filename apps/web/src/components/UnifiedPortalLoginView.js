@@ -1,14 +1,14 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.38';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.38';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.38';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.38';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.38';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.38';
-import { getIcon } from '../utils/icons.js?v=9.99.38';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.38';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.38';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.38';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.38';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.39';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.39';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.39';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.39';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.39';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.39';
+import { getIcon } from '../utils/icons.js?v=9.99.39';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.39';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.39';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.39';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.39';
 
 function showPortalPending(app) {
   const root = app.getAppEl();

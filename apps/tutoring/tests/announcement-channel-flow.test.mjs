@@ -28,13 +28,26 @@ test('publish saves the selected channels and opens review only for WhatsApp', a
 test('one confirmation records consent before queueing and blocks duplicate submissions', async () => {
  const oldWindow=globalThis.window,oldDocument=globalThis.document,calls=[];let release;
  try{
-  const check={checked:true},choice={dataset:{annRecipient:'0'}},button={disabled:false,isConnected:true};
+  const check={checked:true},choice={dataset:{annRecipient:'0'}},button={disabled:false,isConnected:true,innerHTML:'Send'};
   globalThis.document={getElementById:id=>id==='annSendConfirmed'?check:null,querySelectorAll:selector=>selector==='[data-ann-recipient]:checked'?[choice]:selector==='[data-ann-confirm-send]'?[button]:[]};
   const app={user:{id:'user',tenant_id:'tenant'},_announcement:{id:'ann'},_announcementPreview:{preview_id:'preview',announcement:{revision:2},allowance:{remaining:1,unit_cost_egp:1},rows:[{phone:'201000000000'}]},loadRouteData:async()=>{},showToast(){}};
   globalThis.window={centrlyApp:app,__CENTRLY_DELEGATED_REQUEST__:async (url,options)=>{calls.push({url,options});if(url.endsWith('/consent'))await new Promise(r=>release=r);return {};}};
   registerAnnouncementsActions(app);app.openAnnouncement=async()=>{};
-  const first=app.sendAnnouncement('enqueue');await Promise.resolve();await app.sendAnnouncement('enqueue');assert.equal(calls.length,1);release();await first;
+  const first=app.sendAnnouncement('enqueue');await Promise.resolve();await app.sendAnnouncement('enqueue');assert.equal(calls.length,1);assert.equal(button.disabled,true);assert.match(button.innerHTML,/skeleton-box/);release();await first;assert.equal(button.innerHTML,'Send');
   assert.deepEqual(calls.map(call=>call.url),['/announcements/ann/consent','/announcements/ann/enqueue']);assert.equal(calls[0].options.body.confirmed,true);
   check.checked=false;await app.sendAnnouncement('enqueue');assert.equal(calls.length,2);
+ }finally{globalThis.window=oldWindow;globalThis.document=oldDocument;}
+});
+
+
+test('insufficient funds and provider errors appear inside the review dialog without silent submission',async()=>{
+ const oldWindow=globalThis.window,oldDocument=globalThis.document;let posts=0;
+ try{
+  const feedback={hidden:true,textContent:'',focus(){this.focused=true;}},check={checked:true},choice={dataset:{annRecipient:'0'}},button={disabled:false,isConnected:true,innerHTML:'Send'};
+  globalThis.document={getElementById:id=>id==='annSendConfirmed'?check:id==='annSendFeedback'?feedback:null,querySelectorAll:selector=>selector==='[data-ann-recipient]:checked'?[choice]:selector==='[data-ann-confirm-send]'?[button]:[]};
+  const app={user:{id:'user',tenant_id:'tenant'},_announcement:{id:'ann'},_announcementPreview:{preview_id:'preview',announcement:{revision:2},allowance:{remaining:0,unit_cost_egp:1},rows:[{phone:'201000000000'}]},showToast(){}};
+  globalThis.window={centrlyApp:app,__CENTRLY_DELEGATED_REQUEST__:async()=>{posts++;throw Error('Fixture provider failure');}};registerAnnouncementsActions(app);
+  await app.sendAnnouncement('enqueue');assert.equal(posts,0);assert.equal(feedback.hidden,false);assert.equal(feedback.focused,true);assert.ok(feedback.textContent.length>0);
+  app._announcementPreview.allowance.remaining=1;await app.sendAnnouncement('enqueue');assert.equal(posts,1);assert.equal(feedback.hidden,false);assert.equal(feedback.textContent,'Fixture provider failure');assert.equal(button.disabled,false);assert.equal(button.innerHTML,'Send');
  }finally{globalThis.window=oldWindow;globalThis.document=oldDocument;}
 });
