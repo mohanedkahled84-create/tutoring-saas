@@ -328,9 +328,9 @@ quizzesRouter.post(
         count: savedCount,
       });
     } catch (err: unknown) {
-      res.status(500).json({
+      res.status(err instanceof RangeError ? 400 : 500).json({
         error: {
-          code: "INTERNAL_ERROR",
+          code: err instanceof RangeError ? "BAD_REQUEST" : "INTERNAL_ERROR",
           message: "Failed to save quiz scores",
           details: (err as Error).message,
         },

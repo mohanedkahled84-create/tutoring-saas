@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.45';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.45';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.45';
-import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.45';
-import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.45';
+import {t as uiText} from '../i18n/index.js?v=9.99.46';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.46';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.46';
+import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.46';
+import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.46';
 
 function playBarcodeBeep() {
   try {
@@ -37,10 +37,10 @@ function playBarcodeBeep() {
   } catch (_) {}
 }
 
-import { isUserPro } from "../utils/proGating.js?v=9.99.45";
-import { request } from "../services/api.js?v=9.99.45";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.45";
-import { getIcon } from "../utils/icons.js?v=9.99.45";
+import { isUserPro } from "../utils/proGating.js?v=9.99.46";
+import { request } from "../services/api.js?v=9.99.46";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.46";
+import { getIcon } from "../utils/icons.js?v=9.99.46";
 
 export function formatQuizTabDisplayTitle(quizNum, rawTitle) {
   const num = Number(quizNum) || 1;
@@ -118,7 +118,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
     }
   }
 
-  if (!state.selectedGroupId && Array.isArray(groups) && groups.length > 0) {
+  if ((!state.selectedGroupId || effectiveRoute==='quizzes' && state.selectedGroupId==='all') && Array.isArray(groups) && groups.length > 0) {
     state.selectedGroupId = groups[0].id;
   }
   const selectedGroupId = state.selectedGroupId || (groups[0]?.id || '');
@@ -254,7 +254,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
               style="height: 32px; font-size: 0.78rem; font-weight: 700; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; color: #0f172a; min-width: 175px;"
               onchange="window.centrlyApp.switchQuizGroup(this.value)"
             >
-              ${groups.length > 1 ? html`<option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>جميع المجموعات (الكل)</option>` : ''}
+              ${groups.length > 1 && effectiveRoute!=='quizzes' ? html`<option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>جميع المجموعات (الكل)</option>` : ''}
               ${groups.map(g => `
                 <option value="${escapeHtml(g.id)}" ${g.id === selectedGroupId ? 'selected' : ''}>
                   ${escapeHtml(g.name)}
@@ -650,7 +650,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
             كشف رصد درجات الطلاب (${escapeHtml(activeGroup?.name || 'المجموعة')})
           </h3>
           <span style="font-size: 0.74rem; color: #64748b;">
-            أدخل الدرجة واضغط Tab للانتقال للطالب التالي
+            أدخل الدرجة واضغط Enter للانتقال للطالب التالي
           </span>
         </div>
 
@@ -674,7 +674,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
               <th style="padding: 8px 10px; width: 80px; text-align: right;">كود الطالب</th>
               <th style="padding: 8px 10px; text-align: right;">اسم الطالب</th>
               <th style="padding: 8px 10px; width: 160px; text-align: right;">بيانات التواصل</th>
-              <th style="padding: 8px 10px; width: 140px; text-align: center;">الدرجة (من ${currentQuiz.maxScore || 10})</th>
+              <th style="padding: 8px 10px; width: 140px; text-align: center;" data-quiz-score-heading>${message`الدرجة (من ${currentQuiz.maxScore || 10})`}</th>
               <th style="padding: 8px 10px; width: 110px; text-align: center;">حالة الرصد</th>
               <th style="padding: 8px 10px; text-align: right;">ملاحظات</th>
               <th style="padding: 8px 10px; width: 130px; text-align: center;">إشعار النتيجة</th>
@@ -714,7 +714,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
                       value="${score !== '' ? score : ''}"
                       placeholder="—"
                       style="width: 65px; height: 30px; text-align: center; font-weight: 800; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 5px; background: #f8fafc;"
-                      onchange="window.centrlyApp.updateStudentQuizScore('${s.id}', this.value)"
+                      data-quiz-score-input onkeydown="window.centrlyApp.quizScoreEnter(event,this)" onchange="window.centrlyApp.updateStudentQuizScore('${s.id}', this.value)"
                     />
                   </td>
                   <td style="padding: 8px 10px; text-align: center;">${statusBadge}</td>
@@ -8705,6 +8705,7 @@ app.syncActiveGroupQuizzes = function(groupId) {
       }
     } catch (err) {
       console.warn('[Centrly] Could not fetch quizzes from backend, using cached state:', err);
+      throw err;
     }
   };
 
@@ -8719,12 +8720,19 @@ app.syncActiveGroupQuizzes = function(groupId) {
     }
     this.renderMainContent();
 
-    if (groupId !== 'all') await this.loadQuizzesForGroup(groupId);
-    await this.loadRichQuizzes();
-    await this.loadOnlineSubmissions();
-    this.quizzesState.isLoadingRichQuizzes = false;
-    this.quizzesState.isLoadingSubmissions = false;
-    this.renderMainContent();
+    try {
+      if (groupId !== 'all') await this.loadQuizzesForGroup(groupId);
+      if (this.currentRoute !== 'quizzes') {
+        await this.loadRichQuizzes();
+        await this.loadOnlineSubmissions();
+      }
+    } catch (error) {
+      this.showToast(uiText('تعذر تحميل كويزات المجموعة. أعد اختيار المجموعة للمحاولة.'), 'danger');
+    } finally {
+      this.quizzesState.isLoadingRichQuizzes = false;
+      this.quizzesState.isLoadingSubmissions = false;
+      this.renderMainContent();
+    }
   };
 
   // Multi-Group Selection Handlers (online & paper wizards)
@@ -8923,15 +8931,28 @@ app.syncActiveGroupQuizzes = function(groupId) {
     this.saveQuizzesToLocalStorage(gid);
   };
 
-  app.onQuizMaxScoreLiveInput = function(quizNum, val) {
-    const num = Number(val);
-    if (num > 0) {
-      const quiz = this.quizzesState.quizzes.find(q => q.number === quizNum);
-      if (quiz) {
-        quiz.maxScore = num;
-        this.saveQuizzesToLocalStorage();
-      }
+  app.onQuizMaxScoreLiveInput = function(quizNum, value) {
+    const maximum = Number(value);
+    if (!Number.isInteger(maximum) || maximum <= 0 || maximum > 200) return;
+    const state = this.quizzesState;
+    for (const list of [state.quizzes, state.groupQuizzes?.[state.selectedGroupId]]) {
+      const quiz = list?.find(q => q.number === quizNum);
+      if (quiz) quiz.maxScore = maximum;
     }
+    for (const input of document.querySelectorAll('[data-quiz-score-input]')) input.max = String(maximum);
+    const heading = document.querySelector('[data-quiz-score-heading]');
+    if (heading) heading.textContent = message`الدرجة (من ${maximum})`;
+    this.saveQuizzesToLocalStorage();
+  };
+
+  app.quizScoreEnter = function(event, input) {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    if (!input.checkValidity()) { input.reportValidity(); return; }
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    const fields = [...document.querySelectorAll('[data-quiz-score-input]')];
+    const next = fields[fields.indexOf(input) + 1];
+    if (next) { next.focus(); next.select(); }
   };
 
   app.updateQuizTitle = function(quizNum, newTitle, silent = false) {
@@ -9022,7 +9043,14 @@ app.syncActiveGroupQuizzes = function(groupId) {
 
   app.saveCurrentQuizScores = async function() {
     if (this.quizzesState.isSaving) return;
-    const gid = this.quizzesState.selectedGroupId || (this.groups?.[0]?.id) || 'default';
+    const gid = this.quizzesState.selectedGroupId;
+    if (!gid || gid === 'all' || !this.groups?.some(group => String(group.id) === String(gid))) {
+      this.showToast(uiText('اختر مجموعة لرصد درجاتها أولاً'), 'warning');
+      return;
+    }
+    for (const input of document.querySelectorAll('#quizMaxScoreInput, [data-quiz-score-input]')) {
+      if (!input.checkValidity()) { input.reportValidity(); input.focus(); return; }
+    }
     const currQuizNum = this.quizzesState.currentQuizNumber || 1;
     const currentQuiz = (this.quizzesState.quizzes || []).find(q => q.number === currQuizNum) || { maxScore: 10 };
 
@@ -9051,6 +9079,8 @@ app.syncActiveGroupQuizzes = function(groupId) {
     const count = Object.keys(scores).filter(k => scores[k] !== '' && scores[k] !== null).length;
 
     this.quizzesState.isSaving = true;
+    const saveButtons = [...document.querySelectorAll('[onclick="window.centrlyApp.saveCurrentQuizScores()"]')];
+    for (const button of saveButtons) { button.disabled = true; button.setAttribute('aria-busy', 'true'); button.classList.add('action-pending'); }
     try {
       if (!this.quizzesState.groupScores) this.quizzesState.groupScores = {};
       if (!this.quizzesState.groupNotes) this.quizzesState.groupNotes = {};
@@ -9089,11 +9119,11 @@ app.syncActiveGroupQuizzes = function(groupId) {
         this.showToast(`تم حفظ الكويز (${currentQuiz.title || `كويز ${currQuizNum}`}) وتثبيت درجات (${count}) طالب بنجاح!`, 'success');
       }
 
-      this.renderMainContent();
     } catch (err) {
       this.showToast(`فشل حفظ الكويز: ${err.message || 'خطأ في الخادم'}`, 'danger');
     } finally {
       this.quizzesState.isSaving = false;
+      this.renderMainContent();
     }
   };
 

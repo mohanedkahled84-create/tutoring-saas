@@ -12,8 +12,7 @@ export class SupabaseQuizzesRepository implements IQuizzesRepository {
       .order("quiz_number", { ascending: true });
 
     if (groupId) {
-      query = query.eq("group_id", groupId)
-      .is("material_id", null);
+      query = query.eq("group_id", groupId);
     }
 
     const { data, error } = await query;
@@ -149,9 +148,8 @@ export class SupabaseQuizzesRepository implements IQuizzesRepository {
         { onConflict: "idempotency_key" }
       );
 
-      if (!error) {
-        savedCount++;
-      }
+      if (error) throw new Error(`Failed to save quiz score: ${error.message}`);
+      savedCount++;
     }
 
     return { savedCount };

@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.45';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.45";
-import { getIcon } from "../utils/icons.js?v=9.99.45";
+import {html} from '../i18n/index.js?v=9.99.46';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.46";
+import { getIcon } from "../utils/icons.js?v=9.99.46";
 
 /**
  * Centrly Message Logs & Delivery Status View (DEV-16 DEV-TDB.3 & DEV-ATN.3)

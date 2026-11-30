@@ -88,6 +88,17 @@ export class QuizzesService {
       notes?: Record<string, string>;
     }
   ): Promise<{ savedCount: number }> {
+    const maximum = params.max_score ?? 10;
+    if (!params.group_id || params.group_id === 'all' || !Number.isInteger(params.quiz_number) || params.quiz_number < 1) {
+      throw new RangeError('Select a group and a valid quiz number');
+    }
+    if (!Number.isFinite(maximum) || maximum <= 0 || maximum > 200) throw new RangeError('Maximum score must be between 1 and 200');
+    for (const score of Object.values(params.scores)) {
+      if (score === '' || score === null || score === undefined) continue;
+      if (!Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > maximum) {
+        throw new RangeError('A student score is outside the quiz maximum');
+      }
+    }
     return this.repository.saveQuizScores(tenantId, params);
   }
 
