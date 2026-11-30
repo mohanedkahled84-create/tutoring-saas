@@ -1,4 +1,4 @@
-import { englishMessages } from "./messages.en.js?v=9.99.48";
+import { englishMessages } from "./messages.en.js?v=9.99.49";
 const key = "centrly_locale";
 const state = (globalThis.__centrlyLocaleState ||= { fallback: "ar" });
 export function getLocale() {

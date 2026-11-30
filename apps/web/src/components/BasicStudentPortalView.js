@@ -1,10 +1,11 @@
-import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.48';
-import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.48';
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.48';
-import './StudentEmailSettings.js?v=9.99.48';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.48';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.48';
-import {getIcon} from '../utils/icons.js?v=9.99.48';
+import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.49';
+import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.49';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.49';
+import './StudentEmailSettings.js?v=9.99.49';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.49';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.49';
+import {getIcon} from '../utils/icons.js?v=9.99.49';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.49';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;
@@ -129,7 +130,7 @@ export function renderBasicStudentPortal(data={},activeTab='dashboard'){
  <header class="bs-top"><div class="bs-header"><div class="bs-brand"><img src="/favicon.png" alt="" width="40" height="40"><div>سنترلي<small>بوابة الطالب</small></div></div><div class="bs-actions">${renderLanguageButton()}<button class="bs-button" type="button" aria-label="تحديث البيانات" onclick="window.centrlyApp.reloadStudentPortal()">${getIcon('refresh',18,'currentColor')}</button><button class="bs-button" type="button" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></div></div></header>
  <div class="bs-layout"><aside class="bs-sidebar"><p class="bs-eyebrow">مساحة الطالب</p><nav class="bs-nav" role="tablist" aria-label="أقسام بوابة الطالب" onkeydown="window.basicStudentTabKey(event)">${tabs.map(([id,label,icon])=>`<button type="button" role="tab" id="basic-tab-${id}" aria-controls="basic-panel-${id}" aria-selected="${id===tab}" tabindex="${id===tab?'0':'-1'}" onclick="window.switchBasicStudentPortalTab('${id}')"><span aria-hidden="true">${getIcon(icon,19)}</span><span>${t(label)}</span></button>`).join('')}</nav></aside>
  <main class="bs-content">
- <section class="bs-hero" aria-label="بيانات الطالب"><div class="bs-student"><span class="bs-avatar" aria-hidden="true">${e(Array.from(student.name || 'ط')[0])}</span><div><h1>أهلًا، ${e(student.name || 'طالبنا')}</h1><p>${e(student.teacher_name || 'المعلم')}${student.subject_name?' · '+e(student.subject_name):''}${student.group_name?' · '+e(student.group_name):''}</p></div></div><div class="bs-hero-actions">${student.student_code?html`<small>كودك <b class="bs-code">${e(student.student_code)}</b></small>`:''}<button class="bs-button" id="basic-card-shortcut" type="button" aria-pressed="${tab==='card'}" onclick="window.switchBasicStudentPortalTab('card')">${getIcon('cards',16)}بطاقتي</button></div></section>
+ <section class="bs-hero" aria-label="بيانات الطالب"><div class="bs-student"><span class="bs-avatar" aria-hidden="true">${e(Array.from(student.name || 'ط')[0])}</span><div><h1>أهلًا، ${e(student.name || 'طالبنا')}</h1><p>${e(student.teacher_name || 'المعلم')}${student.subject_name?' · '+e(student.subject_name):''}${student.group_name?' · '+e(student.group_name):''}</p></div></div><div class="bs-hero-actions">${student.student_code?html`<small>كودك <b class="bs-code">${e(student.student_code)}</b></small>`:''}<button class="bs-button" id="basic-card-shortcut" type="button" aria-pressed="${tab==='card'}" onclick="window.switchBasicStudentPortalTab('card')">${getIcon('cards',16)}بطاقتي</button></div>${renderPortalWelcome(data)}</section>
  <section class="bs-utilities" aria-label="المتابعة والإعدادات"><div class="bs-tool-row">${rankVisible?tool('rank','ترتيبي','reports'):''}${prefs.show_announcements!==false?renderPortalNotificationButton(data,'student','bs-tool'):''}${contactLink?contactLink.replace('التواصل مع المعلم','المعلم').replace('class="bs-button"',`class="bs-tool" aria-label="${t('التواصل مع المعلم')}"`):''}${tool('email','البريد','mail')}<style>#basic-tool-email[data-needs-attention]::after{content:'';position:absolute;top:4px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:#dc2626;border:2px solid white}</style></div>
  ${rankVisible?toolPanel('rank','ترتيبك في المجموعة',html`<p>${e(t(rank))} <small>· هذا الشهر</small></p>${prefs.show_student_leaderboard===true && data.leaderboard?.entries?.length?`<ol class="bs-leaderboard">${data.leaderboard.entries.map(row=>`<li><b>${Number(row.position)}</b><span>${e(row.name)}</span></li>`).join('')}</ol>`:''}`):''}
 

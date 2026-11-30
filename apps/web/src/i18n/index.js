@@ -6,14 +6,14 @@ export {
   formatLocale,
   t,
   message,
-} from "./core.js?v=9.99.48";
+} from "./core.js?v=9.99.49";
 export {
   html,
   markup,
   translateMountedUI,
   renderSystemText,
-} from "./ui.js?v=9.99.48";
+} from "./ui.js?v=9.99.49";
 export {
   renderLanguageButton,
   mountStaticLanguage,
-} from "./controller.js?v=9.99.48";
+} from "./controller.js?v=9.99.49";

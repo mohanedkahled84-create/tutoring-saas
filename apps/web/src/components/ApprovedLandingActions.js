@@ -1,7 +1,7 @@
-import {html,markup} from '../i18n/index.js?v=9.99.48';
-import {request} from '../services/api.js?v=9.99.48';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.48';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.48';
+import {html,markup} from '../i18n/index.js?v=9.99.49';
+import {request} from '../services/api.js?v=9.99.49';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.49';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.49';
 
 const ASSETS='/assets/home/v1/';
 const features={

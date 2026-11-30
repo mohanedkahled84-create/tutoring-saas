@@ -1,13 +1,13 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.48';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.48';
-import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.48';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.48';
-import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.48';
-import { getIcon } from '../utils/icons.js?v=9.99.48';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.48';
-import { request } from '../services/api.js?v=9.99.48';
-import { authService } from '../services/auth.js?v=9.99.48';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.48';
+import {t as uiText} from '../i18n/index.js?v=9.99.49';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.49';
+import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.49';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.49';
+import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.49';
+import { getIcon } from '../utils/icons.js?v=9.99.49';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.49';
+import { request } from '../services/api.js?v=9.99.49';
+import { authService } from '../services/auth.js?v=9.99.49';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.49';
 
 /**
  * Centrly Teacher Settings & Account Management View
@@ -39,6 +39,9 @@ export function renderTeacherSettingsView(state = {}, user = {}, billing = {}, w
   const displayName = (user?.full_name || user?.name || '').replace(/^(أ\.\s*|مستر\s*|د\.\s*|أستاذ\s*)/, '').trim();
   const email = user?.email || '';
   const phone = user?.phone || '';
+  const verification=state.phoneVerification;
+  const canonicalPhone=value=>{const digits=normalizeDigits(value || '').replace(/\D/g,'').replace(/^00/,'');return /^01\d{9}$/.test(digits)?'2'+digits:digits;};
+  const verifiedPhone=verification?.verified===true && verification.userId===user.id && canonicalPhone(verification.phone)===canonicalPhone(phone);
   const contactPhone = user?.contact_phone || user?.whatsapp_phone || billing?.settings?.contact_phone || phone;
   const subject = user?.subject || '';
   const tenantName = user?.tenant_name || '';
@@ -143,7 +146,7 @@ export function renderTeacherSettingsView(state = {}, user = {}, billing = {}, w
               <div class="form-group">
                 <label class="form-label" style="font-weight: 700;">رقم الهاتف الأساسي (تسجيل الدخول)</label>
                 <input type="tel" id="settingsPhone" class="form-input" value="${escapeHtml(phone)}" placeholder="010..." dir="ltr">
-                <button type="button" class="btn btn-secondary" style="min-height:44px;margin-top:.75rem" onclick="window.centrlyApp.openTeacherPhoneVerification()">تأكيد رقم الموبايل</button>
+                ${verifiedPhone?html`<p data-teacher-phone-verified role="status" style="color:#047857;margin-top:.75rem">✓ رقم موبايلك مؤكد.</p>`:html`<button type="button" class="btn btn-secondary" style="min-height:44px;margin-top:.75rem" onclick="window.centrlyApp.openTeacherPhoneVerification()">تأكيد رقم الموبايل</button>`}
               </div>
 
               <div class="form-group">
@@ -312,10 +315,14 @@ export function registerTeacherSettingsActions(app) {
   registerPortalPreferencesSettings(app);
   registerAccountDeletion(app);
   app.openTeacherPhoneVerification = async function() {
+    const userId=this.user?.id;
     try {
       const info=await request('/auth/phone/info',{method:'POST',body:{}});
+      if(this.user?.id!==userId)return;
+      this.settingsState.phoneVerification={...info,userId};
+      if(info.verified){this.renderMainContent();this.showToast(uiText('رقم موبايلك مؤكد.'),'info');return;}
       this.showModal(uiText('تأكيد رقم الموبايل'),html`<p>الرقم المحفوظ في حسابك. لو غيرته، احفظ بياناتك أولًا.</p>${info.verified?markup('<p role="status">رقم موبايلك مؤكد.</p>'):'<div id="teacher-phone-verification"></div>'}`,'');
-      if(!info.verified)mountPhoneVerification(document.getElementById('teacher-phone-verification'),{info,requestChallenge:()=>request('/auth/phone/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/request',{method:'POST',body:proof}),verifyCode:body=>request('/auth/phone/verify',{method:'POST',body}),onVerified:()=>{this.closeModal();this.showToast(uiText('تم تأكيد رقم الموبايل'),'success');}});
+      mountPhoneVerification(document.getElementById('teacher-phone-verification'),{info,requestChallenge:()=>request('/auth/phone/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/request',{method:'POST',body:proof}),verifyCode:body=>request('/auth/phone/verify',{method:'POST',body}),onVerified:()=>{if(this.user?.id!==userId)return;this.settingsState.phoneVerification={...info,userId,verified:true};this.closeModal();this.renderMainContent();this.showToast(uiText('تم تأكيد رقم الموبايل'),'success');}});
     } catch(error){this.showToast(error.message || 'تعذر فتح تأكيد الرقم','danger');}
   };
   app.switchSettingsTab = function(tab) {
@@ -344,7 +351,7 @@ export function registerTeacherSettingsActions(app) {
     try{
       const info=await request('/auth/phone/change/begin',{method:'POST',body:{phone:body.phone}});if(!sameActor())return;
       this.showModal(uiText('تأكيد الرقم الجديد'),markup('<p>رقم حسابك الحالي يفضل محفوظ لحد ما تأكد الرقم الجديد. لو قفلت قبل تأكيد الكود، رقمك الحالي يفضل زي ما هو.</p><div id="teacher-phone-change"></div>'),'');
-      mountPhoneVerification(document.getElementById('teacher-phone-change'),{info:{...info,is_phone_change:true},requestChallenge:()=>request('/auth/phone/change/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/change/request',{method:'POST',body:proof}),verifyCode:data=>request('/auth/phone/change/verify',{method:'POST',body:data}),onVerified:async result=>{if(!sameActor())return;this.user.phone=result.phone;authService.setUser(this.user);this.closeModal();await save();}});
+      mountPhoneVerification(document.getElementById('teacher-phone-change'),{info:{...info,is_phone_change:true},requestChallenge:()=>request('/auth/phone/change/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/change/request',{method:'POST',body:proof}),verifyCode:data=>request('/auth/phone/change/verify',{method:'POST',body:data}),onVerified:async result=>{if(!sameActor())return;this.user.phone=result.phone;this.settingsState.phoneVerification={phone:result.phone,verified:true,userId:this.user.id};authService.setUser(this.user);this.closeModal();await save();}});
     }catch(error){if(sameActor())this.showToast(error.message || 'تعذر تجهيز تأكيد الرقم','danger');}
     finally{if(button?.isConnected){button.disabled=false;button.textContent='حفظ التعديلات';}}
   };

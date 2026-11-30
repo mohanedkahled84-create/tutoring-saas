@@ -1,6 +1,10 @@
-import {html} from '../i18n/index.js?v=9.99.48';
-import {renderPortalNotifications} from './PortalNotifications.js?v=9.99.48';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.48';
+import {html} from '../i18n/index.js?v=9.99.49';
+import {renderPortalNotifications} from './PortalNotifications.js?v=9.99.49';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.49';
+export function renderPortalWelcome(data={}) {
+ const text=data.preferences?.welcome_message;
+ return text?`<p data-portal-welcome style="white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;min-width:0;flex-basis:100%;margin:0;padding-top:12px;border-top:1px solid var(--centrly-line,#e2e8f0)">${e(text)}</p>`:'';
+}
 export function renderPortalHomeSummary(data={},role='student',{showRank=true,showContact=false,showWelcome=true}={}){
  const prefs=data.preferences || {},summary=data.summary || {},sections=[];
  if(showWelcome && prefs.welcome_message)sections.push(`<section style="white-space:pre-wrap;line-height:1.8;padding:18px">${e(prefs.welcome_message)}</section>`);
