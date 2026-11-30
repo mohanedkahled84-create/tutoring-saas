@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.50';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.50';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.50';
-import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.50';
-import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.50';
+import {t as uiText} from '../i18n/index.js?v=9.99.51';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.51';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.51';
+import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.51';
+import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.51';
 
 function playBarcodeBeep() {
   try {
@@ -37,10 +37,10 @@ function playBarcodeBeep() {
   } catch (_) {}
 }
 
-import { isUserPro } from "../utils/proGating.js?v=9.99.50";
-import { request } from "../services/api.js?v=9.99.50";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.50";
-import { getIcon } from "../utils/icons.js?v=9.99.50";
+import { isUserPro } from "../utils/proGating.js?v=9.99.51";
+import { request } from "../services/api.js?v=9.99.51";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.51";
+import { getIcon } from "../utils/icons.js?v=9.99.51";
 
 export function formatQuizTabDisplayTitle(quizNum, rawTitle) {
   const num = Number(quizNum) || 1;
@@ -1023,7 +1023,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               const qCount = rq.questions?.length || 0;
               const dateStr = rq.available_date || 'متاح دائماً';
               const timeWindowStr = (rq.start_time && rq.end_time) 
-                ? `من ${rq.start_time} إلى ${rq.end_time}` 
+                ? message`من ${rq.start_time} إلى ${rq.end_time}`
                 : 'بدون قيد زمني';
               const totalPoints = (rq.questions || []).reduce((sum, q) => sum + Number(q.points || 1), 0) || rq.max_score || 10;
               const targetGroup = groups.find(g => String(g.id) === String(rq.group_id));

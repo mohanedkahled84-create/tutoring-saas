@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.50';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.50';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.50';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.50";
-import { getIcon } from "../utils/icons.js?v=9.99.50";
-import { request } from "../services/api.js?v=9.99.50";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.50';
+import {t as uiText} from '../i18n/index.js?v=9.99.51';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.51';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.51';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.51";
+import { getIcon } from "../utils/icons.js?v=9.99.51";
+import { request } from "../services/api.js?v=9.99.51";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.51';
 
 /** Study notes and external links. Homework and videos use their own pages. */
 
