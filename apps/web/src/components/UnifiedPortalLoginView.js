@@ -1,18 +1,18 @@
-import {prepareHomeworkImage,readHomeworkFile,sendHomeworkFile,homeworkUploadExplanation,showHomeworkUploadFeedback} from '../utils/homeworkUploadClient.js?v=9.99.53';
-import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.53';
-import {t as uiText} from '../i18n/index.js?v=9.99.53';
-import {html,markup} from '../i18n/index.js?v=9.99.53';
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.53';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.53';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.53';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.53';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.53';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.53';
-import { getIcon } from '../utils/icons.js?v=9.99.53';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.53';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.53';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.53';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.53';
+import {prepareHomeworkImage,readHomeworkFile,sendHomeworkFile,homeworkUploadExplanation,showHomeworkUploadFeedback} from '../utils/homeworkUploadClient.js?v=9.99.54';
+import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.54';
+import {t as uiText} from '../i18n/index.js?v=9.99.54';
+import {html,markup} from '../i18n/index.js?v=9.99.54';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.54';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.54';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.54';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.54';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.54';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.54';
+import { getIcon } from '../utils/icons.js?v=9.99.54';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.54';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.54';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.54';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.54';
 
 function showPortalPending(app) {
   const root = app.getAppEl();

@@ -14,13 +14,13 @@ test('cold HTML installs the opening renderer before the independent portal entr
  assert.match(scripts[entry].attrs,/type="module"/);
  assert.ok(!scripts.some(s=>/\/app\.js/.test(s.src)),'public entries must not eagerly initialize the teacher SPA');
  let timeout;
- const root={innerHTML:'',querySelector(selector){return selector==='button'?{addEventListener(){}}:this.innerHTML.includes('aria-busy="true"');}},window={};
+ const button={addEventListener(){}},paragraph={};const root={innerHTML:'',firstElementChild:{},querySelector(selector){return selector==='button'?button:selector==='p'?paragraph:this.innerHTML.includes('aria-busy="true"');}},window={};
  vm.runInNewContext(opening,{window,setTimeout:fn=>{timeout=fn;},clearTimeout(){},document:{getElementById:id=>id==='app'?root:null}});
  assert.equal(typeof window.renderPortalOpening,'function');assert.match(root.innerHTML,/role="status"/);assert.match(root.innerHTML,/prefers-reduced-motion/);
- root.innerHTML='';window.renderPortalOpening(root);assert.match(root.innerHTML,/portal-opening-skeleton/);
+ root.innerHTML='';window.renderPortalOpening(root);assert.match(root.innerHTML,/class="po-line"/);assert.match(root.innerHTML,/data-opening-title/);
  assert.doesNotMatch(root.innerHTML,/<img|favicon|data:image/);
  timeout();
- assert.match(root.innerHTML,/إعادة المحاولة/);
+ assert.equal(button.textContent,'إعادة المحاولة');assert.match(paragraph.textContent,/تعذر فتح الصفحة/);
  root.innerHTML='<form>login</form>';
  timeout();
  assert.equal(root.innerHTML,'<form>login</form>');

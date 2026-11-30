@@ -1,30 +1,19 @@
-// A classic script deliberately runs before the asynchronous portal modules.
-// Both the lightweight entry and legacy SPA callers use this small renderer.
-(function () {
-  let openingTimer;
-
-  window.showPortalOpeningFailure = function () {
-    const root = document.getElementById('app');
-    if (!root?.querySelector('.portal-opening[aria-busy="true"]')) return;
-    clearTimeout(openingTimer);
-    root.innerHTML = `<main role="alert" dir="rtl" style="padding:3rem 1rem;text-align:center">
-      <p>تعذر فتح الصفحة. جرّب إعادة التحميل.</p>
-      <button type="button" class="btn btn-primary" style="min-height:44px">إعادة المحاولة</button>
-    </main>`;
-    root.querySelector('button').addEventListener('click', () => window.location.reload());
-  };
-
-  window.renderPortalOpening = function (root) {
-    if (!root) return;
-    root.innerHTML = `<style>
-      .portal-opening{min-height:100dvh;background:#f6f8fb;padding:24px;box-sizing:border-box}
-      .portal-opening-inner{max-width:1100px;margin:auto;display:grid;gap:24px}
-      .portal-opening-skeleton{background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;border-radius:16px;animation:portal-shimmer 1.5s linear infinite}
-      .portal-opening-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-      @keyframes portal-shimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.portal-opening-skeleton{animation:none}}
-    </style><main class="portal-opening" role="status" aria-label="جار تحميل مساحتك التعليمية" aria-busy="true"><div class="portal-opening-inner" aria-hidden="true"><div class="portal-opening-skeleton" style="height:64px"></div><div class="portal-opening-skeleton" style="height:180px"></div><div class="portal-opening-cards"><div class="portal-opening-skeleton" style="height:220px"></div><div class="portal-opening-skeleton" style="height:220px"></div><div class="portal-opening-skeleton" style="height:220px"></div></div></div></main>`;
-    clearTimeout(openingTimer);
-    openingTimer = setTimeout(window.showPortalOpeningFailure, 35000);
-  };
-  window.renderPortalOpening(document.getElementById('app'));
+// Paint a useful content outline before downloading the application modules.
+// Localized copy comes from the shared i18n module, without guessing saved language.
+(function(){
+ let openingTimer,localeApi;
+ const localeReady=import('./i18n/core.js?v=9.99.54').then(api=>{localeApi=api;return api;}).catch(()=>null);
+ window.showPortalOpeningFailure=function(){const root=document.getElementById('app');if(!root?.querySelector('.portal-opening[aria-busy="true"]'))return;clearTimeout(openingTimer);const en=localeApi?.getLocale()==='en';root.innerHTML='<main role="alert" style="padding:3rem 1rem;text-align:center"><p></p><button type="button" class="btn btn-primary" style="min-height:44px"></button></main>';root.firstElementChild.dir=en?'ltr':'rtl';root.querySelector('p').textContent=en?'Could not open this page. Try reloading.':'تعذر فتح الصفحة. جرّب إعادة التحميل.';root.querySelector('button').textContent=en?'Retry':'إعادة المحاولة';root.querySelector('button').onclick=()=>location.reload();};
+ window.renderPortalOpening=function(root){if(!root)return;
+ const bars=(count=2)=>Array.from({length:count},(_,index)=>'<span class="po-line" style="width:'+([72,48,85][index%3])+'%"></span>').join('');
+ root.innerHTML=`<style>
+ .portal-opening{min-height:100dvh;background:#f6f8fb;padding:clamp(16px,3vw,32px);box-sizing:border-box;color:#213354;font:15px/1.7 Cairo,Arial,sans-serif}
+ .portal-opening *{box-sizing:border-box}.portal-opening-inner{max-width:1040px;margin:auto;display:grid;gap:16px}.po-heading{display:flex;align-items:center;gap:14px;padding:18px 20px;background:linear-gradient(110deg,#fff,#f0f4ff);border:1px solid #e2e7f0;border-radius:18px}.po-mark{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;border-radius:14px;background:#e8edff;color:#5366ac}.po-copy{flex:1}.po-copy strong{display:block;font-size:16px;min-height:24px}.po-copy p{margin:2px 0 0;color:#60718d;font-size:12px;min-height:20px}.po-heading svg{display:block}
+ .po-card{border:1px solid #e3eaf2;border-radius:16px;background:white;padding:20px;display:grid;gap:12px;min-width:0}.po-identity{display:flex;align-items:center;gap:16px;min-height:116px}.po-avatar{width:52px;height:52px;border-radius:16px;flex-shrink:0}.po-identity>.po-avatar{height:52px}.po-lines{display:grid;gap:12px;width:100%}.po-line{display:block;max-width:100%;height:12px;border-radius:6px;background:linear-gradient(100deg,#eaf0f7 20%,#f8fbff 48%,#eaf0f7 76%);background-size:240% 100%;animation:po-wave 2s ease-in-out infinite}.po-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.po-metrics .po-card{min-height:96px;align-content:center}.po-table{padding:8px 20px}.po-row{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #edf1f6}.po-row:last-child{border:0}.po-row .po-avatar{width:32px;height:32px;border-radius:10px}.po-dot{width:7px;height:7px;border-radius:50%;background:#8193c5;box-shadow:12px 0 0 #a9b8df,-12px 0 0 #cbd4eb;margin-inline:12px}
+ @keyframes po-wave{0%{background-position:170% 0}100%{background-position:-80% 0}}@media(max-width:600px){.po-heading{padding:14px;gap:10px}.po-mark{width:42px;height:42px}.po-copy strong{font-size:14px}.po-card{padding:16px}.po-metrics{gap:8px}.po-metrics .po-card{padding:12px;min-height:80px}.po-table{padding:4px 16px}.po-row{padding:16px 0}.po-identity{min-height:104px}}@media(prefers-reduced-motion:reduce){.po-line{animation:none;background:#eaf0f7}}
+ </style><main class="portal-opening" role="status" aria-busy="true"><div class="portal-opening-inner"><header class="po-heading"><span class="po-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M8 6h17v21H8zM4 23V3h17M12 12h9m-9 5h9m-9 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div class="po-copy"><strong data-opening-title></strong><p data-opening-caption></p></div><span class="po-dot" aria-hidden="true"></span></header><div aria-hidden="true" class="po-card po-identity"><span class="po-avatar po-line"></span><div class="po-lines">${bars()}</div></div><div class="po-metrics" aria-hidden="true">${Array.from({length:3},()=>'<div class="po-card">'+bars()+'</div>').join('')}</div><div class="po-card po-table" aria-hidden="true">${Array.from({length:4},()=>'<div class="po-row"><span class="po-avatar po-line"></span><div class="po-lines">'+bars(1)+'</div></div>').join('')}</div></div></main>`;
+ const current=root.querySelector('.portal-opening');localeReady.then(api=>{if(!api || !current.isConnected)return;const en=api.getLocale()==='en';current.dir=en?'ltr':'rtl';current.setAttribute('aria-label',api.localize('جار تحميل مساحتك التعليمية','Loading your learning space'));current.querySelector('[data-opening-title]').textContent=api.localize('بنجهّز مساحتك','Preparing your workspace');current.querySelector('[data-opening-caption]').textContent=api.localize('بنحمّل أحدث بياناتك','Loading your latest data');});
+ clearTimeout(openingTimer);openingTimer=setTimeout(window.showPortalOpeningFailure,35000);
+ };
+ window.renderPortalOpening(document.getElementById('app'));
 })();

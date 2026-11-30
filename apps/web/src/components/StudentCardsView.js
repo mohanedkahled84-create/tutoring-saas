@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.53';
-import {html} from '../i18n/index.js?v=9.99.53';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.53";
-import { getIcon } from "../utils/icons.js?v=9.99.53";
-import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.53";
+import {t as uiText} from '../i18n/index.js?v=9.99.54';
+import {html} from '../i18n/index.js?v=9.99.54';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.54";
+import { getIcon } from "../utils/icons.js?v=9.99.54";
+import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.54";
 
 /**
  * Centrly Student Cards Printing Component (DEV-89)

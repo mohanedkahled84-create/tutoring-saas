@@ -1,15 +1,15 @@
-import {recordedGroupsToday,registerSessionHistoryActions} from './SessionHistory.js?v=9.99.53';
-import {t as uiText} from '../i18n/index.js?v=9.99.53';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.53';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.53';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.53';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.53';
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.53";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.53";
-import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.53";
-import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.53";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.53";
-import { getIcon } from "../utils/icons.js?v=9.99.53";
+import {recordedGroupsToday,registerSessionHistoryActions} from './SessionHistory.js?v=9.99.54';
+import {t as uiText} from '../i18n/index.js?v=9.99.54';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.54';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.54';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.54';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.54';
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.54";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.54";
+import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.54";
+import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.54";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.54";
+import { getIcon } from "../utils/icons.js?v=9.99.54";
 
 /**
  * Centrly Sessions & Assistant Board Component (DEV-89)

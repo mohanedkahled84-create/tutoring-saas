@@ -1,12 +1,12 @@
-import {html,markup} from '../i18n/index.js?v=9.99.53';
-import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.53';
-import { authService } from '../services/auth.js?v=9.99.53';
-import { request } from '../services/api.js?v=9.99.53';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.53';
-import { getIcon } from '../utils/icons.js?v=9.99.53';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.53';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.53';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.53';
+import {html,markup} from '../i18n/index.js?v=9.99.54';
+import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.54';
+import { authService } from '../services/auth.js?v=9.99.54';
+import { request } from '../services/api.js?v=9.99.54';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.54';
+import { getIcon } from '../utils/icons.js?v=9.99.54';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.54';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.54';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.54';
 
 export function renderAuthScreens() {
   return html`
