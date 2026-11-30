@@ -1,9 +1,9 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.42';
-import {html,markup} from '../i18n/index.js?v=9.99.42';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.42";
-import { getIcon } from "../utils/icons.js?v=9.99.42";
-import { request } from "../services/api.js?v=9.99.42";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.42';
+import {t as uiText} from '../i18n/index.js?v=9.99.43';
+import {html,markup} from '../i18n/index.js?v=9.99.43';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.43";
+import { getIcon } from "../utils/icons.js?v=9.99.43";
+import { request } from "../services/api.js?v=9.99.43";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.43';
 
 /**
  * Centrly Homework Review & Grading Component (DEV-HOMEWORK)
@@ -707,11 +707,11 @@ export function registerHomeworkActions(app) {
 
   app.approveHomeworkSubmission = async function(submissionId) {
     try {
-      await request(`/homework/submissions/${submissionId}/review`, {
+      const result=await request(`/homework/submissions/${submissionId}/review`, {
         method: 'PUT',
         body: { status: 'approved' },
       });
-      this.showToast(uiText('تم اعتماد الواجب بنجاح'), 'success');
+      this.showToast(result.storage_cleanup_pending?uiText('تم اعتماد الواجب. تحرير مساحة الملف قيد إعادة المحاولة تلقائيًا.'):uiText('تم اعتماد الواجب بنجاح'), result.storage_cleanup_pending?'warning':'success');
       await this.loadRouteData('homework');
     } catch (err) {
       this.showToast(`فشل اعتماد الواجب: ${err.message || 'حدث خطأ'}`, 'danger');
@@ -829,8 +829,7 @@ export function registerHomeworkActions(app) {
           <div class="form-group">
             <label class="form-label" style="font-weight: 700;">آخر موعد لتسليم الواجب</label>
             <input type="date" id="modalHwDueDate" class="form-input" value="${nextWeek}">
-            <label class="form-label" for="modalHwLate" style="margin-top:.75rem">التسليم بعد الموعد</label>
-            <select id="modalHwLate" class="form-select" style="min-height:44px"><option value="default">حسب إعدادات الحساب</option><option value="allow">قبول التسليم المتأخر</option><option value="close">إغلاق التسليم بعد الموعد</option></select>
+
           </div>
         </div>
 
@@ -1093,7 +1092,7 @@ export function registerHomeworkActions(app) {
           description: description || null,
           is_homework: true,
           due_date,
-          allow_late_submission:document.getElementById('modalHwLate')?.value==='allow'?true:document.getElementById('modalHwLate')?.value==='close'?false:null,
+          allow_late_submission:false,
           book_name: null,
           pages: null,
           questions: null,

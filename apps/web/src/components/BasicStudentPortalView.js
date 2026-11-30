@@ -1,9 +1,10 @@
-import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.42';
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.42';
-import './StudentEmailSettings.js?v=9.99.42';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.42';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.42';
-import {getIcon} from '../utils/icons.js?v=9.99.42';
+import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.43';
+import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.43';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.43';
+import './StudentEmailSettings.js?v=9.99.43';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.43';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.43';
+import {getIcon} from '../utils/icons.js?v=9.99.43';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;
@@ -28,7 +29,8 @@ export function renderBasicStudentPortal(data={},activeTab='dashboard'){
 
  const metric=(title,value,detail='')=>`<div class="bs-metric"><span>${e(t(title))}</span><strong>${e(value)}</strong>${detail?`<small>${e(t(detail))}</small>`:''}</div>`;
  const note=m=>{const url=safeUrl(m.url);return card(m.title || 'مذكرة',`${m.description?`<p>${e(m.description)}</p>`:''}${url?html`<a class="bs-button" href="${e(url)}" target="_blank" rel="noopener noreferrer">فتح المحتوى</a>`:''}`)};
- const assignment=m=>card(m.title || 'واجب',`${m.submission_status?`<span class="bs-tag">${e(t(({approved:'تمت مراجعة الواجب',pending:'قيد المراجعة',rejected:'طلب المعلم إعادة الحل',submitted:'تم التسليم',unsubmitted:'لم يُسلّم بعد'})[m.submission_status] || 'حالة الواجب غير متاحة'))}</span>`:''}${m.due_date?html`<p>الموعد: ${e(String(m.due_date).slice(0,10))}</p>`:''}${m.book_name?html`<p>الكتاب: ${e(m.book_name)}</p>`:''}${m.pages?html`<p>الصفحات: ${e(m.pages)}</p>`:''}${m.questions?html`<p>الأسئلة: ${e(typeof m.questions==='string'?m.questions:'')}</p>`:''}${m.teacher_feedback?html`<p>ملاحظة المعلم: ${e(m.teacher_feedback)}</p>`:''}${safeUrl(m.url)?html`<a class="bs-button" href="${e(safeUrl(m.url))}" target="_blank" rel="noopener noreferrer">فتح الواجب</a>`:''}`);
+ const assignment=m=>card(m.title || t('واجب'),`<p class="bs-tag" style="${homeworkExpired(m)&&!homeworkWasSubmitted(m)?'color:#9f1239;background:#fff1f2':''}">${e(homeworkStatus(m))}</p>${m.due_date?html`<p>الموعد: ${e(String(m.due_date).slice(0,10))}</p>`:''}${m.description?`<p>${e(m.description)}</p>`:''}${m.book_name?html`<p>الكتاب: ${e(m.book_name)}</p>`:''}${m.pages?html`<p>الصفحات: ${e(m.pages)}</p>`:''}${m.questions?html`<p>الأسئلة: ${e(typeof m.questions==='string'?m.questions:'')}</p>`:''}${m.teacher_feedback?html`<p>ملاحظة المعلم: ${e(m.teacher_feedback)}</p>`:''}${safeUrl(m.url)?html`<a class="bs-button" href="${e(safeUrl(m.url))}" target="_blank" rel="noopener noreferrer">فتح الواجب</a>`:''}${renderHomeworkUpload(m)}`);
+
  const phone=String(student.teacher_phone || data.teacher_phone || '').replace(/\D/g,''),contact=/^01\d{9}$/.test(phone)?'2'+phone:phone;
  const contactLink=data.preferences?.show_teacher_contact!==false && /^\d{10,15}$/.test(contact)?html`<a class="bs-button" href="https://wa.me/${contact}" target="_blank" rel="noopener noreferrer">${getIcon('whatsapp',18)}التواصل مع المعلم</a>`:'';
  const percent=value=>value===undefined || value===null || value===''?'—':String(value).replace(/%$/, '')+'%';
@@ -141,7 +143,7 @@ export function renderBasicStudentPortal(data={},activeTab='dashboard'){
  </section>
  <section class="bs-panel" id="basic-panel-attendance" role="tabpanel" aria-labelledby="basic-tab-attendance" ${tab==='attendance'?'':'hidden'}><h2>سجل الحضور</h2>${sessions.length?sessions.map(s=>card(message`حصة ${s.session_number ?? ''}`,`<div class="bs-row"><span class="bs-tag">${t(s.attended?'حاضر':'غائب')}</span><small>${e(s.session_date || '')}</small></div>${s.attended && s.homework_status?html`<p>الواجب: ${e(t(({done:'تم التسليم بالكامل',partial:'تسليم جزئي',missing:'لم يُسلّم'})[s.homework_status] || ''))}</p>`:''}${s.comment?html`<p>ملاحظة المعلم: ${e(s.comment)}</p>`:''}`)).join(''):empty('لا توجد حصص مسجلة حتى الآن.')}</section>
  <section class="bs-panel" id="basic-panel-grades" role="tabpanel" aria-labelledby="basic-tab-grades" ${tab==='grades'?'':'hidden'}><h2>الدرجات والنتائج</h2>${quizzes.length?quizzes.map(q=>card(q.title || 'اختبار',`<div class="bs-row"><bdi class="bs-tag" dir="ltr">${e(q.score ?? '—')} / ${e(q.max_score ?? '—')}</bdi><small>${e(q.date || q.quiz_date || '')}</small></div>${q.note?html`<p>ملاحظة المعلم: ${e(q.note)}</p>`:''}`)).join(''):empty('لم تُرصد درجات بعد.')}</section>
- <section class="bs-panel" id="basic-panel-homework" role="tabpanel" aria-labelledby="basic-tab-homework" ${tab==='homework'?'':'hidden'}><h2>الواجبات</h2>${homework.length?homework.map(assignment).join(''):empty('لا توجد واجبات حتى الآن.')}</section>
+ <section class="bs-panel" id="basic-panel-homework" role="tabpanel" aria-labelledby="basic-tab-homework" ${tab==='homework'?'':'hidden'}><h2>الواجبات</h2>${renderHomeworkPdfHelp()}${homework.length?homework.map(assignment).join(''):empty('لا توجد واجبات حتى الآن.')}</section>
  <section class="bs-panel" id="basic-panel-materials" role="tabpanel" aria-labelledby="basic-tab-materials" ${tab==='materials'?'':'hidden'}><h2>المذكرات</h2>${notes.length?notes.map(note).join(''):empty('لا توجد مذكرات حتى الآن.')}</section>
  <section class="bs-panel" id="basic-panel-card" role="tabpanel" aria-labelledby="basic-tab-card" ${tab==='card'?'':'hidden'}><h2>بطاقة الحضور</h2>${student.student_code || student.code?renderStudentAttendancePassHtml(student):empty('لم يُسجَّل كود حضور للطالب بعد.')}</section>
  <footer class="bs-footer">متابعتك الدراسية · سنترلي</footer>

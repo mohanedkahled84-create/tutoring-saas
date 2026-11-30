@@ -6,10 +6,11 @@ import {renderStudentPortalView} from '../../web/src/components/StudentPortalVie
 import {loadPortalAccount} from '../dist/shared/utils/portalAccount.js';
 import {generateParentPortalToken} from '../dist/shared/utils/tokens.js';
 
-test('basic portal presents student monitoring, safe links and no pro learning actions',()=>{
- const html=renderBasicStudentPortal({student:{name:'<student>',student_code:'1001',teacher_name:'Teacher'},summary:{total_sessions:1,attended_count:1,attendance_rate:'100%',absent_count:0},sessions:[{session_number:1,attended:true}],quizzes:[{title:'Quiz',score:0,max_score:10}],materials:[{title:'Homework',is_homework:true,submission_status:'pending'},{title:'Bad link',url:'javascript:alert(1)'},{title:'Video',type:'video'},{title:'Online',type:'online_quiz'}],features:{teaching_platform:false}});
+test('basic portal supports ordinary homework while excluding pro videos and online quizzes',()=>{
+ const html=renderBasicStudentPortal({student:{name:'<student>',student_code:'1001',teacher_name:'Teacher'},summary:{total_sessions:1,attended_count:1,attendance_rate:'100%',absent_count:0},sessions:[{session_number:1,attended:true}],quizzes:[{title:'Quiz',score:0,max_score:10}],materials:[{id:'homework',title:'Homework',is_homework:true,submission_status:'pending'},{title:'Bad link',url:'javascript:alert(1)'},{title:'Video',type:'video'},{title:'Online',type:'online_quiz'}],features:{teaching_platform:false}});
  assert.ok(html.includes('&lt;student&gt;'));assert.ok(html.includes('الحضور'));assert.ok(html.includes('الدرجات'));assert.ok(html.includes('بطاقة الحضور'));assert.ok(html.includes('قيد المراجعة'));assert.ok(html.includes('0 / 10'));
- for(const forbidden of ['javascript:alert','Video','Online','رفع حل الواجب','بدء الامتحان'])assert.ok(!html.includes(forbidden),forbidden);
+ for(const forbidden of ['javascript:alert','Video','Online','بدء الامتحان'])assert.ok(!html.includes(forbidden),forbidden);
+ assert.match(html,/hw-upload-btn-homework/);
  assert.ok(!renderBasicStudentPortal({student:{name:'No code'}}).includes('student-attendance-pass'));
 });
 

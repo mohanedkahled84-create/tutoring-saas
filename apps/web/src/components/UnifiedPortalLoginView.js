@@ -1,16 +1,17 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.42';
-import {html,markup} from '../i18n/index.js?v=9.99.42';
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.42';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.42';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.42';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.42';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.42';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.42';
-import { getIcon } from '../utils/icons.js?v=9.99.42';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.42';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.42';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.42';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.42';
+import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.43';
+import {t as uiText} from '../i18n/index.js?v=9.99.43';
+import {html,markup} from '../i18n/index.js?v=9.99.43';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.43';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.43';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.43';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.43';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.43';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.43';
+import { getIcon } from '../utils/icons.js?v=9.99.43';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.43';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.43';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.43';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.43';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -269,6 +270,7 @@ export function registerUnifiedPortalActions(app) {
 
       const appEl = this.getAppEl();
       if (appEl) {
+        this._studentHomeworkById=new Map((data.materials || []).map(material=>[material.id,material]));
         const savedTab = (typeof localStorage !== 'undefined' && localStorage.getItem('centrly_portal_student_tab')) ||
                          (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('centrly_portal_student_tab')) || 'dashboard';
         appEl.innerHTML = basic ? renderBasicStudentPortal(data, savedTab) : renderStudentPortalView(data, savedTab);
@@ -357,7 +359,7 @@ export function registerUnifiedPortalActions(app) {
 
   // DEV-PORTAL: Unified Student & Parent Portal Login & Session Handlers
   app.renderPortalLogin = function renderPortalLogin(errorMessage = '') {
-    this._renderLocale=null;
+    this._renderLocale=null;this._studentHomeworkById=null;
     window.__centrlyLoaded = true;
     this.currentRoute = 'portal';
     const appEl = this.getAppEl();
@@ -602,6 +604,10 @@ export function registerUnifiedPortalActions(app) {
       return;
     }
 
+    if(homeworkExpired(this._studentHomeworkById?.get(materialId) || {})){this.showToast(uiText('انتهى موعد التسليم'),'warning');await this.loadStudentPortal(token,{force:true});return;}
+    const ownerToken=this._studentPortalToken || this._parentPortalToken;
+    const isCurrent=()=>!ownerToken || ownerToken===(this._studentPortalToken || this._parentPortalToken);
+    const uploadKey=token+':'+materialId;this._homeworkUploads ||=new Set();if(this._homeworkUploads.has(uploadKey))return;this._homeworkUploads.add(uploadKey);
     const btn = document.getElementById(`hw-upload-btn-${materialId}`);
     const originalText = btn ? btn.innerHTML : '';
     if (btn) {
@@ -686,6 +692,7 @@ export function registerUnifiedPortalActions(app) {
         }));
       });
 
+      if(!isCurrent())return;
       this.showToast(uiText('تم رفع حل الواجب بنجاح وإرساله لمعلمك للمراجعة.'), 'success');
       resetFileInput();
 
@@ -694,9 +701,10 @@ export function registerUnifiedPortalActions(app) {
       if (portalRole === 'parent' && this.loadParentPortal) {
         await this.loadParentPortal(token);
       } else {
-        await this.loadStudentPortal(token);
+        await this.loadStudentPortal(token,{force:true});
       }
     } catch (subErr) {
+      if(!isCurrent())return;
       console.error('Homework upload error:', subErr);
       this.showToast(`فشل رفع الواجب: ${subErr.message || 'حدث خطأ في الاتصال'}`, 'danger');
       resetFileInput();
@@ -704,7 +712,7 @@ export function registerUnifiedPortalActions(app) {
         btn.disabled = false;
         btn.innerHTML = originalText;
       }
-    }
+    } finally {this._homeworkUploads.delete(uploadKey);}
   }
 
 

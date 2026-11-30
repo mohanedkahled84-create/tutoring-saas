@@ -1,9 +1,9 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.42';
-import {html,markup} from '../i18n/index.js?v=9.99.42';
-import {request} from '../services/api.js?v=9.99.42';
-import {authService} from '../services/auth.js?v=9.99.42';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.42';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.42';
+import {t as uiText} from '../i18n/index.js?v=9.99.43';
+import {html,markup} from '../i18n/index.js?v=9.99.43';
+import {request} from '../services/api.js?v=9.99.43';
+import {authService} from '../services/auth.js?v=9.99.43';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.43';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.43';
 const receiptToken=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const identity=app=>app.user?.id+':'+app.user?.tenant_id;
 export function renderAccountDeletion(user={}){

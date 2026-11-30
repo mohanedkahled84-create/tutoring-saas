@@ -1,13 +1,14 @@
-import {html,markup} from '../i18n/index.js?v=9.99.42';
-import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.42';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.42";
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.42';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.42';
-import { getIcon } from "../utils/icons.js?v=9.99.42";
-import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.42";
-import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.42";
-import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.42";
-import { request } from "../services/api.js?v=9.99.42";
+import {homeworkExpired,homeworkWasSubmitted,homeworkStatus} from './HomeworkSubmissionUI.js?v=9.99.43';
+import {html,markup} from '../i18n/index.js?v=9.99.43';
+import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.43';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.43";
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.43';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.43';
+import { getIcon } from "../utils/icons.js?v=9.99.43";
+import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.43";
+import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.43";
+import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.43";
+import { request } from "../services/api.js?v=9.99.43";
 
 /**
  * Centrly Student Web Portal Component
@@ -616,13 +617,15 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                   : (isVideo ? html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('video', 12, '#1d4ed8')} فيديو</span>` : html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('link', 12, '#1d4ed8')} رابط</span>`);
 
                 const status = m.submission_status || 'unsubmitted';
+                const deadlineClosed=homeworkExpired(m);
                 const isPending = status === 'pending';
                 const isRejected = status === 'rejected';
 
-                const cardBg = isRejected ? '#fffafa' : '#f8fafc';
-                const cardBorder = isRejected ? '#fca5a5' : '#e2e8f0';
+                const missedDeadline=deadlineClosed && !homeworkWasSubmitted(m);
+                const cardBg = (isRejected || missedDeadline) ? '#fffafa' : '#f8fafc';
+                const cardBorder = (isRejected || missedDeadline) ? '#fca5a5' : '#e2e8f0';
 
-                const hwTag = isRejected
+                const hwTag = missedDeadline?`<span role="status" style="color:#9f1239;background:#fff1f2;border:1px solid #fecaca;border-radius:8px;padding:6px 10px;font-weight:800">${escapeHtml(homeworkStatus(m))}</span>`:isRejected
                   ? html`<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('alertTriangle', 12, '#dc2626')} <span>مطلوب إعادة التسليم</span></span>`
                   : (isPending
                     ? html`<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('clock', 12, '#d97706')} <span>تم الرفع (قيد مراجعة المعلم)</span></span>`
@@ -758,7 +761,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                         `}
 
                         <!-- File Upload Trigger (PDF or Images) -->
-                        ${m.can_submit===false?markup('<p role="status">هذا التكليف لا يستقبل رفع ملفات جديدة. تسليمك السابق محفوظ.</p>'):`<div>
+                        ${(m.can_submit===false || deadlineClosed)?`<p role="status" style="color:#9f1239;background:#fff1f2;padding:12px;border-radius:10px">${escapeHtml(homeworkStatus(m))} · ${uiText('انتهى موعد التسليم')}</p>`:`<div>
                           <input type="file" id="hw-file-input-${escapeHtml(m.id)}" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic" style="display: none;"
                             onchange="window.centrlyApp && window.centrlyApp.handleStudentHomeworkUpload ? window.centrlyApp.handleStudentHomeworkUpload('${escapeHtml(m.id)}', this.files[0]) : null">
 

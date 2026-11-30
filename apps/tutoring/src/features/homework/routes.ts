@@ -1,3 +1,4 @@
+import {purgeApprovedHomework} from './cleanup.js';
 import {checkCommercialStorage} from '../../shared/utils/commercialStorage.js';
 import { Router, Request, Response } from "express";
 import { z } from "zod";
@@ -71,7 +72,7 @@ publicHomeworkRouter.post("/submit", homeworkSubmissionRateLimiter, async (req: 
 
     const entitlement=await supabase.rpc('commercial_limits',{p_tenant:tenantId});
     if(entitlement.error)throw entitlement.error;
-    if(!entitlement.data?.legacy && (!entitlement.data?.active || !entitlement.data?.teaching_platform)){res.status(403).json({error:{code:'LEARNING_UNAVAILABLE',message:'تسليم الواجب غير متاح حاليًا؛ تواصل مع المدرس'}});return;}
+    if(!entitlement.data?.legacy && !entitlement.data?.active){res.status(403).json({error:{code:'LEARNING_UNAVAILABLE',message:'تسليم الواجب غير متاح حاليًا؛ تواصل مع المدرس'}});return;}
     // 2. Verify material belongs to same tenant AND is explicitly designated as homework (C-05)
     const { data: isTargetValid, error: targetError } = await supabase.rpc("homework_target_allowed", {
       p_material: material_id,
@@ -87,6 +88,10 @@ publicHomeworkRouter.post("/submit", homeworkSubmissionRateLimiter, async (req: 
     const policy=await supabase.rpc('homework_accepts_submission',{p_material:material_id,p_tenant:tenantId});
     if(policy.error)throw policy.error;
     if(!policy.data){res.status(409).json({error:{code:'HOMEWORK_CLOSED',message:'انتهى موعد التسليم، والمعلم أغلق استقبال التسليمات المتأخرة'}});return;}
+
+    const materialResult=await supabase.from('study_materials').select('type').eq('id',material_id).eq('tenant_id',tenantId).single();
+    if(materialResult.error)throw materialResult.error;
+    if(!entitlement.data?.legacy && !entitlement.data?.teaching_platform && ['video','online_quiz'].includes(materialResult.data?.type)){res.status(403).json({error:{code:'LEARNING_UNAVAILABLE',message:'هذا المحتوى متاح في البرو فقط'}});return;}
 
     // Keep the previous file until the replacement upload AND DB write succeed.
     const { data: priorSub, error: priorError } = await supabase
@@ -378,9 +383,9 @@ homeworkRouter.put("/submissions/:id/review", async (req: AuthenticatedRequest, 
     };
 
     if (status === "approved") {
-      updatePayload.file_url = null;
-      updatePayload.file_purged = true;
-      updatePayload.file_size = 0;
+      // Retain the object reference until Storage confirms deletion, so failures can retry.
+      updatePayload.file_purged = !existingSub.file_url;
+      if(!existingSub.file_url)updatePayload.file_size = 0;
     }
 
     const { data: updated, error } = await supabase
@@ -396,13 +401,8 @@ homeworkRouter.put("/submissions/:id/review", async (req: AuthenticatedRequest, 
       return;
     }
 
-    if (status === "approved") {
-      const object = homeworkObject(existingSub.file_url);
-      if (object && tenantId && ownsHomeworkObject(object.path, tenantId, existingSub.material_id, existingSub.student_id)) {
-        const { error: cleanupError } = await supabase.storage.from(object.bucket).remove([object.path]);
-        if (cleanupError) logger.warn("[Homework] Approved file cleanup requires retry");
-      }
-    }
+    let storageCleanupPending=false;
+    if(status==='approved' && existingSub.file_url){try{const purged=await purgeApprovedHomework(supabase,{...updated,file_url:existingSub.file_url});if(purged){updated.file_url=null;updated.file_purged=true;updated.file_size=0;}else storageCleanupPending=true;}catch{storageCleanupPending=true;logger.warn('[Homework] Approved file cleanup queued for retry');}}
 
     // 4. Update attendance records for this student to mark homework as 'done'
     if (status === "approved" && existingSub.student_id) {
@@ -427,7 +427,7 @@ homeworkRouter.put("/submissions/:id/review", async (req: AuthenticatedRequest, 
       }
     }
 
-    res.json({ success: true, submission: updated });
+    res.json({ success: true, submission: updated, storage_cleanup_pending:storageCleanupPending });
   } catch (err) {
     logger.error(`[Homework] Review exception: ${(err as Error).message}`);
     res.status(500).json({ error: { code: "SERVER_ERROR", message: "فشل تحديث حالة مراجعة الواجب" } });

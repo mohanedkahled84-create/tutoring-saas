@@ -3865,5 +3865,7 @@ export const englishMessages = {
   "إرسال كود جديد":"Send a new code",
   "الرسائل مفعّلة":"Messages enabled",
   "الرسائل متوقفة":"Messages disabled",
-"أرشيف الحصص":"Class archive"
+"أرشيف الحصص":"Class archive",
+"انتهى موعد التسليم":"The submission deadline has passed",
+"تم اعتماد الواجب. تحرير مساحة الملف قيد إعادة المحاولة تلقائيًا.":"Homework approved. File cleanup will retry automatically."
 };

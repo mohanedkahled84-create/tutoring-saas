@@ -1,4 +1,4 @@
-import { getLocale, applyLocale, setLocale } from "./core.js?v=9.99.42";
+import { getLocale, applyLocale, setLocale } from "./core.js?v=9.99.43";
 export { getLocale, applyLocale, setLocale };
 
 export const localeMessages = {

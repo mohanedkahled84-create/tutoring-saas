@@ -4,7 +4,7 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 (async()=>{const browser=await (process.env.MOBILE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,...(process.env.MOBILE_ENGINE!=='webkit'&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})}),results=[];try{
  for(const width of [320,390,768,1440]){
-  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),modules=[],calls=[],errors=[];let reads=0, populated=false;
+  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),modules=[],calls=[],errors=[];let reads=0, populated=false, uploaded=false;
   page.on('pageerror',e=>errors.push(e.message));if(process.env.DEBUG_PORTAL){page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url());});page.on('pageerror',e=>console.log('PAGE',e.message));page.on('console',m=>console.log(m.type(),m.text()));page.on('requestfailed',r=>console.log('FAILED',r.url(),r.failure()));}page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('.js'))modules.push(new URL(r.url()).pathname);});
   await context.addInitScript(()=>{localStorage.setItem('centrly_portal_entry_role','parent');localStorage.setItem('centrly_token','owner-token-must-remain');});
   await context.route('**/*',async route=>{
@@ -14,8 +14,9 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
     let data;
     if(u.pathname==='/api/public/portal/login')data={success:true,token:'fixture-student-token'};
     else if(u.pathname==='/api/public/portal/destination')data={origin:'https://centerly-eg.com',presentation:null};
+    else if(u.pathname==='/api/public/homework/submit'){const body=JSON.parse(req.postData());assert.equal(body.material_id,'10000000-0000-4000-8000-000000000001');assert.match(body.file_data,/^data:application\/pdf;base64,/);uploaded=true;data={success:true};}
     else if(u.pathname==='/api/public/student-email/status')data={verified:false};
-    else if(u.pathname==='/api/public/parent-portal'){reads++;data={student:{id:'student-entry-test',tenant_id:'teacher-test',name:'آدم محمد أحمد',teacher_name:'أحمد محمود',subject_name:'الرياضيات',group_name:'الصف الثالث الثانوي',teacher_phone:'01012345678',student_code:'1001'},summary:populated?{total_sessions:8,attended_count:6,absent_count:2,attendance_rate:75,quiz_average_percentage:0}:{total_sessions:0},sessions:populated?[{session_number:8,session_date:'2026-11-28',attended:true},{session_number:7,session_date:'2026-11-25',attended:false}]:[],materials:populated?[{title:'تطبيقات على التفاضل',type:'homework',submission_status:'pending',due_date:'2026-11-30'},{title:'مذكرة المراجعة الأولى',type:'pdf',url:'https://example.com/notes.pdf'}]:[],quizzes:populated?[{title:'اختبار الأسبوع',score:0,max_score:20}]:[],features:{teaching_platform:false}};}
+    else if(u.pathname==='/api/public/parent-portal'){reads++;data={student:{id:'student-entry-test',tenant_id:'teacher-test',name:'آدم محمد أحمد',teacher_name:'أحمد محمود',subject_name:'الرياضيات',group_name:'الصف الثالث الثانوي',teacher_phone:'01012345678',student_code:'1001'},summary:populated?{total_sessions:8,attended_count:6,absent_count:2,attendance_rate:75,quiz_average_percentage:0}:{total_sessions:0},sessions:populated?[{session_number:8,session_date:'2026-11-28',attended:true},{session_number:7,session_date:'2026-11-25',attended:false}]:[],materials:populated?[{id:'10000000-0000-4000-8000-000000000001',title:'تطبيقات على التفاضل',type:'homework',submission_status:uploaded?'pending':'unsubmitted',due_date:'2999-01-01'},{id:'10000000-0000-4000-8000-000000000002',title:'Expired homework',type:'homework',submission_status:'unsubmitted',due_date:'2000-01-01'},{title:'مذكرة المراجعة الأولى',type:'pdf',url:'https://example.com/notes.pdf'}]:[],quizzes:populated?[{title:'اختبار الأسبوع',score:0,max_score:20}]:[],features:{teaching_platform:false}};}
     else throw Error('Unexpected API '+u.pathname);
     return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'https://centerly-eg.com','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'},body:JSON.stringify(data)});
    }
@@ -36,6 +37,7 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
   populated=true;await page.evaluate(()=>window.centrlyApp.reloadStudentPortal());
   assert.equal(await page.locator('.bs-metric strong').nth(0).innerText(),'75%');
   assert.equal(await page.locator('.bs-metric strong').nth(1).innerText(),'0%','A real zero grade remains visible');
+  await page.locator('#basic-tab-homework').click();assert.equal(await page.locator('#hw-upload-btn-10000000-0000-4000-8000-000000000002').count(),0);await page.locator('#hw-file-input-10000000-0000-4000-8000-000000000001').setInputFiles({name:'solution.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nfixture')});await page.waitForFunction(()=>document.querySelector('#basic-panel-homework')?.innerText.includes('قيد المراجعة'));assert.equal(uploaded,true);
   for(const id of ['attendance','grades','homework','materials','card','dashboard']){
    await page.locator(id==='card'&&width<700?'#basic-card-shortcut':'#basic-tab-'+id).click();
    await page.locator('#basic-panel-'+id).waitFor({state:'visible'});

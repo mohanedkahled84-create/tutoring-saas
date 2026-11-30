@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.42';
-import {html,markup} from '../i18n/index.js?v=9.99.42';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.42';
-import {request} from '../services/api.js?v=9.99.42';
-const options=[['show_student_rank','إظهار ترتيب الطالب في منصته','يرى الطالب ترتيبه داخل مجموعته فقط.'],['show_student_leaderboard','إظهار لوحة ترتيب المجموعة للطلاب','تعرض أسماء أصحاب المراكز الأولى عند تفعيلها.'],['show_parent_rank','إظهار ترتيب الابن لولي الأمر','يرى ولي الأمر ترتيب ابنه فقط؛ لا تظهر أسماء أو درجات زملائه.'],['show_upcoming_sessions','إظهار مواعيد الحصص القادمة','تظهر المواعيد المسجلة على الصفحة الرئيسية.'],['show_announcements','إظهار إعلانات المدرس في الرئيسية','تظهر التنبيهات الدراسية المنشورة للطالب.'],['show_teacher_contact','إظهار التواصل مع المدرس','إظهار رقم التواصل وزر واتساب في البوابات.'],['accept_late_homework','قبول التسليم بعد موعد الواجب','يُعلّم التسليم المتأخر؛ يمكنك تغيير الاختيار لواجب بعينه.']];
+import {t as uiText} from '../i18n/index.js?v=9.99.43';
+import {html,markup} from '../i18n/index.js?v=9.99.43';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.43';
+import {request} from '../services/api.js?v=9.99.43';
+const options=[['show_student_rank','إظهار ترتيب الطالب في منصته','يرى الطالب ترتيبه داخل مجموعته فقط.'],['show_student_leaderboard','إظهار لوحة ترتيب المجموعة للطلاب','تعرض أسماء أصحاب المراكز الأولى عند تفعيلها.'],['show_parent_rank','إظهار ترتيب الابن لولي الأمر','يرى ولي الأمر ترتيب ابنه فقط؛ لا تظهر أسماء أو درجات زملائه.'],['show_upcoming_sessions','إظهار مواعيد الحصص القادمة','تظهر المواعيد المسجلة على الصفحة الرئيسية.'],['show_announcements','إظهار إعلانات المدرس في الرئيسية','تظهر التنبيهات الدراسية المنشورة للطالب.'],['show_teacher_contact','إظهار التواصل مع المدرس','إظهار رقم التواصل وزر واتساب في البوابات.']];
 export function renderPortalPreferencesSettings(state={}){
  const preferences=state.portalPreferences;
  if(!preferences)return markup('<section class="card"><p role="status">جار تحميل إعدادات البوابات…</p><button class="btn btn-secondary" onclick="window.centrlyApp.loadRouteData(\'settings\')">إعادة التحميل</button></section>');

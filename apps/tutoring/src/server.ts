@@ -1,3 +1,4 @@
+import {createHomeworkCleanupWorker} from './features/homework/cleanup.js';
 import {createAnnouncementEmailWorker} from './features/announcements/emailWorker.js';
 import "./instrument.js";
 import { app } from "./app.js";
@@ -21,6 +22,9 @@ server.headersTimeout = 120000; // 2 minutes
 server.keepAliveTimeout = 65000; // 65 seconds
 
 if(config.nodeEnv==='production' && config.supabaseServiceRoleKey){
+ const homeworkCleanup=createHomeworkCleanupWorker(getServiceSupabaseClient(),()=>console.warn('[Homework cleanup] Retained file reference for retry.'));
+ const homeworkCleanupInterval=setInterval(()=>void homeworkCleanup.tick(),300_000);homeworkCleanupInterval.unref();
+ server.once('close',()=>{homeworkCleanup.stop();clearInterval(homeworkCleanupInterval);});
  if(config.resendApiKey){const emailWorker=createAnnouncementEmailWorker(getServiceSupabaseClient());const emailInterval=setInterval(()=>void emailWorker.tick(),15000);emailInterval.unref();server.once('close',()=>{emailWorker.stop();clearInterval(emailInterval);});}
  const quizzes=createQuizAttemptWorker(getServiceSupabaseClient(),()=>console.warn('[Quiz attempts] Finalization deferred.'));
  const quizInterval=setInterval(()=>void quizzes.tick(),20_000);quizInterval.unref();
