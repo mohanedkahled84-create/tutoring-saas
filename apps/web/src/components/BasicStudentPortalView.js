@@ -1,10 +1,10 @@
-import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.44';
-import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.44';
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.44';
-import './StudentEmailSettings.js?v=9.99.44';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.44';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.44';
-import {getIcon} from '../utils/icons.js?v=9.99.44';
+import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.45';
+import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.45';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.45';
+import './StudentEmailSettings.js?v=9.99.45';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.45';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.45';
+import {getIcon} from '../utils/icons.js?v=9.99.45';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;

@@ -1,7 +1,7 @@
-import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.44';
-import { getIcon } from '../utils/icons.js?v=9.99.44';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.44';
-import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.44';
+import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.45';
+import { getIcon } from '../utils/icons.js?v=9.99.45';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.45';
+import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.45';
 
 export function renderSidebar(currentRoute = 'sessions', user = {}, securityState = { hasPin: false, isUnlocked: true }, accessState = null) {
   const locale=getLocale(), t=key=>translate(key,locale);
@@ -108,7 +108,7 @@ export function renderSidebar(currentRoute = 'sessions', user = {}, securityStat
     {
       category: 'منظومة الكويزات والامتحانات',
       routes: [
-        { id: 'online-quizzes', title: 'الكويزات الإلكترونية (أونلاين)', icon: 'edit' },
+        { id: 'online-quizzes', title: 'الكويزات الإلكترونية (أونلاين)', icon: 'edit', isPro:true },
         { id: 'paper-exams', title: 'الامتحانات الورقية وبابل شيت', icon: 'print', badge: 'قريباً' },
         { id: 'quizzes', title: teacherPageTitles.quizzes, icon: 'reports' },
       ],
