@@ -1,5 +1,5 @@
-import {html,markup} from '../i18n/index.js?v=9.99.51';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.51';
+import {html,markup} from '../i18n/index.js?v=9.99.52';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.52';
 
 export function notificationScope(data,role){return [role,data.student?.tenant_id || '',data.student?.id || ''].join(':');}
 const version=row=>JSON.stringify([row.id,row.published_at,row.title,row.body]);

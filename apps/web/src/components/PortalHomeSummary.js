@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.51';
-import {renderPortalNotifications} from './PortalNotifications.js?v=9.99.51';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.51';
+import {html} from '../i18n/index.js?v=9.99.52';
+import {renderPortalNotifications} from './PortalNotifications.js?v=9.99.52';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.52';
 export function renderPortalWelcome(data={}) {
  const text=data.preferences?.welcome_message;
  return text?`<p data-portal-welcome style="white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;min-width:0;flex-basis:100%;margin:0;padding-top:12px;border-top:1px solid var(--centrly-line,#e2e8f0)">${e(text)}</p>`:'';

@@ -1,13 +1,13 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.51';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.51';
-import {getLocale} from '../utils/locale.js?v=9.99.51';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.51';
-import { request } from "../services/api.js?v=9.99.51";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.51";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.51";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.51";
-import { getIcon } from "../utils/icons.js?v=9.99.51";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.51';
+import {t as uiText} from '../i18n/index.js?v=9.99.52';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.52';
+import {getLocale} from '../utils/locale.js?v=9.99.52';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.52';
+import { request } from "../services/api.js?v=9.99.52";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.52";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.52";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.52";
+import { getIcon } from "../utils/icons.js?v=9.99.52";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.52';
 
 /**
  * Centrly Students Directory Component (DEV-89)

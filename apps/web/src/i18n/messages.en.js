@@ -1,5 +1,7 @@
 // System interface text only. User content must never be added here.
 export const englishMessages = {
+  "الحصة القادمة": "Next class",
+  "ترتيب ابنك في المجموعة": "Your child's group ranking",
   "من {0} إلى {1}": "From {0} to {1}",
   "✓ رقم موبايلك مؤكد.": "✓ Your mobile number is verified.",
   "تعذر تحميل كويزات المجموعة. أعد اختيار المجموعة للمحاولة.": "Could not load this group's quizzes. Select the group again to retry.",

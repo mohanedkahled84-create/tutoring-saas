@@ -1,14 +1,14 @@
-import {html} from '../i18n/index.js?v=9.99.51';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.51';
-import {getIcon} from '../utils/icons.js?v=9.99.51';
+import {html} from '../i18n/index.js?v=9.99.52';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.52';
+import {getIcon} from '../utils/icons.js?v=9.99.52';
 
 // Use the teacher's actual renderers with scoped data. Never register the
 // teacher action handlers: those use owner endpoints and owner credentials.
 const loaders={
- groups:()=>import('./GroupsView.js?v=9.99.51'), students:()=>import('./StudentsView.js?v=9.99.51'),
- attendance:()=>import('./SessionsView.js?v=9.99.51'), sessions:()=>import('./TeacherCalendar.js?v=9.99.51'),
- materials:()=>import('./MaterialsView.js?v=9.99.51'), homework:()=>import('./HomeworkReviewView.js?v=9.99.51'),
- quizzes:()=>import('./TeacherQuizzesView.js?v=9.99.51'), grades:()=>import('./TeacherQuizzesView.js?v=9.99.51'),
+ groups:()=>import('./GroupsView.js?v=9.99.52'), students:()=>import('./StudentsView.js?v=9.99.52'),
+ attendance:()=>import('./SessionsView.js?v=9.99.52'), sessions:()=>import('./TeacherCalendar.js?v=9.99.52'),
+ materials:()=>import('./MaterialsView.js?v=9.99.52'), homework:()=>import('./HomeworkReviewView.js?v=9.99.52'),
+ quizzes:()=>import('./TeacherQuizzesView.js?v=9.99.52'), grades:()=>import('./TeacherQuizzesView.js?v=9.99.52'),
 };
 export async function teacherPageHtml(resource,rows,identity,options={}) {
  const module=await loaders[resource]?.();

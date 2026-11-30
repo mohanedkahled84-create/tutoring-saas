@@ -1,8 +1,9 @@
-import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.51';
-import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.51';
-import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.51';
-import {renderPortalHomeSummary,renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.51';
-import { getIcon } from '../utils/icons.js?v=9.99.51';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.52';
+import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.52';
+import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.52';
+import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.52';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.52';
+import { getIcon } from '../utils/icons.js?v=9.99.52';
 
 // Keep only the fields needed by a read-only parent dashboard in the device cache.
 export function parentPortalSnapshot(data) {
@@ -49,7 +50,7 @@ const empty = text => `<p class="pp-empty">${esc(t(text))}</p>`;
 const pill = (text, tone='') => `<span class="pp-pill ${tone}">${esc(t(text))}</span>`;
 const metric = (label, value, detail='') => `<div class="pp-metric"><span>${esc(t(label))}</span><strong>${esc(value ?? '—')}</strong>${detail ? `<small>${esc(t(detail))}</small>` : ''}</div>`;
 
-export function renderParentPortalView(data = {}, activeTab = 'attendance') {
+export function renderParentPortalView(data = {}, activeTab = 'dashboard') {
   if (data.error || !data.student) return html`<main dir="rtl" style="max-width:440px;margin:12vh auto;padding:24px;font:16px/1.8 system-ui;color:#0f172a"><h1 style="font-size:22px">${!data.error || /غير صالح|منتهي/.test(data.error) ? 'رابط غير صالح أو منتهي الصلاحية' : 'تعذر فتح المتابعة'}</h1><p>${esc(data.error || 'تأكد من رابط المتابعة الخاص بك.')}</p><button style="min-height:48px;padding:8px 20px" onclick="location.reload()">إعادة المحاولة</button></main>`;
   const s = data.student, summary = data.summary || {}, presentation = data.portal_presentation;
   const sessions = Array.isArray(data.sessions) ? data.sessions : [];
@@ -61,8 +62,9 @@ export function renderParentPortalView(data = {}, activeTab = 'attendance') {
   // Color is decorative; foreground contrast never depends on an arbitrary teacher color.
   const phone = String(s.teacher_phone || data.teacher_phone || s.contact_phone || data.contact_phone || '').replace(/\D/g,'');
   const contact = /^01\d{9}$/.test(phone) ? '2'+phone : phone;
-  const tab = ['attendance','quizzes','homework'].includes(activeTab) ? activeTab : activeTab === 'materials' ? 'homework' : 'attendance';
-  const tabs = [['attendance','الحضور'],['quizzes','الدرجات'],['homework','الواجبات']];
+  const tab = ['dashboard','attendance','quizzes','homework'].includes(activeTab) ? activeTab : activeTab === 'materials' ? 'homework' : 'dashboard';
+  const tabs = [['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['quizzes','الدرجات','reports'],['homework','الواجبات','homework']];
+  const nextClass=data.preferences?.show_upcoming_sessions===false?null:(data.upcoming_sessions || [])[0];
   let siblingSwitcherHtml = '';
   try {
     const rawSiblings = (typeof localStorage !== 'undefined' ? localStorage.getItem('centrly_parent_students') : null) || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('centrly_parent_students') : null);
@@ -82,13 +84,17 @@ export function renderParentPortalView(data = {}, activeTab = 'attendance') {
     .pp-panel{display:flex;flex-direction:column;gap:14px;min-width:0}.pp-panel[hidden]{display:none}.pp-card{padding:20px;background:white;border:1px solid var(--line);border-radius:18px;display:grid;gap:10px;min-width:0}.pp-pill{display:inline-block;width:fit-content;font-size:13px;font-weight:700;border-radius:9px;padding:4px 10px;background:#f1f5f9;color:#334155}.pp-pill.good{background:#edf7f1;color:#166534}.pp-pill.attention{background:#fff7ed;color:#9a3412}.pp-note{font-size:15px;color:var(--muted);padding-top:8px;border-top:1px solid #f1f5f9}.pp-empty{padding:32px 20px;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);text-align:center;background:white}.pp-footer{display:grid;gap:12px;padding:8px 0;text-align:center;color:var(--muted);font-size:13px}.pp-contact{width:auto;font-size:13px!important;padding:10px 12px}
     @media(max-width:540px){.pp-actions{width:100%}.pp-contact{flex:1;min-width:0}}
     @media(min-width:700px){.pp{padding:28px}.pp-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.pp-hero{padding:28px}}@media(prefers-reduced-motion:reduce){.pp *{scroll-behavior:auto}}
-  </style><main class="pp" aria-label="متابعة ولي الأمر"><div class="pp-wrap">
-    <header class="pp-top"><span class="pp-brand"><span class="pp-mark">سـ</span> ${esc(presentation?.display_title || t('سنترلي'))}<br><small>متابعة ولي الأمر</small></span><div class="pp-actions">${renderLanguageButton()}${data.preferences?.show_teacher_contact!==false && /^\d{10,15}$/.test(contact)?html`<a class="pp-button pp-contact" href="https://wa.me/${contact}" target="_blank" rel="noopener noreferrer">التواصل مع المعلم ${getIcon('whatsapp',18,'currentColor')}</a>`:''}<button class="pp-button" id="parent-refresh-data-btn" type="button" aria-label="تحديث بيانات المتابعة" title="تحديث بيانات المتابعة" onclick="window.centrlyApp.reloadParentPortal()">${getIcon('refresh',20,'currentColor')}</button><button class="pp-button" type="button" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></div></header>
+    .pp-wrap{gap:14px}.pp-hero{padding:18px;border-radius:16px;gap:6px}.pp h1{font-size:22px}.pp-top{gap:10px}.pp-brand{font-size:13px}.pp-actions{gap:6px}.pp-actions .pp-button{min-height:44px;padding:7px 10px;font-size:12px;border-radius:10px}.pp-metric{padding:14px;border-radius:14px}.pp-metric>span{font-size:12px}.pp-metric strong{font-size:24px}.pp-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pp-metric small{font-size:11px}.pp-nav{grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:white}.pp-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}.pp-nav button[aria-selected=true]{background:#eef2f7}.pp-nav svg{flex-shrink:0}.pp-more{padding:12px 16px;background:white;border:1px solid var(--line);border-radius:12px;font-size:13px}.pp-more summary{cursor:pointer;min-height:36px}.pp:not([data-active-tab=dashboard]) portal-notifications .pn-banner{display:none}.pp-next{padding:14px}.pp-next p,.pp-next small{font-size:13px}
+    @media(max-width:699px){.pp{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.pp-wrap{gap:12px}.pp-hero{padding:16px}.pp-nav{position:fixed;z-index:40;bottom:0;inset-inline:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px #0f172a0a;padding:6px 8px max(6px,env(safe-area-inset-bottom));gap:4px}.pp-nav button{flex-direction:column;gap:3px;font-size:11px;min-height:54px;padding:6px 2px}.pp-actions{width:auto}.pp-contact{flex:none}.pp-actions .pp-contact{font-size:11px}.pp-metric{padding:12px 8px}.pp-metric strong{font-size:22px}.pp-metric>span{font-size:11px}}
+  </style><main class="pp" data-active-tab="${tab}" aria-label="متابعة ولي الأمر"><div class="pp-wrap">
+    <header class="pp-top"><span class="pp-brand"><span class="pp-mark">سـ</span> ${esc(presentation?.display_title || t('سنترلي'))}<br><small>متابعة ولي الأمر</small></span><div class="pp-actions">${renderLanguageButton()}${renderPortalNotificationButton(data,'parent')}${data.preferences?.show_teacher_contact!==false && /^\d{10,15}$/.test(contact)?html`<a class="pp-button pp-contact" href="https://wa.me/${contact}" target="_blank" rel="noopener noreferrer">التواصل مع المعلم ${getIcon('whatsapp',18,'currentColor')}</a>`:''}<button class="pp-button" id="parent-refresh-data-btn" type="button" aria-label="تحديث بيانات المتابعة" title="تحديث بيانات المتابعة" onclick="window.centrlyApp.reloadParentPortal()">${getIcon('refresh',20,'currentColor')}</button><button class="pp-button" type="button" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></div></header>
     ${siblingSwitcherHtml}
     <section class="pp-hero" aria-labelledby="pp-student"><p class="pp-eyebrow">متابعة ابنك، في مكان واحد</p><h1 id="pp-student">${esc(s.name)}</h1><p class="pp-subtitle">${esc(s.teacher_name || presentation?.display_title || 'متابعة الطالب')}${s.subject_name ? ` · ${esc(s.subject_name)}` : ''}</p><div class="pp-row"><span class="pp-subtitle">${esc(s.group_name || '')}</span>${s.student_code ? html`<small>كود الطالب <b class="pp-code">${esc(s.student_code)}</b></small>` : ''}</div>${renderPortalWelcome(data)}<p id="parent-sync-status" class="pp-sync" role="status" aria-live="polite"></p></section>
-    ${renderPortalHomeSummary(data,'parent',{showWelcome:false})}
-    <section class="pp-summary" aria-label="ملخص المتابعة">${metric('الحضور',summary.total_sessions ? summary.attendance_rate : '—',summary.total_sessions ? message`${summary.attended_count ?? 0} من ${summary.total_sessions} حصص` : 'لا توجد حصص مسجلة')}${metric('الغياب',summary.total_sessions ? summary.absent_count ?? 0 : '—')}${metric('واجبات تم تسليمها',`${completed} / ${homework.length}`)}${metric('متوسط الدرجات',quizzes.length ? summary.quiz_average_percentage ?? '—' : '—')}</section>
-    <nav class="pp-nav" role="tablist" aria-label="أقسام المتابعة" onkeydown="window.parentPortalTabKey(event)">${tabs.map(([id,label])=>`<button type="button" role="tab" id="tab-btn-${id}" aria-controls="tab-content-${id}" aria-selected="${id===tab}" tabindex="${id===tab?'0':'-1'}" onclick="window.switchParentPortalTab('${id}')">${t(label)}</button>`).join('')}</nav>
+    ${renderPortalNotifications(data,'parent',{button:false})}
+    <section class="pp-panel" id="tab-content-dashboard" role="tabpanel" aria-labelledby="tab-btn-dashboard" ${tab==='dashboard'?'':'hidden'}><section class="pp-summary" aria-label="ملخص المتابعة">${metric('الحضور',summary.total_sessions ? summary.attendance_rate : '—',summary.total_sessions ? message`${summary.attended_count ?? 0} من ${summary.total_sessions} حصص` : 'لا توجد حصص مسجلة')}${metric('واجبات تم تسليمها',`${completed} / ${homework.length}`)}${metric('متوسط الدرجات',quizzes.length ? summary.quiz_average_percentage ?? '—' : '—')}</section>
+    ${nextClass?html`<article class="pp-card pp-next"><div class="pp-row"><strong>الحصة القادمة</strong>${getIcon('calendar',18)}</div><p>${esc(nextClass.group_name || s.group_name || '')}</p><small><bdi>${esc(dateLabel(nextClass.session_date))} ${esc(nextClass.start_time || '')}</bdi></small></article>`:''}
+    ${data.preferences?.show_parent_rank===true && summary.student_rank?html`<details class="pp-more"><summary>ترتيب ابنك في المجموعة</summary><p>${message`المركز ${Number(summary.student_rank)} من ${Number(summary.group_size) || '—'}`}</p></details>`:''}</section>
+    <nav class="pp-nav" role="tablist" aria-label="أقسام المتابعة" onkeydown="window.parentPortalTabKey(event)">${tabs.map(([id,label,icon])=>`<button type="button" role="tab" id="tab-btn-${id}" aria-controls="tab-content-${id}" aria-selected="${id===tab}" tabindex="${id===tab?'0':'-1'}" onclick="window.switchParentPortalTab('${id}')">${getIcon(icon,20)}<span>${t(label)}</span></button>`).join('')}</nav>
     <section class="pp-panel" id="tab-content-attendance" role="tabpanel" aria-labelledby="tab-btn-attendance" ${tab==='attendance'?'':'hidden'}><h2>سجل الحضور</h2>${sessions.length ? sessions.map(s=>html`<article class="pp-card"><div class="pp-row"><h3>حصة ${esc(s.session_number ?? '')}</h3>${pill(s.attended?'حاضر':'غائب',s.attended?'good':'attention')}</div><small>${esc(dateLabel(s.session_date))}</small>${s.attended && ['done','partial','missing'].includes(s.homework_status)?html`<p class="pp-subtitle">الواجب: ${t(s.homework_status==='done'?'تم التسليم بالكامل':s.homework_status==='partial'?'تسليم جزئي':'لم يُسلّم')}</p>`:''}${s.comment?html`<p class="pp-note">ملاحظة المعلم: ${esc(s.comment)}</p>`:''}</article>`).join(''):empty('لا توجد حصص مسجلة حتى الآن.')}</section>
     <section class="pp-panel" id="tab-content-quizzes" role="tabpanel" aria-labelledby="tab-btn-quizzes" ${tab==='quizzes'?'':'hidden'}><h2>الدرجات والنتائج</h2>${quizzes.length?quizzes.map(q=>`<article class="pp-card"><div class="pp-row"><h3>${esc(q.title)}</h3>${pill(`${q.score ?? '—'} / ${q.max_score ?? '—'}`)}</div>${q.date?`<small>${esc(dateLabel(q.date))}</small>`:''}${q.tier?`<p class="pp-subtitle">${esc(q.tier)}</p>`:''}${q.note?html`<p class="pp-note">ملاحظة المعلم: ${esc(q.note)}</p>`:''}</article>`).join(''):empty('لم تُرصد درجات بعد. ستظهر هنا بعد رصدها من المعلم.')}</section>
     <section class="pp-panel" id="tab-content-homework" role="tabpanel" aria-labelledby="tab-btn-homework" ${tab==='homework'?'':'hidden'}><h2>متابعة تسليم الواجبات</h2><p class="pp-subtitle">حالة التسليم وموعده، بخطوة بسيطة.</p>${homework.length?homework.map(h=>{const done=submitted(h),timing=done?parentHomeworkTiming(h):'';return `<article class="pp-card"><h3>${esc(h.title)}</h3><div class="pp-row">${pill(homeworkStatus(h),done?'good':'attention')}${timing?pill(timing,timing==='متأخر'?'attention':''):''}</div>${h.due_date?html`<p class="pp-subtitle">آخر موعد: ${esc(dateLabel(h.due_date))}</p>`:''}${h.submitted_at?html`<p class="pp-subtitle">وقت التسليم: ${esc(dateLabel(h.submitted_at))}</p>`:''}${h.submission_status==='rejected'?markup('<p class="pp-note">طلب المعلم إعادة التسليم.</p>'):''}</article>`;}).join(''):empty('لا توجد واجبات مطلوبة حتى الآن.')}</section>
@@ -99,9 +105,10 @@ export function renderParentPortalView(data = {}, activeTab = 'attendance') {
 if (typeof window !== 'undefined') {
   window.switchParentPortalTab = function(name) {
     const target = name === 'materials' ? 'homework' : name;
-    if (!['attendance','quizzes','homework'].includes(target)) return;
+    if (!['dashboard','attendance','quizzes','homework'].includes(target)) return;
     try { localStorage.setItem('centrly_portal_parent_tab',target); sessionStorage.setItem('centrly_portal_parent_tab',target); } catch {}
-    for (const tab of ['attendance','quizzes','homework']) {
+    document.querySelector('.pp')?.setAttribute('data-active-tab',target);
+    for (const tab of ['dashboard','attendance','quizzes','homework']) {
       const panel = document.getElementById('tab-content-'+tab), button = document.getElementById('tab-btn-'+tab);
       if (panel) panel.hidden = tab !== target;
       if (button) { button.setAttribute('aria-selected',String(tab===target)); button.tabIndex=tab===target?0:-1; }
@@ -109,10 +116,10 @@ if (typeof window !== 'undefined') {
   };
   window.parentPortalTabKey = function(event) {
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-    const tabs = ['attendance','quizzes','homework'], index = tabs.findIndex(id=>event.target.id==='tab-btn-'+id);
+    const tabs = ['dashboard','attendance','quizzes','homework'], index = tabs.findIndex(id=>event.target.id==='tab-btn-'+id);
     if (index<0) return;
     event.preventDefault();
-    const next = event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowLeft'?1:2))%3;
+    const next = event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowLeft'?1:tabs.length-1))%tabs.length;
     window.switchParentPortalTab(tabs[next]); document.getElementById('tab-btn-'+tabs[next])?.focus();
   };
 }
