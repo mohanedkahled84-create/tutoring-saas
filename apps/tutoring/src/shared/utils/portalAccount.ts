@@ -13,7 +13,7 @@ export function parentMonitorPayload(data:any) {
     teacher_phone:data.teacher_phone,
     preferences:resolvePortalPreferences(data.preferences),
     announcements:(data.announcements || []).map((row:any)=>pick(row,['id','title','body','published_at','expires_at'])),
-    upcoming_sessions:(data.upcoming_sessions || []).map((row:any)=>pick(row,['session_date','start_time','end_time','group_name'])),
+    upcoming_sessions:(data.upcoming_sessions || []).map((row:any)=>pick(row,['id','session_date','start_time','end_time','group_name','is_extra','extra_topic'])),
     summary:pick(data.summary,['total_sessions','attended_count','absent_count','attendance_rate','quiz_average_percentage',...(data.preferences?.show_parent_rank===true?['student_rank','group_size','rank_period']:[])]),
     sessions:(data.sessions || []).map((row:any)=>pick(row,['session_number','session_date','attended','homework_status','comment'])),
     quizzes:(data.quizzes || []).map((row:any)=>({...pick(row,['id','title','score','max_score','percentage','tier','note']),date:row.date || row.quiz_date || ''})),

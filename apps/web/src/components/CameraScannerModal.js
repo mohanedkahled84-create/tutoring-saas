@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.52';
-import {html} from '../i18n/index.js?v=9.99.52';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.52';
-import { getIcon } from '../utils/icons.js?v=9.99.52';
-import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.52';
+import {t as uiText} from '../i18n/index.js?v=9.99.53';
+import {html} from '../i18n/index.js?v=9.99.53';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.53';
+import { getIcon } from '../utils/icons.js?v=9.99.53';
+import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.53';
 
 /**
  * Camera Scanner & Audio Feedback Suite (DEV-SCAN)

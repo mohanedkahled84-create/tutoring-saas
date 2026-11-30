@@ -1,9 +1,9 @@
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.52';
-import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.52';
-import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.52';
-import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.52';
-import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.52';
-import { getIcon } from '../utils/icons.js?v=9.99.52';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.53';
+import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.53';
+import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.53';
+import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.53';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.53';
+import { getIcon } from '../utils/icons.js?v=9.99.53';
 
 // Keep only the fields needed by a read-only parent dashboard in the device cache.
 export function parentPortalSnapshot(data) {
@@ -15,7 +15,7 @@ export function parentPortalSnapshot(data) {
     teacher_phone:data.teacher_phone, contact_phone:data.contact_phone,
     preferences:data.preferences,
     announcements:list(data.announcements,['id','title','body','published_at','expires_at']),
-    upcoming_sessions:list(data.upcoming_sessions,['session_date','start_time','end_time','group_name']),
+    upcoming_sessions:list(data.upcoming_sessions,['id','session_date','start_time','end_time','group_name','is_extra','extra_topic']),
     sessions:list(data.sessions,['session_number','session_date','attended','homework_status','comment']),
     quizzes:list(data.quizzes,['title','score','max_score','date','tier','note']),
     materials:list((data.materials || []).filter(h => h && (h.is_homework || h.type === 'homework')),['title','type','is_homework','submission_status','submitted_at','due_date']),

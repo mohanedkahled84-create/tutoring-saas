@@ -1,14 +1,15 @@
-import {homeworkExpired,homeworkWasSubmitted,homeworkStatus} from './HomeworkSubmissionUI.js?v=9.99.52';
-import {html,markup} from '../i18n/index.js?v=9.99.52';
-import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.52';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.52";
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.52';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.52';
-import { getIcon } from "../utils/icons.js?v=9.99.52";
-import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.52";
-import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.52";
-import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.52";
-import { request } from "../services/api.js?v=9.99.52";
+import {gradeStyle,renderPagedCollection} from './PortalCollections.js?v=9.99.53';
+import {homeworkExpired,homeworkWasSubmitted,homeworkStatus} from './HomeworkSubmissionUI.js?v=9.99.53';
+import {html,markup} from '../i18n/index.js?v=9.99.53';
+import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.53';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.53";
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.53';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.53';
+import { getIcon } from "../utils/icons.js?v=9.99.53";
+import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.53";
+import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.53";
+import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.53";
+import { request } from "../services/api.js?v=9.99.53";
 
 /**
  * Centrly Student Web Portal Component
@@ -340,7 +341,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
           </div>
         </section>
 
-        ${renderPortalHomeSummary(portalData)}
+        ${activeTab==='dashboard'?renderPortalHomeSummary(portalData):''}
         <!-- Teacher Direct WhatsApp Contact Card -->
         ${teacherWaUrl ? html`
           <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
@@ -1021,7 +1022,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-              ${quizzes.length > 0 ? quizzes.map(q => {
+              ${quizzes.length > 0 ? renderPagedCollection(quizzes.map(q => {
                 const tierColor = q.percentage >= 85 ? '#059669' : (q.percentage >= 65 ? '#d97706' : '#dc2626');
                 const tierBg = q.percentage >= 85 ? '#ecfdf5' : (q.percentage >= 65 ? '#fffbeb' : '#fef2f2');
                 return `
@@ -1036,7 +1037,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                         <span style="font-size: 0.75rem; font-weight: 800; color: ${tierColor}; background: ${tierBg}; padding: 0.2rem 0.55rem; border-radius: 0.4rem;">
                           ${escapeHtml(q.tier)}
                         </span>
-                        <span style="font-size: 1.1rem; font-weight: 900; color: #1d4ed8; font-family: monospace; background: #eff6ff; padding: 0.25rem 0.65rem; border-radius: 0.4rem; border: 1px solid #bfdbfe;">
+                        <span style="font-size: 1.1rem; font-weight: 900; ${gradeStyle(q)}; font-family: monospace; padding: 0.25rem 0.65rem; border-radius: 0.4rem; border: 1px solid #bfdbfe;">
                           ${escapeHtml(q.score)} / ${escapeHtml(q.max_score)}
                         </span>
                       </div>
@@ -1054,7 +1055,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                     ` : ''}
                   </div>
                 `;
-              }).join('') : html`
+              })) : html`
                 <div style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1;">
                   لم يتم رصد درجات كويزات حتى الآن. ستظهر نتائجك هنا فور تصحيح المعلم للكويز مباشرة.
                 </div>

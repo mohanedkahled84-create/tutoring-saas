@@ -1,17 +1,18 @@
-import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.52';
-import {t as uiText} from '../i18n/index.js?v=9.99.52';
-import {html,markup} from '../i18n/index.js?v=9.99.52';
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.52';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.52';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.52';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.52';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.52';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.52';
-import { getIcon } from '../utils/icons.js?v=9.99.52';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.52';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.52';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.52';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.52';
+import {prepareHomeworkImage,readHomeworkFile,sendHomeworkFile,homeworkUploadExplanation,showHomeworkUploadFeedback} from '../utils/homeworkUploadClient.js?v=9.99.53';
+import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.53';
+import {t as uiText} from '../i18n/index.js?v=9.99.53';
+import {html,markup} from '../i18n/index.js?v=9.99.53';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.53';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.53';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.53';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.53';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.53';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.53';
+import { getIcon } from '../utils/icons.js?v=9.99.53';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.53';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.53';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.53';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.53';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -576,17 +577,18 @@ export function registerUnifiedPortalActions(app) {
     };
 
     const isPdf = (file.type && file.type.includes('pdf')) || (file.name && file.name.toLowerCase().endsWith('.pdf'));
-    const isImage = (file.type && file.type.startsWith('image/')) || (file.name && /\.(jpg|jpeg|png|webp|heic|bmp)$/i.test(file.name));
+    const isImage = /^(image\/(jpeg|png|webp))$/.test(file.type || '') || /\.(jpg|jpeg|png|webp)$/i.test(file.name || '');
 
+    if(file.size===0){showHomeworkUploadFeedback(materialId,uiText('الملف فارغ. اختر ملف الحل المحفوظ على جهازك.'));resetFileInput();return;}
     if (!isPdf && !isImage) {
       resetFileInput();
-      this.showToast(uiText('يرجى رفع ملف الواجب بصيغة PDF أو صورة واضحة (JPG / PNG / WEBP).'), 'warning');
+      this.showToast(uiText('يرجى رفع ملف الواجب بصيغة PDF أو صورة واضحة (JPG / PNG / WEBP).'), 'warning');showHomeworkUploadFeedback(materialId,uiText('استخدم PDF أو JPG أو PNG أو WEBP. لو الصورة HEIC على آيفون، احفظها PDF أو JPG أولًا.'));
       return;
     }
 
     if (file.size > 25 * 1024 * 1024) {
       resetFileInput();
-      this.showToast(uiText('حجم الملف يتجاوز الحد الأقصى المسموح به (25 ميجابايت). يرجى ضغط الملف أو تقليل دقة الصور.'), 'warning');
+      this.showToast(uiText('حجم الملف يتجاوز الحد الأقصى المسموح به (25 ميجابايت). يرجى ضغط الملف أو تقليل دقة الصور.'), 'warning');showHomeworkUploadFeedback(materialId,homeworkUploadExplanation({status:413}));
       return;
     }
 
@@ -608,11 +610,16 @@ export function registerUnifiedPortalActions(app) {
     const ownerToken=this._studentPortalToken || this._parentPortalToken;
     const isCurrent=()=>!ownerToken || ownerToken===(this._studentPortalToken || this._parentPortalToken);
     const uploadKey=token+':'+materialId;this._homeworkUploads ||=new Set();if(this._homeworkUploads.has(uploadKey))return;this._homeworkUploads.add(uploadKey);
+    let uploadConfirmed=false;
+    const refreshSubmission=()=>this.loadStudentPortal(token,{force:true});
+    if(navigator.onLine===false){this._homeworkUploads.delete(uploadKey);showHomeworkUploadFeedback(materialId,uiText('أنت غير متصل بالإنترنت. اتصل بشبكة ثم اختر الملف مرة أخرى.'));return;}
     const btn = document.getElementById(`hw-upload-btn-${materialId}`);
     const originalText = btn ? btn.innerHTML : '';
+    document.getElementById('hw-upload-feedback-'+materialId)?.remove();
+    const updateUploadButton=content=>{if(!isCurrent())return;const live=document.getElementById('hw-upload-btn-'+materialId);if(live){live.disabled=true;live.setAttribute('aria-busy','true');live.innerHTML=content;}};
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = markup('<span>جارٍ معالجة الملف...</span>');
+      updateUploadButton(markup('<span>جارٍ معالجة الملف...</span>'));
     }
 
     try {
@@ -621,8 +628,8 @@ export function registerUnifiedPortalActions(app) {
       let uploadFileSize = file.size;
 
       if (isImage) {
-        if (btn) btn.innerHTML = markup('<span>جارٍ تجهيز وضغط الصورة للرفع السريع...</span>');
-        const compressed = await this.compressImageFile(file, 1280, 0.68);
+        updateUploadButton(markup('<span>جارٍ تجهيز وضغط الصورة للرفع السريع...</span>'));
+        const compressed = await prepareHomeworkImage(file,selected=>this.compressImageFile(selected,1280,0.68));
         if (compressed && compressed.data) {
           uploadBase64 = compressed.data;
           uploadFileName = compressed.name;
@@ -631,66 +638,18 @@ export function registerUnifiedPortalActions(app) {
       }
 
       if (!uploadBase64) {
-        if (btn) btn.innerHTML = markup('<span>جارٍ قراءة الملف...</span>');
-        uploadBase64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (e) => resolve(e.target.result);
-          reader.onerror = () => reject(new Error('تعذر قراءة الملف من جهازك'));
-          reader.readAsDataURL(file);
-        });
+        updateUploadButton(markup('<span>جارٍ قراءة الملف...</span>'));
+        uploadBase64 = await readHomeworkFile(file);
       }
 
-      if (btn) btn.innerHTML = markup('<span>جارٍ بدء الرفع (0%)...</span>');
+      updateUploadButton(markup('<span>جارٍ بدء الرفع (0%)...</span>'));
 
-      // Upload with real-time percentage progress tracking
-      await new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `${API_BASE_URL}/public/homework/submit`);
-        xhr.setRequestHeader('Content-Type', 'application/json');
-
-        const totalMb = (uploadFileSize / (1024 * 1024)).toFixed(1);
-
-        xhr.upload.onprogress = (evt) => {
-          if (evt.lengthComputable && btn) {
-            const percent = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
-            const loadedMb = (evt.loaded / (1024 * 1024)).toFixed(1);
-            btn.innerHTML = html`<span>جارٍ الرفع (${percent}% • ${loadedMb}/${totalMb} ميجا)...</span>`;
-          }
-        };
-
-        xhr.upload.onload = () => {
-          if (btn) btn.innerHTML = markup('<span>تم الرفع 100%! جارٍ حفظ وتأكيد الواجب في السحابة...</span>');
-        };
-
-        xhr.onload = () => {
-          if (btn) btn.innerHTML = markup('<span>جارٍ معالجة وحفظ الواجب في السحابة...</span>');
-          let respData = {};
-          try {
-            respData = JSON.parse(xhr.responseText);
-          } catch (_) {}
-
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve(respData);
-          } else {
-            const errMsg = respData?.error?.message || `فشل حفظ الواجب (${xhr.status})`;
-            reject(new Error(errMsg));
-          }
-        };
-
-        xhr.onerror = () => reject(new Error('انقطع الاتصال بالإنترنت أثناء الرفع. يرجى التأكد من استقرار الشبكة والمحاولة مجدداً'));
-        xhr.ontimeout = () => reject(new Error(`استغرق رفع الملف (${totalMb} ميجا) وقتاً طويلاً بسبب بطء سرعة الرفع لديك. يرجى الاتصال بشبكة أسرع أو تقليل حجم الملف والمحاولة مرة أخرى`));
-        // Dynamic timeout: 6 minutes minimum, up to 15 minutes (900,000ms) for large files up to 25MB on slow ADSL/3G
-        const uploadTimeoutMs = Math.min(900000, Math.max(360000, Math.round((uploadFileSize / (25 * 1024)) * 1000) + 120000));
-        xhr.timeout = uploadTimeoutMs;
-
-        xhr.send(JSON.stringify({
-          token,
-          material_id: materialId,
-          file_data: uploadBase64,
-          file_name: uploadFileName,
-          file_size: uploadFileSize,
-        }));
-      });
+      const response=await sendHomeworkFile({url:`${API_BASE_URL}/public/homework/submit`,body:{token,material_id:materialId,file_data:uploadBase64,file_name:uploadFileName,file_size:uploadFileSize},size:uploadFileSize,
+        onProgress:(percent,loaded)=>{updateUploadButton(html`<span>جارٍ الرفع (${percent}% • ${(loaded/(1024*1024)).toFixed(1)}/${(uploadFileSize/(1024*1024)).toFixed(1)} ميجا)...</span><progress value="${percent}" max="100" style="display:block;width:100%;height:4px"></progress>`);},
+        onSent:()=>{updateUploadButton(uiText('تم إرسال الملف. جارٍ تأكيد حفظ الواجب…'));}});
+      uploadConfirmed=true;
+      const savedMaterial=this._studentHomeworkById?.get(materialId);
+      if(savedMaterial && isCurrent())Object.assign(savedMaterial,{submission_status:'pending',submitted_at:response.submission?.submitted_at || new Date().toISOString()});
 
       if(!isCurrent())return;
       this.showToast(uiText('تم رفع حل الواجب بنجاح وإرساله لمعلمك للمراجعة.'), 'success');
@@ -706,13 +665,16 @@ export function registerUnifiedPortalActions(app) {
     } catch (subErr) {
       if(!isCurrent())return;
       console.error('Homework upload error:', subErr);
-      this.showToast(`فشل رفع الواجب: ${subErr.message || 'حدث خطأ في الاتصال'}`, 'danger');
-      resetFileInput();
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+      const explanation=uploadConfirmed?uiText('تم حفظ الحل، لكن تعذر تحديث الصفحة. اضغط تحديث حالة التسليم لعرضه.'):homeworkUploadExplanation(subErr);
+      this.showToast(explanation,uploadConfirmed?'success':'danger');
+      showHomeworkUploadFeedback(materialId,explanation,{success:uploadConfirmed,refresh:refreshSubmission});
+      const liveButton=isCurrent()?document.getElementById('hw-upload-btn-'+materialId):null;
+      if (liveButton) {
+        liveButton.disabled = uploadConfirmed;
+        liveButton.removeAttribute('aria-busy');
+        liveButton.innerHTML = uploadConfirmed?uiText('تم التسليم'):originalText;
       }
-    } finally {this._homeworkUploads.delete(uploadKey);}
+    } finally {this._homeworkUploads.delete(uploadKey);if(isCurrent())document.getElementById('hw-upload-btn-'+materialId)?.removeAttribute('aria-busy');}
   }
 
 

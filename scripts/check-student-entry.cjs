@@ -37,7 +37,7 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
   populated=true;await page.evaluate(()=>window.centrlyApp.reloadStudentPortal());
   assert.equal(await page.locator('.bs-metric strong').nth(0).innerText(),'75%');
   assert.equal(await page.locator('.bs-metric strong').nth(1).innerText(),'0%','A real zero grade remains visible');
-  await page.locator('#basic-tab-homework').click();assert.equal(await page.locator('#hw-upload-btn-10000000-0000-4000-8000-000000000002').count(),0);await page.locator('#hw-file-input-10000000-0000-4000-8000-000000000001').setInputFiles({name:'solution.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nfixture')});await page.waitForFunction(()=>document.querySelector('#basic-panel-homework')?.innerText.includes('قيد المراجعة'));assert.equal(uploaded,true);
+  await page.locator('#basic-tab-homework').click();assert.equal(await page.locator('#hw-upload-btn-10000000-0000-4000-8000-000000000002').count(),0);await page.locator('#hw-file-input-10000000-0000-4000-8000-000000000001').setInputFiles({name:'solution.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nfixture')});await page.locator('[data-homework-archive]').waitFor();await page.locator('[data-homework-archive] summary').click();await page.waitForFunction(()=>document.querySelector('[data-homework-archive]')?.innerText.includes('قيد المراجعة'));assert.equal(uploaded,true);
   for(const id of ['attendance','grades','homework','materials','card','dashboard']){
    await page.locator(id==='card'&&width<700?'#basic-card-shortcut':'#basic-tab-'+id).click();
    await page.locator('#basic-panel-'+id).waitFor({state:'visible'});

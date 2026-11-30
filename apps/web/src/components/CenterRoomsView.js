@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.52';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.52";
-import { getIcon } from "../utils/icons.js?v=9.99.52";
+import {html} from '../i18n/index.js?v=9.99.53';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.53";
+import { getIcon } from "../utils/icons.js?v=9.99.53";
 
 /**
  * Centrly Center Rooms Management Component

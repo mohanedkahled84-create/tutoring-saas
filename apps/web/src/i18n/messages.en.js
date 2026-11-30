@@ -1,5 +1,14 @@
 // System interface text only. User content must never be added here.
 export const englishMessages = {
+  "الملف فارغ. اختر ملف الحل المحفوظ على جهازك.": "The file is empty. Choose the solution file saved on your device.",
+  "استخدم PDF أو JPG أو PNG أو WEBP. لو الصورة HEIC على آيفون، احفظها PDF أو JPG أولًا.": "Use PDF, JPG, PNG or WEBP. For an iPhone HEIC photo, save it as PDF or JPG first.",
+  "أنت غير متصل بالإنترنت. اتصل بشبكة ثم اختر الملف مرة أخرى.": "You are offline. Connect to a network, then choose the file again.",
+  "تم إرسال الملف. جارٍ تأكيد حفظ الواجب…": "File sent. Confirming the saved submission…",
+  "تم حفظ الحل، لكن تعذر تحديث الصفحة. اضغط تحديث حالة التسليم لعرضه.": "Your solution was saved, but the page could not refresh. Refresh the submission status to see it.",
+  "الحصص القادمة": "Upcoming classes",
+  "لا توجد واجبات مطلوبة حاليًا.": "No homework is currently due.",
+  "التسليمات السابقة ({0})": "Previous submissions ({0})",
+  "صفحة {0} من {1}": "Page {0} of {1}",
   "الحصة القادمة": "Next class",
   "ترتيب ابنك في المجموعة": "Your child's group ranking",
   "من {0} إلى {1}": "From {0} to {1}",

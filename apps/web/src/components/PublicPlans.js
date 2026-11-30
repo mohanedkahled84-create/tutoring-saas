@@ -1,7 +1,7 @@
-import {html,markup} from '../i18n/index.js?v=9.99.52';
-import {cyclePicker,priceMarkup} from '../utils/subscriptionPricing.js?v=9.99.52';
-import {request} from '../services/api.js?v=9.99.52';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.52';
+import {html,markup} from '../i18n/index.js?v=9.99.53';
+import {cyclePicker,priceMarkup} from '../utils/subscriptionPricing.js?v=9.99.53';
+import {request} from '../services/api.js?v=9.99.53';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.53';
 let cached=null,loadedAt=0;
 const money=n=>(Number(n)/100).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
 export function renderPublicPricing(){

@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.52';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.52';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.52";
-import { getIcon } from "../utils/icons.js?v=9.99.52";
-import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.52';
+import {t as uiText} from '../i18n/index.js?v=9.99.53';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.53';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.53";
+import { getIcon } from "../utils/icons.js?v=9.99.53";
+import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.53';
 
 /**
  * Centrly Teacher Calendar (DEV-89)
