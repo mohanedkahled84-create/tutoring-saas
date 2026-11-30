@@ -111,6 +111,8 @@ const root = path.resolve(__dirname, "../apps/web");
         {},
         "Every fixture route must render English system text",
       );
+      await page.evaluate(async()=>{const {setLocale}=await import('/src/i18n/index.js');setLocale('ar');centrlyApp.currentRoute='materials';centrlyApp.materials=[{id:'note',type:'pdf',title:'Visible note',url:'https://fixture.invalid/note.pdf'},{id:'homework',type:'pdf',title:'Hidden homework',is_homework:true}];centrlyApp.renderApp(true);});
+      assert.match(await page.locator('#mainContent').innerText(),/Visible note/);assert.doesNotMatch(await page.locator('#mainContent').innerText(),/Hidden homework/);await page.locator('[data-material-storage-help] summary').click();assert.match(await page.locator('[data-material-storage-help]').innerText(),/مرة واحدة/);await page.evaluate(()=>centrlyApp.openAddMaterialModal());await page.locator('#modalMatPdfFileInput').setInputFiles({name:'notes.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(1024*1024)});assert.match(await page.locator('#matPdfSelectedSize').innerText(),/1.00/);assert.match(await page.locator('#matPdfSelectedSize').innerText(),/مرة واحدة/);await page.locator('[data-centrly-language="en"]').first().dispatchEvent('click');assert.match(await page.locator('#matPdfSelectedSize').innerText(),/counted once/);assert.equal(await page.locator('#modalMatPdfFileInput').evaluate(input=>input.files[0].name),'notes.pdf');await page.evaluate(()=>centrlyApp.closeModal());
       await page.evaluate(async () => {
         const { setLocale, html } = await import("/src/i18n/index.js");
         setLocale("ar");

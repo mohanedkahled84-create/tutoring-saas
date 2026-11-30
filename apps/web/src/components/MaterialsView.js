@@ -1,20 +1,12 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.43';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.43';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.43';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.43";
-import { getIcon } from "../utils/icons.js?v=9.99.43";
-import { request } from "../services/api.js?v=9.99.43";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.43';
+import {t as uiText} from '../i18n/index.js?v=9.99.44';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.44';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.44';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.44";
+import { getIcon } from "../utils/icons.js?v=9.99.44";
+import { request } from "../services/api.js?v=9.99.44";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.44';
 
-/**
- * Centrly Teacher Study Materials & Homework Component
- * Allows teachers to upload/link:
- * - Study notes (PDFs)
- * - Video explanations (YouTube/Drive)
- * - External links
- * - Assign as homework with due dates
- * - Target specific groups or all groups
- */
+/** Study notes and external links. Homework and videos use their own pages. */
 
 function resolveSafeMaterialUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return '';
@@ -28,7 +20,7 @@ function resolveSafeMaterialUrl(rawUrl) {
 }
 
 export function renderMaterialsView(materials = [], groups = [], selectedGroupId = 'all') {
-  const materialList = (materials || []).filter(m => m.type !== 'online_quiz');
+  const materialList = (materials || []).filter(m => !m.is_homework && !['homework','online_quiz','video'].includes(m.type));
 
   // Filter if selectedGroupId is provided
   const filtered = selectedGroupId === 'all' 
@@ -36,9 +28,8 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
     : materialList.filter(m => materialInGroup(m,selectedGroupId));
 
   const totalMaterials = materialList.length;
-  const homeworkCount = materialList.filter(m => m.is_homework).length;
   const pdfCount = materialList.filter(m => m.type === 'pdf').length;
-  const videoCount = materialList.filter(m => m.type === 'video').length;
+  const linkCount = materialList.filter(m => m.type === 'link').length;
 
   return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
@@ -70,10 +61,7 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
               ${getIcon('add', 16, '#ffffff')}
               <span>إضافة مذكرة / رابط شرح جديد</span>
             </button>
-            <button class="btn btn-secondary" onclick="window.centrlyApp.openAddHomeworkModal()" style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700;">
-              ${getIcon('add', 16, 'var(--centrly-blue-700)')}
-              <span>إضافة واجب</span>
-            </button>
+
           </div>
         </div>
       </div>
@@ -104,13 +92,24 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
           <div style="font-size: 0.8rem; color: var(--centrly-text); font-weight: 700;">نوعية المحتوى</div>
           <div style="font-size: 1rem; font-weight: 800; color: var(--centrly-ink); margin-top: 0.5rem; display: flex; gap: 0.85rem; align-items: center;">
             <span style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('file', 14, '#1d4ed8')} ${pdfCount} PDF</span>
-            <span style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('video', 14, '#b45309')} ${videoCount} فيديو</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('link', 14, '#b45309')} ${linkCount} رابط</span>
           </div>
           <div style="font-size: 0.75rem; color: var(--centrly-text); margin-top: 0.35rem;">
             موزعة على كافة المجاميع
           </div>
         </div>
       </div>
+
+
+      <details data-material-storage-help class="card" style="margin:0;padding:16px;line-height:1.9">
+        <summary style="cursor:pointer;min-height:44px;font-weight:800">المساحة بتتحسب إزاي؟</summary>
+        <ul style="padding-inline-start:24px">
+          <li>رفع ملف PDF من جهازك يستهلك حجمه مرة واحدة، مهما زاد عدد الطلاب أو المجموعات المسموح لها بفتحه.</li>
+          <li>إسناد نفس المذكرة لمجموعات أخرى أو إعادة استخدامها لا يرفع الملف من جديد. رفعه مرة ثانية من الجهاز ينشئ نسخة ملف إضافية.</li>
+          <li>روابط Google Drive ويوتيوب والمواقع الخارجية لا تستهلك مساحة ملفات سنترلي؛ الملف موجود عند الخدمة الخارجية.</li>
+        </ul>
+        <button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.navigate('billing')">عرض المساحة المستخدمة والمتاحة</button>
+      </details>
 
       <!-- Filters & Materials Table -->
       <div class="card" style="margin: 0;">
@@ -137,11 +136,9 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
           <table class="data-table">
             <thead>
               <tr>
-                <th>عنوان المذكرة / الواجب</th>
+                <th>عنوان المذكرة</th>
                 <th>المجموعة المستهدفة</th>
                 <th>نوع الملف</th>
-                <th>واجب منزلي؟</th>
-                <th>موعد التسليم</th>
                 <th>الرابط المباشر</th>
                 <th>الإجراءات</th>
               </tr>
@@ -196,25 +193,6 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                       ${typeBadge}
                     </td>
                     <td>
-                      ${m.is_homework ? html`
-                        <span class="badge badge-warning" style="font-weight: 800; display: inline-flex; align-items: center; gap: 0.25rem;">
-                          ${getIcon('homework', 12, 'currentColor')}
-                          <span>نعم (واجب)</span>
-                        </span>
-                      ` : html`
-                        <span style="font-size: 0.8rem; color: #94a3b8;">مذكرة عادية</span>
-                      `}
-                    </td>
-                    <td>
-                      ${m.is_homework && m.due_date ? `
-                        <span style="font-size: 0.85rem; font-weight: 700; color: #b45309; font-family: monospace;">
-                          ${escapeHtml(m.due_date)}
-                        </span>
-                      ` : `
-                        <span style="font-size: 0.8rem; color: #94a3b8;">—</span>
-                      `}
-                    </td>
-                    <td>
                       ${hasUrl ? html`
                         <a href="${escapeHtml(resolveSafeMaterialUrl(m.url))}" target="_blank" rel="noopener noreferrer"
                           style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: #1d4ed8; text-decoration: none; background: #eff6ff; padding: 0.25rem 0.6rem; border-radius: 0.4rem; border: 1px solid #bfdbfe;">
@@ -234,7 +212,7 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                       ${renderSourceAnnouncementButton('material',m.id)}
                       <button class="btn btn-secondary" style="min-height:44px;margin-bottom:.35rem" onclick="window.centrlyApp.openMaterialGroupAssignment('${escapeHtml(m.id)}')">إسناد لمجموعات أخرى</button>
                       <button class="btn btn-secondary" style="min-height:44px;margin-bottom:.35rem" onclick="window.centrlyApp.openMaterialCopy('${escapeHtml(m.id)}')">نسخة جديدة للمجموعات الحالية</button>
-                      <button class="btn btn-sm btn-danger" onclick="window.centrlyApp.deleteMaterial('${m.id}', '${escapeHtml(m.title)}')" title="حذف المذكرة">
+                      <button class="btn btn-sm btn-danger" data-material-id="${escapeHtml(m.id)}" data-material-title="${escapeHtml(m.title)}" onclick="window.centrlyApp.deleteMaterial(this.dataset.materialId,this.dataset.materialTitle)" title="حذف المذكرة">
                         ${getIcon('delete', 14)}
                       </button>
                     </td>
@@ -242,10 +220,10 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                 `;
               }).join('') : html`
                 <tr>
-                  <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
+                  <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
                     <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('materials', 36, '#94a3b8')}</div>
                     لا توجد مذكرات أو ملفات تعليمية مسجلة هنا بعد.<br>
-                    اضغط على زر <b>"إضافة مذكرة / واجب جديد"</b> لرفع الروابط والمذكرات لطلابك.
+                    اضغط على زر <b>"إضافة مذكرة / رابط شرح جديد"</b> لرفع الروابط والمذكرات لطلابك.
                   </td>
                 </tr>
               `}
@@ -286,12 +264,12 @@ export function registerMaterialsActions(app) {
             <label class="form-label" style="font-weight: 700;">نوع المحتوى *</label>
             <select id="modalMatType" class="form-select" onchange="window.centrlyApp.onMaterialTypeChange(this.value)">
               <option value="pdf">ملف PDF أو مذكرة</option>
-              <option value="video">فيديو شرح (YouTube / Drive)</option>
               <option value="link">رابط خارجي أو موقع</option>
             </select>
           </div>
         </div>
 
+        <p data-material-storage-note style="font-size:.85rem;line-height:1.8;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px">الملف يُرفع مرة واحدة لكل المجموعات المختارة. الروابط الخارجية لا تستهلك مساحة ملفات سنترلي.</p>
         <!-- PDF Source Segmented Switch & Upload Area (Visible when type == 'pdf') -->
         <div id="matPdfSourceWrapper" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700; margin-bottom: 0.4rem; display: block;">مصدر ملف الـ PDF *</label>
@@ -397,7 +375,7 @@ export function registerMaterialsActions(app) {
     if (preview && nameEl && sizeEl) {
       nameEl.textContent = file.name;
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      sizeEl.textContent = `${sizeMB} ميجابايت`;
+      sizeEl.innerHTML = html`${sizeMB} ميجابايت — تُحتسب مرة واحدة لكل المجموعات المختارة`;
       preview.style.display = 'flex';
       if (dropzone) dropzone.style.display = 'none';
     }

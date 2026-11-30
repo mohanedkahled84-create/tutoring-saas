@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.43';
-import {html} from '../i18n/index.js?v=9.99.43';
-import { getIcon } from '../utils/icons.js?v=9.99.43';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.43';
-import { request } from '../services/api.js?v=9.99.43';
+import {t as uiText} from '../i18n/index.js?v=9.99.44';
+import {html} from '../i18n/index.js?v=9.99.44';
+import { getIcon } from '../utils/icons.js?v=9.99.44';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.44';
+import { request } from '../services/api.js?v=9.99.44';
 
 /**
  * Centrly Promo & Discount Codes Management View

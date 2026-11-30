@@ -1,6 +1,6 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.43';
-import {request} from '../services/api.js?v=9.99.43';
-import {localize as t} from '../utils/language.js?v=9.99.43';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.44';
+import {request} from '../services/api.js?v=9.99.44';
+import {localize as t} from '../utils/language.js?v=9.99.44';
 
 const getActions = () => ({
  'messages.prepare': t('طلب معاينة رسالة واتساب (لا يؤكد الإرسال)', 'WhatsApp message preview requested (does not confirm delivery)'),

@@ -1,6 +1,6 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.43';
-import {request} from '../services/api.js?v=9.99.43';
-import {getLocale,startupMessages,startupStepEnglish} from '../utils/locale.js?v=9.99.43';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.44';
+import {request} from '../services/api.js?v=9.99.44';
+import {getLocale,startupMessages,startupStepEnglish} from '../utils/locale.js?v=9.99.44';
 const routes=new Set(['settings','groups','students','materials','sessions','platform-builder','support']);
 export function renderStartupChecklist(steps=[], locale=getLocale()){
  const done=steps.filter(step=>step.done).length, msg=startupMessages[locale] || startupMessages.ar;
