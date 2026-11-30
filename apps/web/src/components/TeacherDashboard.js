@@ -1,9 +1,10 @@
-import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.40';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.40';
-import {getLocale} from '../utils/locale.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.41';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.41';
+import {getLocale} from '../utils/locale.js?v=9.99.41';
 
 /**
  * Centrly Teacher Dashboard
@@ -154,7 +155,7 @@ export function renderTeacherDashboard(
   const displayActualCenterCut = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : `${actualCenterCut.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
   const displayActualTeacherNet = isFinancialHidden ? '••••••' : !hasActualEarnings ? '—' : !payrollAvailable ? (en?'Unavailable':'غير متاح') : `${actualTeacherNet.toLocaleString(en?'en':'ar-EG')} ${en?'EGP':'ج.م'}`;
 
-  return `
+  return html`
     <style>
       .earnings-summary,.financial-details-trigger{display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;padding:1.25rem;cursor:pointer;border-radius:10px}.earnings-summary:hover,.financial-details-trigger:hover{background:#f8fafc}.earnings-summary:focus-visible,.financial-details-trigger:focus-visible{outline:3px solid var(--centrly-ink);outline-offset:3px}.earnings-disclosure{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--centrly-ink);min-height:44px}.earnings-chevron{display:flex}.earnings-breakdown{padding:0 1.25rem 1.25rem;border-top:1px solid var(--centrly-line);overflow-wrap:anywhere;min-width:0}.earnings-breakdown h3{font-size:1rem;margin:20px 0 12px}.earnings-breakdown h4{font-size:.9rem;margin:0 0 6px}.earnings-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:.85rem}.earnings-line strong{max-width:100%;overflow-wrap:anywhere}.earnings-line-total{border-top:1px solid var(--centrly-line);font-weight:800}.earnings-totals{padding:8px 14px;border-radius:10px;background:#f1f5f9}.earnings-group{border:1px solid var(--centrly-line);padding:16px;border-radius:10px;margin-top:12px}.earnings-note,.earnings-assumptions{font-size:.8rem;color:var(--centrly-text);line-height:1.9}.earnings-assumptions{margin-top:20px;background:#f8fafc;padding:16px;border-radius:10px}.earnings-assumptions ul{padding-inline-start:20px;margin:0}.earnings-assumptions li+li{margin-top:6px}@media(max-width:480px){.earnings-line{display:grid;grid-template-columns:minmax(0,1fr)}.earnings-summary{padding:18px}.earnings-breakdown{padding:0 16px 16px}.earnings-group{padding:14px}}
     </style>

@@ -1,14 +1,15 @@
-import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.40';
-import { authService } from '../services/auth.js?v=9.99.40';
-import { request } from '../services/api.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.40';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.40';
-import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.40';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import {ADMIN_ROUTES,adminRoutePath,adminPathRoute} from './AdminWorkspace.js?v=9.99.41';
+import { authService } from '../services/auth.js?v=9.99.41';
+import { request } from '../services/api.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
+import {enableGoogleButton,startGoogleAuth} from '../services/googleAuth.js?v=9.99.41';
 
 export function renderAuthScreens() {
-  return `
+  return html`
     <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: var(--centrly-surface); padding: 1.5rem;">
       <div class="card" style="max-width: 440px; width: 100%; padding: 2rem; box-shadow: var(--shadow-lg); position: relative;">
         
@@ -210,7 +211,7 @@ export function renderEmailVerificationScreen({ email = '', note = '' } = {}) {
   const safeEmail = email ? email.replace(/[<>"'&]/g, '') : '';
   const safeNote = note ? note.replace(/[<>"'&]/g, '') : '';
 
-  return `
+  return html`
     <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: var(--centrly-surface); padding: 1.5rem;">
       <div class="card" style="max-width: 460px; width: 100%; padding: 2.25rem; box-shadow: var(--shadow-lg); text-align: center; position: relative;">
         
@@ -635,7 +636,7 @@ export function registerAuthActions(app) {
     const origHtml = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ تسجيل الدخول...';
+      btn.innerHTML = markup('<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ تسجيل الدخول...');
     }
 
     let rawIdentifier = document.getElementById('loginEmail')?.value?.trim() || '';
@@ -741,7 +742,7 @@ export function registerAuthActions(app) {
     const origHtml = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ إنشاء الحساب...';
+      btn.innerHTML = markup('<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ إنشاء الحساب...');
     }
 
     const accountType = document.getElementById('signupAccountType')?.value || 'teacher';
@@ -865,7 +866,7 @@ export function registerAuthActions(app) {
 
       if (isPhoneExists) {
         const safePhone = (phone || '').replace(/'/g, "\\'");
-        const friendlyHtml = `
+        const friendlyHtml = html`
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem; text-align:right;">
             <span style="line-height:1.5;">رقم الهاتف (${safePhone || 'هذا'}) مسجل بالفعل بحساب آخر. يمكنك تسجيل الدخول به مباشرة أو استخدام رقم هاتف آخر.</span>
             <button type="button" onclick="window.centrlyApp.switchToLoginWithPhone('${safePhone}')" style="background:#2563eb; color:#ffffff; border:none; border-radius:6px; padding:0.35rem 0.85rem; font-size:0.8rem; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
@@ -876,7 +877,7 @@ export function registerAuthActions(app) {
         this.showAuthAlert(friendlyHtml, 'danger', true);
       } else if (isAlreadyExists) {
         const safeEmail = (email || '').replace(/'/g, "\\'");
-        const friendlyHtml = `
+        const friendlyHtml = html`
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem; text-align:right;">
             <span style="line-height:1.5;">يوجد حساب مسجل بالفعل بهذا البريد الإلكتروني. جرب تسجيل الدخول بدلاً من ذلك.</span>
             <button type="button" onclick="window.centrlyApp.switchToLoginWithEmail('${safeEmail}')" style="background:#2563eb; color:#ffffff; border:none; border-radius:6px; padding:0.35rem 0.85rem; font-size:0.8rem; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
@@ -991,7 +992,7 @@ export function registerAuthActions(app) {
     const origHtml = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ التأكيد...';
+      btn.innerHTML = markup('<span style="display:inline-block;width:1rem;height:1rem;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite;margin-left:0.5rem;vertical-align:middle;"></span> جارٍ التأكيد...');
     }
 
     const email = document.getElementById('verificationEmailInput')?.value?.trim() || this.pendingVerification?.email || '';

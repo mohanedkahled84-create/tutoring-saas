@@ -1,5 +1,6 @@
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
 
 /**
  * Centrly Superadmin - Payment Proofs Review View
@@ -36,7 +37,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
     return p.status === filter;
   });
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Action Bar -->
@@ -111,7 +112,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
       </div>
 
       <!-- Proofs List / Grid -->
-      ${filteredProofs.length === 0 ? `
+      ${filteredProofs.length === 0 ? html`
         <div class="card" style="text-align: center; padding: 3rem 1.5rem; color: var(--centrly-text);">
           <div style="margin-bottom: 0.75rem; display: flex; justify-content: center;">
             ${getIcon('check', 36, '#10b981')}
@@ -144,14 +145,14 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
 
             let statusBadge = '';
             if (isPending) {
-              statusBadge = `<span class="badge" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 800;">بانتظار المراجعة (Pending)</span>`;
+              statusBadge = html`<span class="badge" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 800;">بانتظار المراجعة (Pending)</span>`;
             } else if (isApproved) {
-              statusBadge = `<span class="badge" style="background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-weight: 800;">تم الاعتماد وتفعيل الاشتراك</span>`;
+              statusBadge = html`<span class="badge" style="background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-weight: 800;">تم الاعتماد وتفعيل الاشتراك</span>`;
             } else {
-              statusBadge = `<span class="badge" style="background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; font-weight: 800;">مرفوض</span>`;
+              statusBadge = html`<span class="badge" style="background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; font-weight: 800;">مرفوض</span>`;
             }
 
-            return `
+            return html`
               <div class="card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between; border-radius: 14px; border: 1.5px solid ${isPending ? '#f59e0b' : 'var(--centrly-line)'}; box-shadow: ${isPending ? '0 8px 20px rgba(245, 158, 11, 0.12)' : 'none'};">
                 
                 <div>
@@ -172,7 +173,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                   <!-- Details Grid -->
                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 1rem; background: #f8fafc; padding: 0.75rem; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.825rem;">
                     
-                    ${couponInfo ? `
+                    ${couponInfo ? html`
                       <div style="grid-column: 1 / -1; background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 0.45rem; font-weight: 800; color: #065f46; font-size: 0.85rem;">
                           <span>${getIcon('gift', 16, '#059669')}</span>
@@ -188,7 +189,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                       <span style="color: #64748b;">المبلغ المحول:</span>
                       <div style="font-size: 1.15rem; font-weight: 900; color: ${isZeroOrFree ? '#059669' : 'var(--centrly-blue-800)'}; margin-top: 0.15rem; display: flex; align-items: baseline; gap: 0.35rem;">
                         <span>${Number(proof.amount || 0).toLocaleString('ar-EG')} ج.م</span>
-                        ${isZeroOrFree ? `<span style="font-size: 0.75rem; font-weight: 800; color: #10b981; background: #ecfdf5; padding: 0.1rem 0.4rem; border-radius: 4px;">(مجاني بالكامل 🎉)</span>` : ''}
+                        ${isZeroOrFree ? html`<span style="font-size: 0.75rem; font-weight: 800; color: #10b981; background: #ecfdf5; padding: 0.1rem 0.4rem; border-radius: 4px;">(مجاني بالكامل 🎉)</span>` : ''}
                       </div>
                     </div>
                     <div>
@@ -203,7 +204,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                         ${escapeHtml(proof.reference_number || (isZeroOrFree ? 'تم تطبيق كود الخصم' : 'غير مسجل'))}
                       </span>
                     </div>
-                    ${notesText ? `
+                    ${notesText ? html`
                       <div style="grid-column: 1 / -1;">
                         <span style="color: #64748b;">الباقة والملاحظات:</span>
                         <div style="font-weight: 700; color: #0369a1; margin-top: 0.15rem; background: #f0f9ff; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid #bae6fd; line-height: 1.5;">
@@ -219,7 +220,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                       صورة إيصال التحويل (الاسكرين شوت):
                     </span>
                     
-                    ${hasImage ? `
+                    ${hasImage ? html`
                       <div style="position: relative; border-radius: 10px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #0f172a; cursor: pointer; max-height: 190px;" onclick="window.centrlyApp.openProofFullscreenModal('${proof.id}')">
                         <img id="proofThumb_${proof.id}" src="${proof.proof_image_url}" alt="إيصال التحويل" style="width: 100%; height: 180px; object-fit: contain; display: block; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
                         <div style="position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
@@ -227,7 +228,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                           <span>انقر لتكبير الاسكرين شوت بملء الشاشة</span>
                         </div>
                       </div>
-                    ` : `
+                    ` : html`
                       <div style="padding: 1rem; border: 1.5px dashed #cbd5e1; border-radius: 10px; text-align: center; color: #94a3b8; font-size: 0.8rem; background: #f8fafc;">
                         لم يتم إرفاق صورة (بيانات رقمية فقط)
                       </div>
@@ -236,7 +237,7 @@ export function renderAdminPaymentProofsView(data = {}, currentFilter = 'pending
                 </div>
 
                 <!-- Admin Action Buttons -->
-                ${isPending ? `
+                ${isPending ? html`
                   <div style="border-top: 1px solid #e2e8f0; padding-top: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                       <button type="button" class="btn btn-primary btn-sm" onclick="window.centrlyApp.handleApproveProof('${proof.id}', 30)" style="font-weight: 800; padding: 0.6rem; font-size: 0.825rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; background: #2563eb;">

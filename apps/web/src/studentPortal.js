@@ -1,4 +1,4 @@
-import {registerUnifiedPortalActions} from './components/UnifiedPortalLoginView.js?v=9.99.40';
+import {registerUnifiedPortalActions} from './components/UnifiedPortalLoginView.js?v=9.99.41';
 
 // Use the existing student renderers/actions without initializing a teacher account.
 export async function mountStudentPortal() {

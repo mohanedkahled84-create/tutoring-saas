@@ -1,8 +1,10 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.40';
-import { isUserPro } from "../utils/proGating.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.41';
+import { isUserPro } from "../utils/proGating.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.41";
 
 /**
  * Centrly Video Lessons Management View
@@ -121,7 +123,7 @@ export function openVideoPlayerModal(url, title, watermarkText = "") {
     reportVideoViewToDatabase('watching');
   }
 
-  modal.innerHTML = `
+  modal.innerHTML = html`
     <div style="width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 0.75rem;">
       <!-- Header -->
       <div style="display: flex; justify-content: space-between; align-items: center; color: #fff;">
@@ -275,7 +277,7 @@ export function renderVideoLessonsView(
 
   const isPro = isUserPro(user);
 
-  return `
+  return html`
     <div class="video-lessons-view" style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       <style>
         .video-lessons-view{min-width:0;max-width:100%}.video-lessons-view *{box-sizing:border-box}.video-lessons-view h3,.video-lessons-view p{overflow-wrap:anywhere}
@@ -285,7 +287,7 @@ export function renderVideoLessonsView(
         @media(max-width:600px){.video-lessons-view .mobile-filter-row{width:100%}.video-lessons-view .mobile-filter-row select{width:100%!important}.video-lessons-view .video-library-grid{grid-template-columns:minmax(0,1fr)}.video-lessons-view .video-card-footer{align-items:stretch!important}.video-lessons-view .video-card-actions{width:100%;justify-content:space-between}.video-lessons-view .badge{white-space:normal;line-height:1.7}.video-lessons-view .video-exceptions button{width:100%}}
       </style>
       
-      ${!isPro ? `
+      ${!isPro ? html`
         <div style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 14px 18px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 32px; height: 32px; border-radius: 8px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -361,7 +363,7 @@ export function renderVideoLessonsView(
             const ytId = extractYouTubeId(video.url);
             const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
             const matchedGroup = allGroups.find(g => g.id === video.group_id);
-            const groupName = matchedGroup ? matchedGroup.name : 'جميع المجاميع';
+            const groupName = matchedGroup ? matchedGroup.name : t('جميع المجاميع');
 
             // Decode Gating Rules
             const isGatedByHw = video.book_name === 'approved_homework';
@@ -381,14 +383,14 @@ export function renderVideoLessonsView(
               if (matchedHw) reqHwTitle = matchedHw.title;
             }
 
-            return `
+            return html`
               <div class="card video-card" style="margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--centrly-line); box-shadow: var(--shadow-sm);">
                 
                 <!-- Video Thumbnail / Header -->
                 <div style="position: relative; height: 180px; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                   ${thumbUrl ? `
                     <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(video.title)}" loading="lazy" onerror="this.hidden=true" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;">
-                  ` : `
+                  ` : html`
                     <div style="color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
                       ${getIcon('video', 40, '#64748b')}
                       <span style="font-size: 0.8rem;">فيديو يوتيوب</span>
@@ -411,12 +413,12 @@ export function renderVideoLessonsView(
                   <div>
                     <!-- Gating Status Tag -->
                     <div style="margin-bottom: 0.4rem;">
-                      ${isGatedByHw ? `
+                      ${isGatedByHw ? html`
                         <span class="badge badge-warning" style="display: inline-flex; align-items: center; gap: 0.3rem;">
                           ${getIcon('lock', 12, '#b45309')}
                           <span>مشروط باعتماد: <strong>${escapeHtml(reqHwTitle)}</strong></span>
                         </span>
-                      ` : `
+                      ` : html`
                         <span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.3rem;">
                           ${getIcon('check', 12, '#15803d')}
                           <span>متاح لجميع طلاب المجموعة مباشرة</span>
@@ -436,7 +438,7 @@ export function renderVideoLessonsView(
                   </div>
 
                   <!-- Manual Exceptions Pill -->
-                  ${isGatedByHw ? `
+                  ${isGatedByHw ? html`
                     <div class="video-exceptions" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
                       <span style="color: #64748b;">
                         استثناءات فتح يدوي: <strong style="color: var(--centrly-blue-800);">${allowedStudents.length} طلاب</strong>
@@ -472,7 +474,7 @@ export function renderVideoLessonsView(
             `;
           }).join('')}
         </div>
-      ` : `
+      ` : html`
         <div class="card" style="text-align: center; padding: 3rem 1.5rem; margin: 0; color: #64748b;">
           <div style="display: flex; justify-content: center; margin-bottom: 0.75rem;">
             ${getIcon('video', 48, '#94a3b8')}
@@ -511,7 +513,7 @@ export function registerVideoLessonsActions(app) {
     const homeworkList = (this.materials || []).filter(m => Boolean(m.is_homework));
     const groupsList = this.groups || [];
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddVideoLessonForm" onsubmit="window.centrlyApp.handleAddVideoLessonSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem; text-align: right;" dir="rtl">
         
         <div class="form-group">
@@ -567,7 +569,7 @@ export function registerVideoLessonsActions(app) {
           <!-- Homework Selection Dropdown (Hidden by default) -->
           <div id="videoHomeworkSelectContainer" style="display: none; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1;">
             <label class="form-label" style="font-weight: 700; color: #1e293b;">اختر الواجب المشروط اعتماده:</label>
-            ${homeworkList.length > 0 ? `
+            ${homeworkList.length > 0 ? html`
               <select id="modalVideoRequiredHwId" class="form-select" style="width: 100%; height: 42px; border: 1.5px solid var(--centrly-line, #cbd5e1); border-radius: 8px; padding: 0.6rem 2.25rem 0.6rem 0.85rem; font-family: inherit; font-size: 0.875rem; font-weight: 600; color: var(--centrly-ink, #0f172a); background-color: #ffffff; cursor: pointer;">
                 ${homeworkList.map(hw => `
                   <option value="${escapeHtml(hw.id)}">${escapeHtml(hw.title)}</option>
@@ -577,7 +579,7 @@ export function registerVideoLessonsActions(app) {
                 ${getIcon('info', 14, '#0284c7')}
                 <span>الطالب الذي لم يتم اعتماد واجبه بعد سيظهر له إشعار بأن المحتوى مغلق حتى اعتماد الواجب.</span>
               </div>
-            ` : `
+            ` : html`
               <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.6rem; font-size: 0.8rem; color: #991b1b;">
                 تنبيه: لا يوجد لديك واجبات مضافة حالياً. يمكنك إضافة واجب أولاً من قسم الواجبات أو اختيار "متاح للجميع".
               </div>
@@ -593,14 +595,14 @@ export function registerVideoLessonsActions(app) {
       </form>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="modalAddVideoLessonForm" id="btnSubmitVideoLesson" class="btn btn-primary" style="font-weight: 800; padding: 0.55rem 1.4rem;">
         حفظ ونشر الفيديو الآن
       </button>
     `;
 
-    this.showModal("إضافة فيديو شرح / حل واجب جديد", bodyHtml, footerHtml);
+    this.showModal(uiText("إضافة فيديو شرح / حل واجب جديد"), bodyHtml, footerHtml);
   };
 
   // 3. Toggle Gating Fields
@@ -623,18 +625,18 @@ export function registerVideoLessonsActions(app) {
     const requiredHwId = reqHwSelect ? reqHwSelect.value : null;
 
     if (!title) {
-      this.showToast("يرجى إدخال عنوان الفيديو", "error");
+      this.showToast(uiText("يرجى إدخال عنوان الفيديو"), "error");
       return;
     }
 
     const ytId = extractYouTubeId(url);
     if (!ytId) {
-      this.showToast("يرجى إدخال رابط يوتيوب صحيح (مثال: https://youtu.be/...)", "error");
+      this.showToast(uiText("يرجى إدخال رابط يوتيوب صحيح (مثال: https://youtu.be/...)"), "error");
       return;
     }
 
     if (gatingChoice === "approved_homework" && !requiredHwId) {
-      this.showToast("يرجى اختيار الواجب المشروط اعتماده أو جعل الفيديو متاح للجميع", "error");
+      this.showToast(uiText("يرجى اختيار الواجب المشروط اعتماده أو جعل الفيديو متاح للجميع"), "error");
       return;
     }
 
@@ -680,7 +682,7 @@ export function registerVideoLessonsActions(app) {
           localStorage.setItem('centrly_platform_content', JSON.stringify(this.materials));
         } catch (_) {}
         this.closeModal();
-        this.showToast("تم نشر فيديو الشرح بنجاح", "success");
+        this.showToast(uiText("تم نشر فيديو الشرح بنجاح"), "success");
         this.renderMainContent();
       } else {
         throw new Error(res?.error?.message || "فشل حفظ الفيديو");
@@ -719,7 +721,7 @@ export function registerVideoLessonsActions(app) {
     this._currentExceptionsVideoId = videoId;
     this._currentAllowedStudentIds = new Set(allowedStudentIds);
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 0.85rem; text-align: right;" dir="rtl">
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 0.75rem; font-size: 0.85rem; color: #166534;">
           <strong>منح استثناءات يدوية للطلاب:</strong>
@@ -737,7 +739,7 @@ export function registerVideoLessonsActions(app) {
         <div id="exceptionsStudentListContainer" style="max-height: 280px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
           ${eligibleStudents.length > 0 ? eligibleStudents.map(st => {
             const isChecked = this._currentAllowedStudentIds.has(st.id) || this._currentAllowedStudentIds.has(st.student_code);
-            return `
+            return html`
               <label class="student-exception-row" data-name="${escapeHtml((st.name || '').toLowerCase())}" data-code="${escapeHtml((st.student_code || '').toLowerCase())}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.65rem; border-radius: 6px; background: ${isChecked ? '#eff6ff' : '#ffffff'}; border: 1px solid ${isChecked ? '#bfdbfe' : '#f1f5f9'}; cursor: pointer;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <input type="checkbox" value="${escapeHtml(st.id)}" ${isChecked ? 'checked' : ''} onchange="window.centrlyApp.toggleStudentException('${escapeHtml(st.id)}', this.checked)">
@@ -746,12 +748,12 @@ export function registerVideoLessonsActions(app) {
                     <div style="font-size: 0.72rem; color: #64748b;">كود: ${escapeHtml(st.student_code || '-')} • هاتف: ${escapeHtml(st.student_phone || st.parent_phone || '-')}</div>
                   </div>
                 </div>
-                ${isChecked ? `
+                ${isChecked ? html`
                   <span class="badge badge-blue" style="font-size: 0.7rem; padding: 2px 6px;">مستثنى ومفتوح</span>
                 ` : ''}
               </label>
             `;
-          }).join('') : `
+          }).join('') : html`
             <div style="text-align: center; color: #94a3b8; padding: 1.5rem; font-size: 0.85rem;">
               لا يوجد طلاب مسجلين في هذه المجموعة بعد
             </div>
@@ -767,7 +769,7 @@ export function registerVideoLessonsActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="button" class="btn btn-primary" onclick="window.centrlyApp.saveVideoLessonExceptions('${escapeHtml(videoId)}')" style="font-weight: 800; padding: 0.55rem 1.4rem;">
         حفظ الاستثناءات
@@ -837,7 +839,7 @@ export function registerVideoLessonsActions(app) {
         video.questions = JSON.stringify(meta);
         this.saveCache("materials", this.materials);
         this.closeModal();
-        this.showToast("تم حفظ استثناءات فتح الفيديو بنجاح", "success");
+        this.showToast(uiText("تم حفظ استثناءات فتح الفيديو بنجاح"), "success");
         this.renderMainContent();
       } else {
         throw new Error(res?.error?.message || "تعذر حفظ الاستثناءات");
@@ -865,7 +867,7 @@ export function registerVideoLessonsActions(app) {
             localStorage.setItem('centrly_platform_content', JSON.stringify(this.materials));
           } catch (_) {}
         }
-        this.showToast("تم حذف الفيديو بنجاح", "success");
+        this.showToast(uiText("تم حذف الفيديو بنجاح"), "success");
         this.renderMainContent();
       } else {
         throw new Error(res?.error?.message || "تعذر حذف الفيديو");
@@ -879,7 +881,7 @@ export function registerVideoLessonsActions(app) {
   // 7. Play Video with Watermark
   app.playVideoWithWatermark = function(url, title, watermarkText = "") {
     const teacherName = this.user?.name || "الأستاذ عمر المحمدي";
-    const defaultText = `${teacherName} • منصة سنترلي التعليمية • ${new Date().toLocaleDateString('ar-EG')}`;
+    const defaultText = `${teacherName} • منصة سنترلي التعليمية • ${new Date().toLocaleDateString(formatLocale())}`;
     openVideoPlayerModal(url, title, watermarkText || defaultText);
   };
 }

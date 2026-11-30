@@ -1,6 +1,8 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Center Owner Dashboard (DEV-79)
@@ -33,7 +35,7 @@ export function renderCenterOwnerDashboard(state = {}) {
   const frontDeskScanResult = state.frontDeskScanResult || null;
   const generatedInvite = state.generatedInvite || null;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title & Period Switcher -->
@@ -145,7 +147,7 @@ export function renderCenterOwnerDashboard(state = {}) {
       </div>
 
       <!-- TAB 1: Teachers & Financial Rollup -->
-      ${activeTab === 'teachers' ? `
+      ${activeTab === 'teachers' ? html`
         <div class="card" style="margin: 0; background: #fff;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--centrly-ink); margin: 0;">
@@ -181,7 +183,7 @@ export function renderCenterOwnerDashboard(state = {}) {
 
                   const isPaid = r.payout.status === 'paid';
 
-                  return `
+                  return html`
                     <tr style="border-bottom: 1px solid var(--centrly-line);">
                       <td style="padding: 0.75rem; font-weight: 700; color: var(--centrly-ink);">
                         ${escapeHtml(r.teacher.name)}
@@ -198,8 +200,8 @@ export function renderCenterOwnerDashboard(state = {}) {
                       <td style="padding: 0.75rem; font-weight: 700; color: var(--centrly-success);">${r.summary.center_cut.toLocaleString('ar-EG')} ج.م</td>
                       <td style="padding: 0.75rem;">
                         ${isPaid
-                          ? `<span class="badge badge-success" style="background: var(--centrly-success-light); color: var(--centrly-success); font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('dotSuccess', 8)} <span>مدفوع</span></span>`
-                          : `<span class="badge badge-danger" style="background: var(--centrly-amber-100); color: var(--centrly-amber-700); font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('dotWarning', 8)} <span>معلق</span></span>`
+                          ? html`<span class="badge badge-success" style="background: var(--centrly-success-light); color: var(--centrly-success); font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('dotSuccess', 8)} <span>مدفوع</span></span>`
+                          : html`<span class="badge badge-danger" style="background: var(--centrly-amber-100); color: var(--centrly-amber-700); font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('dotWarning', 8)} <span>معلق</span></span>`
                         }
                       </td>
                       <td style="padding: 0.75rem;">
@@ -213,7 +215,7 @@ export function renderCenterOwnerDashboard(state = {}) {
                       </td>
                     </tr>
                   `;
-                }).join('') : `
+                }).join('') : html`
                   <tr>
                     <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                       لا توجد بيانات تسويات مالية لهذا الشهر بعد.
@@ -227,7 +229,7 @@ export function renderCenterOwnerDashboard(state = {}) {
       ` : ''}
 
       <!-- TAB 2: Room Occupancy & Conflict Engine -->
-      ${activeTab === 'rooms' ? `
+      ${activeTab === 'rooms' ? html`
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
           
           <!-- Rooms List -->
@@ -240,7 +242,7 @@ export function renderCenterOwnerDashboard(state = {}) {
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-              ${rooms.length > 0 ? rooms.map((room) => `
+              ${rooms.length > 0 ? rooms.map((room) => html`
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--centrly-line); background: var(--centrly-surface);">
                   <div>
                     <div style="font-weight: 700; color: var(--centrly-ink);">${escapeHtml(room.name)}</div>
@@ -252,7 +254,7 @@ export function renderCenterOwnerDashboard(state = {}) {
                     </span>
                   </div>
                 </div>
-              `).join('') : `
+              `).join('') : html`
                 <div style="text-align: center; padding: 2rem; color: var(--centrly-text); border: 1px dashed var(--centrly-line); border-radius: var(--radius-sm);">
                   لا توجد قاعات مضافة حتى الآن. أضف قاعة جديدة من النموذج أدناه.
                 </div>
@@ -284,7 +286,7 @@ export function renderCenterOwnerDashboard(state = {}) {
               <div>
                 <label style="font-size: 0.8rem; font-weight: 700;">القاعة المراد حجزها:</label>
                 <select id="conflictRoomSelect" class="form-input" style="width: 100%;" required>
-                  ${rooms.length > 0 ? rooms.map((r) => `<option value="${r.id}">${r.name} (سعة ${r.capacity} طالب)</option>`).join('') : '<option value="">-- لا توجد قاعات مضافة --</option>'}
+                  ${rooms.length > 0 ? rooms.map((r) => html`<option value="${r.id}">${r.name} (سعة ${r.capacity} طالب)</option>`).join('') : markup('<option value="">-- لا توجد قاعات مضافة --</option>')}
                 </select>
               </div>
 
@@ -328,7 +330,7 @@ export function renderCenterOwnerDashboard(state = {}) {
                     ? `${getIcon('close', 16, 'var(--centrly-danger)')} تنبيه تعارض: القاعة محجوزة بالفعل في هذا التوقيت!`
                     : `${getIcon('check', 16, 'var(--centrly-success)')} القاعة شاغرة ومتاحة للحجز في هذا التوقيت`}
                 </div>
-                ${conflictCheckResult.conflicting_booking ? `
+                ${conflictCheckResult.conflicting_booking ? html`
                   <div style="font-size: 0.85rem; color: var(--centrly-ink); margin-top: 0.4rem;">
                     الحصة المتعارضة: <strong>${conflictCheckResult.conflicting_booking.group_name || 'حصة'}</strong> 
                     للمدرس <strong>${conflictCheckResult.conflicting_booking.teacher_name || 'مدرس'}</strong> 
@@ -350,7 +352,7 @@ export function renderCenterOwnerDashboard(state = {}) {
       ` : ''}
 
       <!-- TAB 3: Front-Desk Smart Gate -->
-      ${activeTab === 'front_desk' ? `
+      ${activeTab === 'front_desk' ? html`
         <div class="card" style="margin: 0; background: #fff; border-top: 4px solid var(--centrly-blue-700);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
             <div>
@@ -407,13 +409,13 @@ export function renderCenterOwnerDashboard(state = {}) {
                 ${escapeHtml(frontDeskScanResult.message)}
               </div>
 
-              ${frontDeskScanResult.session ? `
+              ${frontDeskScanResult.session ? html`
                 <div style="display: flex; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap; font-size: 0.9rem;">
                   <div>المدرس: <strong>${escapeHtml(frontDeskScanResult.session.teacher_name || 'غير محدد')}</strong></div>
                   <div>المادة: <strong>${escapeHtml(frontDeskScanResult.session.subject || 'غير محدد')}</strong></div>
                   <div>القاعة: <strong>${escapeHtml(frontDeskScanResult.session.room_name || 'قاعة السنتر')}</strong></div>
                   <div>المجموعة: <strong>${escapeHtml(frontDeskScanResult.session.group_name || 'المجموعة')}</strong></div>
-                  ${frontDeskScanResult.session.is_makeup ? `
+                  ${frontDeskScanResult.session.is_makeup ? html`
                     <span class="badge" style="background: var(--centrly-amber-500); color: #fff; font-weight: 800;">
                       حصّة تعويض
                     </span>
@@ -421,7 +423,7 @@ export function renderCenterOwnerDashboard(state = {}) {
                 </div>
               ` : ''}
             </div>
-          ` : `
+          ` : html`
             <div style="padding: 2rem; text-align: center; border: 2px dashed var(--centrly-line); border-radius: var(--radius-md); color: var(--centrly-text);">
               في انتظار مسح باركود الطالب...
             </div>
@@ -430,7 +432,7 @@ export function renderCenterOwnerDashboard(state = {}) {
       ` : ''}
 
       <!-- TAB 4: Onboarding (Add Teacher / Assistant) -->
-      ${activeTab === 'onboarding' ? `
+      ${activeTab === 'onboarding' ? html`
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
           
           <!-- Add Teacher Form -->
@@ -538,7 +540,7 @@ export function renderCenterOwnerDashboard(state = {}) {
         </div>
 
         <!-- Generated Invite Link Box -->
-        ${generatedInvite ? `
+        ${generatedInvite ? html`
           <div class="card" style="margin-top: 1.5rem; background: var(--centrly-success-light); border: 2px solid var(--centrly-success);">
             <div style="font-weight: 800; font-size: 1.1rem; color: var(--centrly-success); display: flex; align-items: center; gap: 0.4rem;">
               ${getIcon('check', 16, 'var(--centrly-success)')}
@@ -675,15 +677,15 @@ export function registerCenterOwnerActions(app) {
   }
 
   app.openCenterStartSessionModal = function() {
-    const groupOptions = (this.groups || []).map(g => `<option value="${g.id}">${escapeHtml(g.name)} (مستر ${escapeHtml(g.teacher_name || 'المعلم')})</option>`).join('');
-    const roomOptions = (this.centerRooms || []).map(r => `<option value="${r.id}">${escapeHtml(r.name)} (سعة ${r.capacity} طالب)</option>`).join('');
+    const groupOptions = (this.groups || []).map(g => html`<option value="${g.id}">${escapeHtml(g.name)} (مستر ${escapeHtml(g.teacher_name || 'المعلم')})</option>`).join('');
+    const roomOptions = (this.centerRooms || []).map(r => html`<option value="${r.id}">${escapeHtml(r.name)} (سعة ${r.capacity} طالب)</option>`).join('');
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="centerStartSessionForm" onsubmit="window.centrlyApp.handleCenterStartSessionSubmit(event)">
         <div class="form-group" style="margin-bottom: 1rem;">
           <label class="form-label">المجموعة الدراسية والمعلم *</label>
           <select id="centerModalGroupSelect" class="form-select" required>
-            ${groupOptions || '<option value="">لا توجد مجاميع</option>'}
+            ${groupOptions || markup('<option value="">لا توجد مجاميع</option>')}
           </select>
         </div>
         <div class="form-group" style="margin-bottom: 1rem;">
@@ -700,7 +702,7 @@ export function registerCenterOwnerActions(app) {
       </form>
     `;
 
-    this.showModal('تشغيل حصة جديدة في قاعة بالسنتر', bodyHtml);
+    this.showModal(uiText('تشغيل حصة جديدة في قاعة بالسنتر'), bodyHtml);
   }
 
   app.handleCenterStartSessionSubmit = async function(e) {
@@ -761,7 +763,7 @@ export function registerCenterOwnerActions(app) {
         try {
           await request(`/sessions/${sessionId}/end`, { method: 'POST' }).catch(() => {});
           this.centerSessionsState.activeSessions = (this.centerSessionsState.activeSessions || []).filter(s => s.id !== sessionId);
-          this.showToast('تم إنهاء الحصة بنجاح وإخلاء القاعة.', 'success');
+          this.showToast(uiText('تم إنهاء الحصة بنجاح وإخلاء القاعة.'), 'success');
           this.renderMainContent();
         } catch (err) {
           this.showToast(`فشل إنهاء الحصة: ${err.message || 'حدث خطأ'}`, 'danger');
@@ -791,7 +793,7 @@ export function registerCenterOwnerActions(app) {
   }
 
   app.openAddTeacherModalDirect = function() {
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddTeacherForm" onsubmit="window.centrlyApp.handleModalAddTeacherSubmit(event)">
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label">اسم المعلم بالكامل *</label>
@@ -823,7 +825,7 @@ export function registerCenterOwnerActions(app) {
         </div>
       </form>
     `;
-    this.showModal('إضافة معلم جديد في السنتر', bodyHtml);
+    this.showModal(uiText('إضافة معلم جديد في السنتر'), bodyHtml);
   }
 
   app.handleModalAddTeacherSubmit = async function(e) {
@@ -835,7 +837,7 @@ export function registerCenterOwnerActions(app) {
     const revenue_value = parseFloat(document.getElementById('modalTeacherRevenueValue')?.value) || 0;
 
     if (!name || !phone) {
-      this.showToast('يرجى إدخال اسم المعلم ورقم هاتفه', 'error');
+      this.showToast(uiText('يرجى إدخال اسم المعلم ورقم هاتفه'), 'error');
       return;
     }
 
@@ -861,7 +863,7 @@ export function registerCenterOwnerActions(app) {
 
   app.openAddAssistantModalDirect = function() {
     const teacherOptions = (this.centerTeachers || []).map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddAssistantForm" onsubmit="window.centrlyApp.handleModalAddAssistantSubmit(event)">
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label">اسم المساعد بالكامل *</label>
@@ -901,7 +903,7 @@ export function registerCenterOwnerActions(app) {
         </div>
       </form>
     `;
-    this.showModal('إضافة مساعد جديد في السنتر', bodyHtml);
+    this.showModal(uiText('إضافة مساعد جديد في السنتر'), bodyHtml);
   }
 
   app.handleModalAddAssistantSubmit = async function(e) {
@@ -914,7 +916,7 @@ export function registerCenterOwnerActions(app) {
     const can_view_financials = document.getElementById('modalAssistantFinancials')?.checked ?? false;
 
     if (!name || !phone) {
-      this.showToast('يرجى إدخال اسم المساعد ورقم الهاتف', 'error');
+      this.showToast(uiText('يرجى إدخال اسم المساعد ورقم الهاتف'), 'error');
       return;
     }
 
@@ -939,7 +941,7 @@ export function registerCenterOwnerActions(app) {
   }
 
   app.openAddRoomModalDirect = function() {
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddRoomForm" onsubmit="window.centrlyApp.handleModalAddRoomSubmit(event)">
         <div class="form-group" style="margin-bottom: 0.75rem;">
           <label class="form-label">اسم القاعة *</label>
@@ -955,7 +957,7 @@ export function registerCenterOwnerActions(app) {
         </div>
       </form>
     `;
-    this.showModal('إضافة قاعة جديدة في السنتر', bodyHtml);
+    this.showModal(uiText('إضافة قاعة جديدة في السنتر'), bodyHtml);
   }
 
   app.handleModalAddRoomSubmit = async function(e) {
@@ -964,7 +966,7 @@ export function registerCenterOwnerActions(app) {
     const capacity = parseInt(document.getElementById('modalRoomCapacity')?.value, 10);
 
     if (!name || !capacity) {
-      this.showToast('يرجى ملء اسم القاعة وسعتها', 'error');
+      this.showToast(uiText('يرجى ملء اسم القاعة وسعتها'), 'error');
       return;
     }
 
@@ -996,7 +998,7 @@ export function registerCenterOwnerActions(app) {
       if (!this.centerDashboardState.rooms) this.centerDashboardState.rooms = [];
       this.centerDashboardState.rooms.push(res.room || { id: res.id || `room-${Date.now()}`, name, capacity });
       this.renderMainContent();
-      this.showToast('تمت إضافة القاعة بنجاح!', 'success');
+      this.showToast(uiText('تمت إضافة القاعة بنجاح!'), 'success');
     } catch (err) {
       this.showToast(`فشل إضافة القاعة: ${err.message || 'حدث خطأ'}`, 'danger');
     }
@@ -1011,7 +1013,7 @@ export function registerCenterOwnerActions(app) {
     const studentCount = parseInt(document.getElementById('conflictStudentCount')?.value, 10) || undefined;
 
     if (!roomId) {
-      this.showToast('يرجى اختيار القاعة أولاً', 'info');
+      this.showToast(uiText('يرجى اختيار القاعة أولاً'), 'info');
       return;
     }
 
@@ -1091,7 +1093,7 @@ export function registerCenterOwnerActions(app) {
           invite_url: res.invite_url,
         };
       } else {
-        this.showToast('تمت إضافة المدرس وتفعيل حسابه بنجاح!', 'success');
+        this.showToast(uiText('تمت إضافة المدرس وتفعيل حسابه بنجاح!'), 'success');
       }
     } catch (err) {
       this.showToast(`فشل إضافة المدرس: ${err.message || 'حدث خطأ أثناء حفظ بيانات المدرس'}`, 'danger');
@@ -1116,7 +1118,7 @@ export function registerCenterOwnerActions(app) {
           can_view_financials,
         }),
       });
-      this.showToast('تمت إضافة المساعد بنجاح!', 'success');
+      this.showToast(uiText('تمت إضافة المساعد بنجاح!'), 'success');
     } catch (err) {
       this.showToast(`فشل إضافة المساعد: ${err.message || 'حدث خطأ'}`, 'danger');
     }

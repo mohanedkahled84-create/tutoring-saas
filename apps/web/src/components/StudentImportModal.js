@@ -1,7 +1,9 @@
-import { request } from '../services/api.js?v=9.99.40';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import { request } from '../services/api.js?v=9.99.41';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
 
 /**
  * Centrly Student Excel / CSV Import Engine
@@ -93,10 +95,10 @@ export function registerStudentImportActions(app) {
 
   app.renderGroupOptionsForImport = function renderGroupOptionsForImport(selectedGroupId = null) {
     const groups = this.groups || [];
-    let html = `<option value="">-- اختر المجموعة التي تريد إضافة الطلاب إليها --</option>`;
-    html += `<option value="__NEW_GROUP__" style="font-weight: 700; color: #2563eb; background: #eff6ff;">+ إضافة مجموعة جديدة الآن...</option>`;
+    let html = html`<option value="">-- اختر المجموعة التي تريد إضافة الطلاب إليها --</option>`;
+    html += html`<option value="__NEW_GROUP__" style="font-weight: 700; color: #2563eb; background: #eff6ff;">+ إضافة مجموعة جديدة الآن...</option>`;
     if (groups.length > 0) {
-      html += `<optgroup label="المجموعات المسجلة لديك (${groups.length}):">`;
+      html += html`<optgroup label="المجموعات المسجلة لديك (${groups.length}):">`;
       groups.forEach(g => {
         const isSelected = String(g.id) === String(selectedGroupId) ? 'selected' : '';
         const center = g.center_name || g.centerName ? ` (${escapeHtml(g.center_name || g.centerName)})` : '';
@@ -150,7 +152,7 @@ export function registerStudentImportActions(app) {
 
     const name = nameInput?.value?.trim();
     if (!name) {
-      this.showToast('يرجى كتابة اسم المجموعة أولاً', 'warning');
+      this.showToast(uiText('يرجى كتابة اسم المجموعة أولاً'), 'warning');
       nameInput?.focus();
       return;
     }
@@ -277,7 +279,7 @@ export function registerStudentImportActions(app) {
       },
     };
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1.25rem;">
         <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(59, 130, 246, 0.04)); border: 1px solid rgba(37, 99, 235, 0.15); border-radius: 12px; padding: 0.9rem 1.1rem; display: flex; align-items: flex-start; gap: 0.75rem;">
           <div style="color: #2563eb; flex-shrink: 0; margin-top: 0.15rem;">
@@ -386,7 +388,7 @@ export function registerStudentImportActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="button" class="btn btn-primary" onclick="window.centrlyApp.handleImportParseStep()" style="font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
         <span>معاينة ومطابقة الأعمدة</span>
@@ -394,7 +396,7 @@ export function registerStudentImportActions(app) {
       </button>
     `;
 
-    this.showModal('استيراد قائمة الطلاب (Excel / CSV / نسخ مباشر)', bodyHtml, footerHtml, '620px');
+    this.showModal(uiText('استيراد قائمة الطلاب (Excel / CSV / نسخ مباشر)'), bodyHtml, footerHtml, '620px');
   }
 
   app.handleImportFileDrop = function(e) {
@@ -423,7 +425,7 @@ export function registerStudentImportActions(app) {
     const dropZone = document.getElementById('dropZoneContent');
     if (dropZone) {
       const sizeKb = (file.size / 1024).toFixed(1);
-      dropZone.innerHTML = `
+      dropZone.innerHTML = html`
         <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #16a34a; font-weight: 700; font-size: 1rem;">
           <span>✓</span>
           <span>تم اختيار الملف بنجاح</span>
@@ -437,7 +439,7 @@ export function registerStudentImportActions(app) {
   app.handleImportParseStep = async function() {
     const groupId = document.getElementById('importGroupId')?.value;
     if (!groupId || groupId === '__NEW_GROUP__') {
-      this.showToast('يرجى اختيار المجموعة المستهدفة أولاً أو إنشاء مجموعة جديدة للمتابعة', 'warning');
+      this.showToast(uiText('يرجى اختيار المجموعة المستهدفة أولاً أو إنشاء مجموعة جديدة للمتابعة'), 'warning');
       const sel = document.getElementById('importGroupId');
       if (sel) sel.focus();
       return;
@@ -450,11 +452,11 @@ export function registerStudentImportActions(app) {
     const file = this.importWizardState?.file;
 
     if (!file && !pastedText) {
-      this.showToast('يرجى اختيار ملف أو لصق بيانات الطلاب للمتابعة', 'warning');
+      this.showToast(uiText('يرجى اختيار ملف أو لصق بيانات الطلاب للمتابعة'), 'warning');
       return;
     }
 
-    this.showToast('جاري قراءة وتحليل بيانات الملف...', 'info');
+    this.showToast(uiText('جاري قراءة وتحليل بيانات الملف...'), 'info');
 
     let rawRows = [];
 
@@ -464,14 +466,14 @@ export function registerStudentImportActions(app) {
         if (ext === 'xlsx' || ext === 'xls') {
           await this.ensureSheetJsLoaded();
           if (typeof window.XLSX === 'undefined') {
-            this.showToast('تعذر تحميل مكتبة قراءة Excel، يرجى حفظ الملف كـ CSV أو نسخ ولصق الخلايا', 'danger');
+            this.showToast(uiText('تعذر تحميل مكتبة قراءة Excel، يرجى حفظ الملف كـ CSV أو نسخ ولصق الخلايا'), 'danger');
             return;
           }
           const buffer = await file.arrayBuffer();
           const wb = window.XLSX.read(new Uint8Array(buffer), { type: 'array' });
           const sheetName = wb.SheetNames[0];
           if (!sheetName) {
-            this.showToast('ملف Excel فارغ ولا يحتوي على صفحات', 'danger');
+            this.showToast(uiText('ملف Excel فارغ ولا يحتوي على صفحات'), 'danger');
             return;
           }
           const ws = wb.Sheets[sheetName];
@@ -490,7 +492,7 @@ export function registerStudentImportActions(app) {
       rawRows = rawRows.filter(r => Array.isArray(r) && r.some(cell => String(cell).trim().length > 0));
 
       if (rawRows.length === 0) {
-        this.showToast('لم يتم العثور على أي صفوف أو بيانات صالحة في الملف أو النص', 'danger');
+        this.showToast(uiText('لم يتم العثور على أي صفوف أو بيانات صالحة في الملف أو النص'), 'danger');
         return;
       }
 
@@ -506,7 +508,7 @@ export function registerStudentImportActions(app) {
       const { headers, dataRows, mapping } = this.detectHeadersAndColumns(rawRows);
 
       if (dataRows.length === 0) {
-        this.showToast('الملف يحتوي على رأس جدول فقط دون أي صفوف طلاب', 'warning');
+        this.showToast(uiText('الملف يحتوي على رأس جدول فقط دون أي صفوف طلاب'), 'warning');
         return;
       }
 
@@ -713,16 +715,16 @@ export function registerStudentImportActions(app) {
     const groupName = group ? group.name : 'المجموعة المحددة';
 
     const renderColumnOptions = (selectedIdx) => {
-      let html = `<option value="-1">— تجاهل هذا العمود —</option>`;
+      let html = html`<option value="-1">— تجاهل هذا العمود —</option>`;
       headers.forEach((h, idx) => {
         const sampleVal = dataRows[0]?.[idx] ? ` (مثال: ${escapeHtml(String(dataRows[0][idx]).slice(0, 18))})` : '';
         const isSelected = selectedIdx === idx ? 'selected' : '';
-        html += `<option value="${idx}" ${isSelected}>العمود ${idx + 1}: ${escapeHtml(h)}${sampleVal}</option>`;
+        html += html`<option value="${idx}" ${isSelected}>العمود ${idx + 1}: ${escapeHtml(h)}${sampleVal}</option>`;
       });
       return html;
     };
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         <!-- Target Group Selector & Summary Bar in Step 2 -->
         <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.75rem 1rem;">
@@ -856,7 +858,7 @@ export function registerStudentImportActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.openImportModal('${escapeHtml(groupId || '')}')">
         ← تغيير الملف
       </button>
@@ -865,7 +867,7 @@ export function registerStudentImportActions(app) {
       </button>
     `;
 
-    this.showModal('مطابقة الأعمدة وتأكيد الاستيراد (خطوة 2 من 2)', bodyHtml, footerHtml, '840px');
+    this.showModal(uiText('مطابقة الأعمدة وتأكيد الاستيراد (خطوة 2 من 2)'), bodyHtml, footerHtml, '840px');
     this.updateImportLivePreview();
   }
 
@@ -936,20 +938,20 @@ export function registerStudentImportActions(app) {
       if (i < 4) {
         let statusHtml = '';
         if (isValid) {
-          statusHtml = `<span style="background: #dcfce7; color: #15803d; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">✅ صالح</span>`;
+          statusHtml = html`<span style="background: #dcfce7; color: #15803d; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">✅ صالح</span>`;
         } else if (isCodeDuplicate) {
           statusHtml = `<span style="background: #fee2e2; color: #b91c1c; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">⚠️ ${duplicateReason}</span>`;
         } else if (!isNameValid) {
-          statusHtml = `<span style="background: #fee2e2; color: #b91c1c; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">⚠️ الاسم مفقود</span>`;
+          statusHtml = html`<span style="background: #fee2e2; color: #b91c1c; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">⚠️ الاسم مفقود</span>`;
         } else if (!isParentValid) {
-          statusHtml = `<span style="background: #fef3c7; color: #b45309; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">⚠️ هاتف ولي الأمر غير صحيح</span>`;
+          statusHtml = html`<span style="background: #fef3c7; color: #b45309; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">⚠️ هاتف ولي الأمر غير صحيح</span>`;
         }
         sampleRows.push({
           rowNum: i + 1,
           name: name || '<span style="color: #94a3b8;">—</span>',
           parentPhone: parentPhone || '<span style="color: #94a3b8;">—</span>',
           studentPhone: studentPhone || '<span style="color: #94a3b8;">—</span>',
-          code: code || '<span style="color: #94a3b8;">تلقائي</span>',
+          code: code || markup('<span style="color: #94a3b8;">تلقائي</span>'),
           statusHtml,
         });
       }
@@ -958,7 +960,7 @@ export function registerStudentImportActions(app) {
     const previewContainer = document.getElementById('importLivePreviewContainer');
     if (!previewContainer) return;
 
-    previewContainer.innerHTML = `
+    previewContainer.innerHTML = html`
       <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #ffffff;">
         <div style="padding: 0.75rem 1rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
           <div style="font-weight: 700; font-size: 0.88rem; color: #1e293b;">
@@ -968,7 +970,7 @@ export function registerStudentImportActions(app) {
             <span style="background: #dcfce7; color: #166534; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700;">
               جاهز للاستيراد: ${validCount}
             </span>
-            ${invalidCount > 0 ? `
+            ${invalidCount > 0 ? html`
               <span style="background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700;">
                 بيانات غير مكتملة أو مكررة: ${invalidCount}
               </span>
@@ -1026,7 +1028,7 @@ export function registerStudentImportActions(app) {
     const selectedGroupId = step2Select?.value || this.importWizardState.groupId;
 
     if (!selectedGroupId || selectedGroupId === '__NEW_GROUP__') {
-      this.showToast('يرجى اختيار المجموعة المستهدفة أولاً أو إنشاء مجموعة جديدة للمتابعة', 'warning');
+      this.showToast(uiText('يرجى اختيار المجموعة المستهدفة أولاً أو إنشاء مجموعة جديدة للمتابعة'), 'warning');
       if (step2Select) step2Select.focus();
       return;
     }
@@ -1037,7 +1039,7 @@ export function registerStudentImportActions(app) {
     const { name: nameCol, parent_phone: parentCol, student_phone: studentCol, code: codeCol, fee: feeCol } = mapping;
 
     if (nameCol === -1 || parentCol === -1) {
-      this.showToast('يرجى تحديد عمود اسم الطالب وعمود رقم ولي الأمر على الأقل للمتابعة', 'warning');
+      this.showToast(uiText('يرجى تحديد عمود اسم الطالب وعمود رقم ولي الأمر على الأقل للمتابعة'), 'warning');
       return;
     }
 
@@ -1108,7 +1110,7 @@ export function registerStudentImportActions(app) {
     }
 
     if (validStudents.length === 0) {
-      this.showToast('لم يتم العثور على أي طلاب صالحين للاستيراد بالأعمدة المحددة', 'danger');
+      this.showToast(uiText('لم يتم العثور على أي طلاب صالحين للاستيراد بالأعمدة المحددة'), 'danger');
       return;
     }
 
@@ -1116,7 +1118,7 @@ export function registerStudentImportActions(app) {
     const modalBody = document.querySelector('#centrlyModal .modal-body') || document.querySelector('.modal-body');
     const modalFooter = document.querySelector('#centrlyModal .modal-footer') || document.querySelector('.modal-footer');
     if (modalBody) {
-      modalBody.innerHTML = `
+      modalBody.innerHTML = html`
         <div style="text-align: center; padding: 3rem 1.5rem;">
           <div class="spinner" style="width: 52px; height: 52px; border-width: 4px; margin: 0 auto 1.5rem auto; border-color: #e2e8f0; border-top-color: #2563eb; border-radius: 50%; animation: spin 1s linear infinite;"></div>
           <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">
@@ -1132,7 +1134,7 @@ export function registerStudentImportActions(app) {
       `;
     }
     if (modalFooter) {
-      modalFooter.innerHTML = `
+      modalFooter.innerHTML = html`
         <button type="button" class="btn btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed; font-weight: 700;">
           جاري الحفظ في النظام... ⏳
         </button>
@@ -1153,7 +1155,7 @@ export function registerStudentImportActions(app) {
       if (importedCount > 0) {
         // Success state inside modal
         if (modalBody) {
-          modalBody.innerHTML = `
+          modalBody.innerHTML = html`
             <div style="text-align: center; padding: 2.5rem 1.5rem;">
               <div style="font-size: 3.5rem; margin-bottom: 0.75rem;">🎉</div>
               <h3 style="font-size: 1.35rem; font-weight: 900; color: #16a34a; margin-bottom: 0.5rem;">
@@ -1162,7 +1164,7 @@ export function registerStudentImportActions(app) {
               <p style="font-size: 0.9rem; color: #475569; margin-bottom: 1rem;">
                 تم تسجيل كافة بيانات الطلاب وتوليد أكوادهم وباركود الحضور الخاص بهم بنجاح.
               </p>
-              ${skippedCount > 0 ? `
+              ${skippedCount > 0 ? html`
                 <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 0.75rem 1rem; color: #92400e; font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem; text-align: right;">
                   ⚠️ تم تخطي (${skippedCount}) سجل لعدم اكتمال بياناتها أو تكرارها.
                 </div>
@@ -1171,7 +1173,7 @@ export function registerStudentImportActions(app) {
           `;
         }
         if (modalFooter) {
-          modalFooter.innerHTML = `
+          modalFooter.innerHTML = html`
             <button type="button" class="btn btn-primary" onclick="window.centrlyApp.closeModal()" style="font-weight: 800; padding: 0.6rem 2.5rem;">
               تم ومتابعة ✓
             </button>
@@ -1187,9 +1189,9 @@ export function registerStudentImportActions(app) {
         await this.loadRouteData('students');
       } else {
         // Zero students imported: detailed diagnostic feedback
-        const errorsList = (res?.errors || []).slice(0, 5).map(e => `<li>صف ${e.row}: ${escapeHtml(e.error)}</li>`).join('');
+        const errorsList = (res?.errors || []).slice(0, 5).map(e => html`<li>صف ${e.row}: ${escapeHtml(e.error)}</li>`).join('');
         if (modalBody) {
-          modalBody.innerHTML = `
+          modalBody.innerHTML = html`
             <div style="text-align: center; padding: 2rem 1.5rem;">
               <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
               <h3 style="font-size: 1.25rem; font-weight: 900; color: #dc2626; margin-bottom: 0.5rem;">
@@ -1198,7 +1200,7 @@ export function registerStudentImportActions(app) {
               <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 1rem; line-height: 1.5;">
                 تعذر حفظ السجلات في قاعدة البيانات. يُرجى مراجعة الأعمدة والتأكد من تحديد عمود اسم الطالب وعمود رقم ولي الأمر بشكل صحيح.
               </p>
-              ${errorsList ? `
+              ${errorsList ? html`
                 <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 0.75rem 1rem; text-align: right; font-size: 0.82rem; color: #b91c1c; margin-bottom: 1rem;">
                   <div style="font-weight: 700; margin-bottom: 0.3rem;">أمثلة على تنبيهات الفحص:</div>
                   <ul style="margin: 0; padding-right: 1.25rem;">${errorsList}</ul>
@@ -1208,19 +1210,19 @@ export function registerStudentImportActions(app) {
           `;
         }
         if (modalFooter) {
-          modalFooter.innerHTML = `
+          modalFooter.innerHTML = html`
             <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
             <button type="button" class="btn btn-primary" onclick="window.centrlyApp.renderColumnMappingModal()" style="font-weight: 700;">
               ← رجوع وتعديل مطابقة الأعمدة
             </button>
           `;
         }
-        this.showToast('لم يتم إضافة أي طالب. يرجى مراجعة مطابقة الأعمدة.', 'warning');
+        this.showToast(uiText('لم يتم إضافة أي طالب. يرجى مراجعة مطابقة الأعمدة.'), 'warning');
       }
     } catch (err) {
       console.error('Import students bulk error:', err);
       if (modalBody) {
-        modalBody.innerHTML = `
+        modalBody.innerHTML = html`
           <div style="text-align: center; padding: 2rem 1.5rem;">
             <div style="font-size: 3rem; margin-bottom: 1rem;">❌</div>
             <h3 style="font-size: 1.25rem; font-weight: 900; color: #dc2626; margin-bottom: 0.5rem;">
@@ -1233,7 +1235,7 @@ export function registerStudentImportActions(app) {
         `;
       }
       if (modalFooter) {
-        modalFooter.innerHTML = `
+        modalFooter.innerHTML = html`
           <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>
           <button type="button" class="btn btn-primary" onclick="window.centrlyApp.renderColumnMappingModal()" style="font-weight: 700;">
             ← إعادة المحاولة

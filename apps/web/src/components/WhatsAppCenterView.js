@@ -1,7 +1,9 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
 
 /**
  * WhatsApp Center, Delivery Logs & Platform Profit Economics View
@@ -28,7 +30,7 @@ export function renderWhatsAppCenterView(data = {}, activeTab = 'inbox') {
   const estimatedDeductedEgp = (totalSent * utilityRateEgp).toFixed(2);
   const estimatedDeductedUsd = (totalSent * 0.0036).toFixed(2);
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Header & Navigation Banner -->
@@ -59,7 +61,7 @@ export function renderWhatsAppCenterView(data = {}, activeTab = 'inbox') {
         </div>
 
         <!-- Admin Organization / Teacher Switcher -->
-        ${data.available_tenants && data.available_tenants.length > 0 ? `
+        ${data.available_tenants && data.available_tenants.length > 0 ? html`
           <div style="margin-top: 1.25rem; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.6rem;">
               <span style="font-size: 1.2rem;">🏫</span>
@@ -652,7 +654,7 @@ export function renderWhatsAppCenterView(data = {}, activeTab = 'inbox') {
 
 function renderConversationCards(conversations = []) {
   if (!conversations || conversations.length === 0) {
-    return `
+    return html`
       <div class="card" style="margin: 0; padding: 3rem 1.5rem; text-align: center; border-radius: 12px;">
         <div style="color: #94a3b8; margin-bottom: 0.75rem; display: flex; justify-content: center;">
           ${getIcon('inbox', 42, '#94a3b8')}
@@ -680,7 +682,7 @@ function renderConversationCards(conversations = []) {
     const fallbackPhone = String(conv.phone || '').replace(/\D/g, '');
     const displayFallback = fallbackPhone.startsWith('20') ? '0' + fallbackPhone.slice(2) : fallbackPhone;
 
-    return `
+    return html`
       <div class="card conversation-item" data-replied="${isReplied}" data-name="${escapeHtml(studentName.toLowerCase())}" data-phone="${escapeHtml(cleanParentPhone || cleanStudentPhone || fallbackPhone)}" style="margin: 0; padding: 1.15rem 1.25rem; border-radius: 12px; background: ${isReplied ? '#ffffff' : '#fafafa'}; border: ${isReplied ? '1.5px solid #86efac' : '1px solid var(--centrly-line)'}; transition: all 0.2s;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
           
@@ -699,12 +701,12 @@ function renderConversationCards(conversations = []) {
                 </span>
               </div>
               <div style="display: flex; gap: 0.4rem; margin-top: 0.35rem; font-size: 0.75rem; flex-wrap: wrap;">
-                ${displayParentPhone ? `
+                ${displayParentPhone ? html`
                   <span style="color: #166534; background: #dcfce7; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; font-family: monospace;" dir="ltr">
                     👨‍👦 ولي الأمر: ${escapeHtml(displayParentPhone)}
                   </span>
                 ` : ''}
-                ${displayStudentPhone ? `
+                ${displayStudentPhone ? html`
                   <span style="color: #1e40af; background: #eff6ff; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; font-family: monospace;" dir="ltr">
                     🎓 الطالب: ${escapeHtml(displayStudentPhone)}
                   </span>
@@ -725,18 +727,18 @@ function renderConversationCards(conversations = []) {
           </div>
 
           <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
-            ${cleanParentPhone ? `
+            ${cleanParentPhone ? html`
               <button class="btn btn-sm" onclick="window.centrlyApp.openWhatsAppChatWindow('${escapeHtml(cleanParentPhone)}', 'ولي أمر ${escapeHtml(studentName)}')" style="background: #15803d; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.75rem; border-radius: 8px; border: none; font-size: 0.78rem; box-shadow: 0 2px 6px rgba(21, 128, 61, 0.2);" title="محادثة واتساب مباشرة مع ولي الأمر">
                 ${getIcon('whatsapp', 14, '#ffffff')}
                 <span>شات ولي الأمر 👨‍👦</span>
               </button>
             ` : ''}
-            ${cleanStudentPhone ? `
+            ${cleanStudentPhone ? html`
               <button class="btn btn-sm" onclick="window.centrlyApp.openWhatsAppChatWindow('${escapeHtml(cleanStudentPhone)}', '${escapeHtml(studentName)}')" style="background: #2563eb; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.75rem; border-radius: 8px; border: none; font-size: 0.78rem; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);" title="محادثة واتساب مباشرة مع الطالب">
                 ${getIcon('whatsapp', 14, '#ffffff')}
                 <span>شات الطالب 🎓</span>
               </button>
-            ` : (!cleanParentPhone ? `
+            ` : (!cleanParentPhone ? html`
               <button class="btn btn-sm" onclick="window.centrlyApp.openWhatsAppChatWindow('${escapeHtml(fallbackPhone)}', '${escapeHtml(studentName)}')" style="background: #25D366; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 8px; border: none; font-size: 0.8rem;">
                 ${getIcon('whatsapp', 14, '#ffffff')}
                 <span>شات واتساب</span>
@@ -756,7 +758,7 @@ function renderConversationCards(conversations = []) {
 function renderLogsTableRows(conversations = [], rawMessages = []) {
   const items = rawMessages && rawMessages.length > 0 ? rawMessages : conversations;
   if (!items || items.length === 0) {
-    return `
+    return html`
       <tr>
         <td colspan="6" style="text-align: center; padding: 2.5rem; color: #94a3b8;">
           لا توجد سجلات رسائل مسجلة بعد.
@@ -778,13 +780,13 @@ function renderLogsTableRows(conversations = [], rawMessages = []) {
     const time = timeVal ? new Date(timeVal).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
     
     const roleBadge = isParent
-      ? `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #dcfce7; color: #166534; font-weight: 800;">👨‍👦 ولي أمر</span>`
+      ? html`<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #dcfce7; color: #166534; font-weight: 800;">👨‍👦 ولي أمر</span>`
       : (isStudent
-        ? `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #eff6ff; color: #1e40af; font-weight: 800;">🎓 طالب</span>`
-        : `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #f1f5f9; color: #475569;">طالب / ولي أمر</span>`);
+        ? html`<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #eff6ff; color: #1e40af; font-weight: 800;">🎓 طالب</span>`
+        : html`<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #f1f5f9; color: #475569;">طالب / ولي أمر</span>`);
 
     const statusBadge = isRaw && item.direction === 'inbound'
-      ? `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #eff6ff; color: #1e40af;">واردة 📥</span>`
+      ? html`<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: #eff6ff; color: #1e40af;">واردة 📥</span>`
       : `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; ${isReplied ? 'background: #dcfce7; color: #166534;' : 'background: #f1f5f9; color: #475569;'}">${isReplied ? 'وصل رد 💬' : 'صادرة (تم التسليم) ✅'}</span>`;
 
     const chatLabel = isParent ? `ولي أمر ${studentName}` : studentName;
@@ -1013,17 +1015,17 @@ export function registerWhatsAppCenterActions(app) {
     const sub1500 = document.getElementById('planSubtext1500');
 
     if (isYearly) {
-      if (price300) price300.innerHTML = `4,790 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
-      if (price750) price750.innerHTML = `8,630 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
-      if (price1500) price1500.innerHTML = `13,430 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
+      if (price300) price300.innerHTML = html`4,790 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
+      if (price750) price750.innerHTML = html`8,630 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
+      if (price1500) price1500.innerHTML = html`13,430 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / سنوياً</span>`;
 
       if (sub300) sub300.innerText = 'ما يعادل 399 ج.م/شهر (خصم 20%)';
       if (sub750) sub750.innerText = 'ما يعادل 719 ج.م/شهر (خصم 20%)';
       if (sub1500) sub1500.innerText = 'ما يعادل 1,119 ج.م/شهر (خصم 20%)';
     } else {
-      if (price300) price300.innerHTML = `499 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
-      if (price750) price750.innerHTML = `899 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
-      if (price1500) price1500.innerHTML = `1,399 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
+      if (price300) price300.innerHTML = html`499 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
+      if (price750) price750.innerHTML = html`899 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
+      if (price1500) price1500.innerHTML = html`1,399 <span style="font-size: 0.85rem; font-family: 'Cairo';">ج.م / شهرياً</span>`;
 
       if (sub300) sub300.innerText = 'أو 4,790 ج.م سنوياً (وفر 1,198 ج.م)';
       if (sub750) sub750.innerText = 'أو 8,630 ج.م سنوياً (وفر 2,158 ج.م)';
@@ -1128,7 +1130,7 @@ export function registerWhatsAppCenterActions(app) {
     if (net1El) net1El.innerText = `${month1Net.toFixed(2)} ج.م (${month1Margin}%)`;
     if (net2El) {
       if (isYearly) {
-        net2El.innerHTML = `<span style="font-size: 1.4rem; color: #166534;">مدفوع مقدماً بالكامل</span> <div style="font-size: 0.8rem; color: #15803d; font-weight: 700; margin-top: 0.2rem;">تكلفة الواتساب 0.00 ج.م طوال الشهور</div>`;
+        net2El.innerHTML = html`<span style="font-size: 1.4rem; color: #166534;">مدفوع مقدماً بالكامل</span> <div style="font-size: 0.8rem; color: #15803d; font-weight: 700; margin-top: 0.2rem;">تكلفة الواتساب 0.00 ج.م طوال الشهور</div>`;
       } else {
         net2El.innerText = `${month2Net.toFixed(2)} ج.م`;
       }
@@ -1216,7 +1218,7 @@ export function registerWhatsAppCenterActions(app) {
     );
 
     if (!conv) {
-      this.showToast('لم يتم العثور على سجل الرسائل لهذه المحادثة', 'info');
+      this.showToast(uiText('لم يتم العثور على سجل الرسائل لهذه المحادثة'), 'info');
       return;
     }
 
@@ -1302,7 +1304,7 @@ export function registerWhatsAppCenterActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 0.5rem;">
         <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>
         <button type="button" class="btn" onclick="window.centrlyApp.openWhatsAppChatWindow('${escapeHtml(cleanPhone)}', '${escapeHtml(studentName)}')" style="background: #25D366; color: #ffffff; font-weight: 800; border: none; padding: 0.55rem 1.25rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3);">

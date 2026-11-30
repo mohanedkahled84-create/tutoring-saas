@@ -1,6 +1,8 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
 
 /**
  * Centrly WhatsApp Settings & Templates Workspace (DEV-65)
@@ -10,7 +12,7 @@ export function renderWhatsAppSettingsView(data = {}) {
   const isConnected = data.status === 'connected';
   const isAssistant = data.role === 'assistant' || data.role === 'assistant_to_teacher' || data.role === 'assistant_to_center';
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Connection & Strategy Status Card -->
@@ -21,7 +23,7 @@ export function renderWhatsAppSettingsView(data = {}) {
               <span>${getIcon('whatsapp', 24, 'var(--centrly-blue-700)')}</span>
               <h2 class="card-title" style="margin: 0; font-size: 1.25rem;">إعدادات خدمة واتساب</h2>
               <span class="badge ${isConnected ? 'badge-success' : 'badge-warning'}" id="settingsWaBadge">
-                ${isConnected ? `${getIcon('dotSuccess', 8)} متصل` : `${getIcon('dotWarning', 8)} بانتظار مسح رمز QR`}
+                ${isConnected ? `${getIcon('dotSuccess', 8)} متصل` : message`${getIcon('dotWarning', 8)} بانتظار مسح رمز QR`}
               </span>
             </div>
             <p style="font-size: 0.85rem; color: var(--centrly-text); margin-top: 0.35rem; line-height: 1.6;">
@@ -34,7 +36,7 @@ export function renderWhatsAppSettingsView(data = {}) {
               ${getIcon('refresh', 14)}
               <span>فحص الاتصال</span>
             </button>
-            ${isConnected && !isAssistant ? `
+            ${isConnected && !isAssistant ? html`
               <button class="btn btn-danger btn-sm" onclick="window.centrlyApp.disconnectWhatsApp()" style="display: inline-flex; align-items: center; gap: 0.35rem;">
                 ${getIcon('close', 14)}
                 <span>إلغاء ربط الحساب</span>
@@ -44,7 +46,7 @@ export function renderWhatsAppSettingsView(data = {}) {
         </div>
 
         <!-- Dynamic QR Connect Area (shown when not connected) -->
-        ${!isConnected ? `
+        ${!isConnected ? html`
           <div style="background: var(--centrly-surface); border: 1px solid var(--centrly-line); border-radius: 8px; padding: 1.25rem; margin-top: 1.25rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
             <div style="width: 180px; height: 180px; background: #ffffff; border: 2px dashed var(--centrly-blue-700); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px;">
               <img id="settingsQrImage" src="${data.qr_base64 || ''}" alt="WhatsApp QR Code" style="width: 100%; height: 100%; object-fit: contain; ${data.qr_base64 ? '' : 'display: none;'}">
@@ -57,7 +59,7 @@ export function renderWhatsAppSettingsView(data = {}) {
               <p style="font-size: 0.825rem; color: var(--centrly-text); margin-bottom: 0.75rem;">
                 امسح رمز QR من هاتفك عبر <strong>الأجهزة المرتبطة > ربط جهاز</strong> في تطبيق واتساب لتفعيل إرسال الرسائل.
               </p>
-              ${(data.pairing_code && data.pairing_code.length <= 15) ? `
+              ${(data.pairing_code && data.pairing_code.length <= 15) ? html`
                 <div style="font-size: 0.85rem; font-weight: 700; color: var(--centrly-ink); margin-bottom: 0.75rem;">
                   كود الاقتران: <span id="settingsPairingCode" style="font-family: monospace; color: var(--centrly-blue-700); background: var(--centrly-white); padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid var(--centrly-line); font-size: 1.05rem; letter-spacing: 2px; font-weight: 800;">${escapeHtml(data.pairing_code)}</span>
                 </div>
@@ -342,7 +344,7 @@ export function registerWhatsAppSettingsActions(app) {
         try {
           const teacherParam = this.user?.teacher_id ? `?teacher_id=${encodeURIComponent(this.user.teacher_id)}` : '';
           await request(`/whatsapp/disconnect${teacherParam}`, { method: 'POST' });
-          this.showToast('تم فصل الحساب بنجاح. يرجى مسح رمز QR لإعادة الربط.', 'info');
+          this.showToast(uiText('تم فصل الحساب بنجاح. يرجى مسح رمز QR لإعادة الربط.'), 'info');
           await this.loadRouteData('whatsapp');
         } catch (err) {
           this.showToast('فشل فصل الحساب: ' + (err.message || 'خطأ غير متوقع'), 'danger');
@@ -366,7 +368,7 @@ export function registerWhatsAppSettingsActions(app) {
     const message = msgInput?.value?.trim();
 
     if (!phone) {
-      this.showToast('يرجى إدخال رقم هاتف صحيح', 'danger');
+      this.showToast(uiText('يرجى إدخال رقم هاتف صحيح'), 'danger');
       return;
     }
 
@@ -386,7 +388,7 @@ export function registerWhatsAppSettingsActions(app) {
         feedback.style.background = '#f0fdf4';
         feedback.style.color = '#15803d';
         feedback.style.border = '1px solid #bbf7d0';
-        feedback.innerHTML = `تم إرسال الرسالة الاختبارية بنجاح إلى الرقم <strong>${escapeHtml(phone)}</strong>!`;
+        feedback.innerHTML = html`تم إرسال الرسالة الاختبارية بنجاح إلى الرقم <strong>${escapeHtml(phone)}</strong>!`;
       }
     } catch (err) {
       if (feedback) {

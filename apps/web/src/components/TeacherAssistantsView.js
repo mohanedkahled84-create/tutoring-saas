@@ -1,14 +1,15 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import { renderAssistantPayFields, updateAssistantPayFields, readAssistantPayFields } from "./AssistantPayFields.js?v=9.99.40";
-import { renderAssistantAccessFields, readAssistantAccessFields } from "./AssistantAccessFields.js?v=9.99.40";
-import { registerAssistantActivityActions } from "./AssistantActivityView.js?v=9.99.40";
-import { assistantInvitationStatus } from "../utils/assistantInvitation.js?v=9.99.40";
-import {registerFollowupOwnerActions} from './FollowupReports.js?v=9.99.40';
-import {registerCollectionOwnerActions} from "./CollectionLedger.js?v=9.99.40";
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.40";
-import { localize as t } from "../utils/language.js?v=9.99.40";
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import { renderAssistantPayFields, updateAssistantPayFields, readAssistantPayFields } from "./AssistantPayFields.js?v=9.99.41";
+import { renderAssistantAccessFields, readAssistantAccessFields } from "./AssistantAccessFields.js?v=9.99.41";
+import { registerAssistantActivityActions } from "./AssistantActivityView.js?v=9.99.41";
+import { assistantInvitationStatus } from "../utils/assistantInvitation.js?v=9.99.41";
+import {registerFollowupOwnerActions} from './FollowupReports.js?v=9.99.41';
+import {registerCollectionOwnerActions} from "./CollectionLedger.js?v=9.99.41";
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.41";
+import { localize as t } from "../utils/language.js?v=9.99.41";
 
 /**
  * Centrly Teacher Assistants Management Component
@@ -219,7 +220,7 @@ export function renderTeacherAssistantsView(
                   <tr>
                     <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
                       <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('assistants', 32, '#94a3b8')}</div>
-                      ${t('لم يتم إضافة مساعدين بعد.<br>اضغط على <b>"دعوة مساعد"</b> وحدد رقم واتساب وصلاحياته. سيكمل اسمه وكلمة مروره بنفسه.', 'No assistants added yet.<br>Click <b>"Invite assistant"</b> and set their WhatsApp number and permissions. They will complete their name and password on their own.')}
+                      ${t(markup('لم يتم إضافة مساعدين بعد.<br>اضغط على <b>"دعوة مساعد"</b> وحدد رقم واتساب وصلاحياته. سيكمل اسمه وكلمة مروره بنفسه.'), 'No assistants added yet.<br>Click <b>"Invite assistant"</b> and set their WhatsApp number and permissions. They will complete their name and password on their own.')}
                     </td>
                   </tr>
                 `}
@@ -244,7 +245,7 @@ export function registerTeacherAssistantsActions(app) {
         : t('يصل على رقمه', 'sent to their number');
     this.showModal(
       t('رابط حساب المساعد', 'Assistant account link'),
-      `<div dir="${t('rtl', 'ltr')}"><p>${t(`الرابط خاص بالرقم <span dir="ltr">${escapeHtml(result.phone || '')}</span>. يؤكد المساعد رقمه بكود ${channelText}، ثم يكمل اسمه وكلمة مروره. أي رابط تسجيل سابق لم يعد صالحًا.`, `This link is tied to <span dir="ltr">${escapeHtml(result.phone || '')}</span>. The assistant verifies their phone with a code ${channelText}, then sets their name and password. Any previous registration link is now invalid.`)}</p><label for="assistant-registration-link">${t('رابط التسجيل', 'Registration link')}</label><input id="assistant-registration-link" class="form-input" dir="ltr" readonly value="${escapeHtml(result.registration_url)}" style="width:100%;min-height:48px"><p style="margin-top:1rem"><a class="btn btn-primary" style="min-height:44px" href="${escapeHtml(result.registration_whatsapp_url)}" target="_blank" rel="noopener noreferrer">${t('فتح واتساب لإرسال الرابط', 'Open WhatsApp to send link')}</a></p></div>`,
+      `<div dir="${t('rtl', 'ltr')}"><p>${t(html`الرابط خاص بالرقم <span dir="ltr">${escapeHtml(result.phone || '')}</span>. يؤكد المساعد رقمه بكود ${channelText}، ثم يكمل اسمه وكلمة مروره. أي رابط تسجيل سابق لم يعد صالحًا.`, `This link is tied to <span dir="ltr">${escapeHtml(result.phone || '')}</span>. The assistant verifies their phone with a code ${channelText}, then sets their name and password. Any previous registration link is now invalid.`)}</p><label for="assistant-registration-link">${t('رابط التسجيل', 'Registration link')}</label><input id="assistant-registration-link" class="form-input" dir="ltr" readonly value="${escapeHtml(result.registration_url)}" style="width:100%;min-height:48px"><p style="margin-top:1rem"><a class="btn btn-primary" style="min-height:44px" href="${escapeHtml(result.registration_whatsapp_url)}" target="_blank" rel="noopener noreferrer">${t('فتح واتساب لإرسال الرابط', 'Open WhatsApp to send link')}</a></p></div>`,
       ''
     );
     const input=document.getElementById('assistant-registration-link');if(input)input.onclick=()=>input.select();
@@ -258,7 +259,7 @@ export function registerTeacherAssistantsActions(app) {
   app.prepareAssistantInvitation = function(id) {
     const assistant=(this.teacherAssistants || []).find(a=>a.id===id);
     if(!assistant) return;
-    const body=`<div dir="${t('rtl', 'ltr')}"><p style="line-height:1.7">${t(`إرسال دعوة إلى ${escapeHtml(assistant.name)} على <span dir="ltr">${escapeHtml(assistant.phone || '')}</span>. سيسجل المساعد اسمه وكلمة مرور خاصة بهذا المدرس. الدعوة الجديدة تلغي روابط الدعوات السابقة وتحافظ على الأجر المسجل. عند قبولها، تنتهي جلسات الدخول القديمة.`, `Send an invitation to ${escapeHtml(assistant.name)} at <span dir="ltr">${escapeHtml(assistant.phone || '')}</span>. The assistant will set their name and a password for this teacher workspace. A new invitation revokes previous invitation links and keeps the configured pay. Once accepted, previous sessions end.`)}</p><form id="assistantReinviteForm" onsubmit="window.centrlyApp.sendAssistantReinvitation(event,'${id}')">${renderAssistantAccessFields('reinvite',this.groups || [],assistant.access || {})}</form></div>`;
+    const body=`<div dir="${t('rtl', 'ltr')}"><p style="line-height:1.7">${t(html`إرسال دعوة إلى ${escapeHtml(assistant.name)} على <span dir="ltr">${escapeHtml(assistant.phone || '')}</span>. سيسجل المساعد اسمه وكلمة مرور خاصة بهذا المدرس. الدعوة الجديدة تلغي روابط الدعوات السابقة وتحافظ على الأجر المسجل. عند قبولها، تنتهي جلسات الدخول القديمة.`, `Send an invitation to ${escapeHtml(assistant.name)} at <span dir="ltr">${escapeHtml(assistant.phone || '')}</span>. The assistant will set their name and a password for this teacher workspace. A new invitation revokes previous invitation links and keeps the configured pay. Once accepted, previous sessions end.`)}</p><form id="assistantReinviteForm" onsubmit="window.centrlyApp.sendAssistantReinvitation(event,'${id}')">${renderAssistantAccessFields('reinvite',this.groups || [],assistant.access || {})}</form></div>`;
     this.showModal(t('دعوة المساعد', 'Invite assistant'),body,`<button class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">${t('إلغاء', 'Cancel')}</button><button class="btn btn-primary" type="submit" form="assistantReinviteForm">${t('حفظ الدعوة وإرسالها', 'Save & send invitation')}</button>`);
   };
   app.sendAssistantReinvitation = async function(event,id) {
@@ -438,7 +439,7 @@ export function registerTeacherAssistantsActions(app) {
         <div style="margin-bottom: 0.75rem;">${getIcon('trash', 40, '#ef4444')}</div>
         <h4 style="margin: 0 0 0.5rem; color: #0f172a; font-weight: 800;">${t('تأكيد حذف المساعد', 'Confirm assistant removal')}</h4>
         <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1.25rem; line-height: 1.5;">
-          ${t(`هل أنت متأكد من حذف المساعد <strong>"${escapeHtml(name)}"</strong> من قائمة فريقك؟`, `Are you sure you want to remove <strong>"${escapeHtml(name)}"</strong> from your team?`)}
+          ${t(html`هل أنت متأكد من حذف المساعد <strong>"${escapeHtml(name)}"</strong> من قائمة فريقك؟`, `Are you sure you want to remove <strong>"${escapeHtml(name)}"</strong> from your team?`)}
         </p>
         <div style="display: flex; gap: 0.75rem; justify-content: center;">
           <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">${t('إلغاء', 'Cancel')}</button>

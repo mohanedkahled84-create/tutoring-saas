@@ -1,3 +1,4 @@
+import {html,markup} from '../../web/src/i18n/ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -67,7 +68,7 @@ test('a teacher session refuses foreign children and URL tenant overrides',async
 test('family selectors are conditional and escape identities; they do not offer manual child linking',async()=>{
  const source=await readFile(new URL('../../web/src/parentFamily.js',import.meta.url),'utf8');
  const pure=source.slice(source.indexOf('export function familyGroups'),source.indexOf('function snapshot'));
- const {familyGroups,renderFamilySelectors}=new Function('esc',pure.replaceAll('export function','function')+';return {familyGroups,renderFamilySelectors};')(s=>String(s).replaceAll('<','&lt;').replaceAll('"','&quot;'));
+ const {familyGroups,renderFamilySelectors}=new Function('esc','html','markup',pure.replaceAll('export function','function')+';return {familyGroups,renderFamilySelectors};')(s=>String(s).replaceAll('<','&lt;').replaceAll('"','&quot;'),html,markup);
  const one={id:'one',tenant_id:'teacher-1',name:'أحمد',teacher_name:'معلم ١'},second={id:'two',tenant_id:'teacher-2',name:'أحمد',teacher_name:'معلم ٢'},sibling={id:'three',tenant_id:'teacher-1',name:'منى <script>',teacher_name:'معلم ١'};
  assert.equal(familyGroups([one,second,sibling]).length,2);assert.equal(familyGroups([one,second,sibling])[0].records.length,2);
  assert.ok(!renderFamilySelectors([one],'one').includes('<select'));

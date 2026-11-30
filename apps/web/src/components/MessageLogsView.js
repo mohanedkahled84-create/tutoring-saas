@@ -1,5 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Message Logs & Delivery Status View (DEV-16 DEV-TDB.3 & DEV-ATN.3)
@@ -9,7 +10,7 @@ import { getIcon } from "../utils/icons.js?v=9.99.40";
 export function renderMessageLogsView(logs = []) {
   const logsList = logs || [];
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
       
       <!-- Header -->
@@ -67,12 +68,12 @@ export function renderMessageLogsView(logs = []) {
                     ${escapeHtml(l.reason || '—')}
                   </td>
                   <td>
-                    ${l.status !== 'sent' ? `
+                    ${l.status !== 'sent' ? html`
                       <button class="btn btn-secondary btn-sm" onclick="window.centrlyApp.resendSingleMessage('${escapeHtml(l.studentId || l.student_id)}', '${escapeHtml(l.studentName || l.student_name).replace(/'/g, "\\'")}')" style="font-weight: 700; color: var(--centrly-blue-800); display: inline-flex; align-items: center; gap: 0.35rem;">
                         ${getIcon('refresh', 14)}
                         <span>إعادة إرسال</span>
                       </button>
-                    ` : `
+                    ` : html`
                       <span style="font-size: 0.8rem; color: var(--centrly-success); display: inline-flex; align-items: center; gap: 0.25rem;">
                         ${getIcon('check', 14, 'var(--centrly-success)')}
                         <span>مكتمل</span>
@@ -80,7 +81,7 @@ export function renderMessageLogsView(logs = []) {
                     `}
                   </td>
                 </tr>
-              `).join('') : `
+              `).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا توجد سجلات رسائل بعد. الرسائل المرسلة لأولياء الأمور ستظهر هنا فور إرسالها.

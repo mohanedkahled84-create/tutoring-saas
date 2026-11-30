@@ -1,4 +1,5 @@
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Interactive Coachmark Tour (v6.0.0)
@@ -11,7 +12,7 @@ import { getIcon } from "../utils/icons.js?v=9.99.40";
  */
 
 export function renderStudentPortalTourHtml() {
-  return `
+  return html`
     <style>
       @keyframes portalPulseBlue {
         0%, 100% {
@@ -90,7 +91,7 @@ export function renderStudentPortalTourHtml() {
 }
 
 export function renderParentPortalTourHtml() {
-  return `
+  return html`
     <style>
       @keyframes portalPulseGreen {
         0%, 100% {

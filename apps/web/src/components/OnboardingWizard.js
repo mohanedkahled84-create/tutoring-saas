@@ -1,7 +1,9 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
 
 /**
  * Centrly Onboarding Wizard (DEV-15 & DEV-38)
@@ -22,7 +24,7 @@ export function renderOnboardingWizard(step = 1, state = {}) {
     ...state,
   };
 
-  return `
+  return html`
     <style>
       .onboarding-student-grid {
         display: grid;
@@ -90,7 +92,7 @@ export function renderOnboardingWizard(step = 1, state = {}) {
         <div id="onboardingAlert" style="display: none; padding: 0.75rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.85rem;"></div>
 
         <!-- Step 1: Create First Group -->
-        ${step === 1 ? `
+        ${step === 1 ? html`
           <div id="step1">
             <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--centrly-ink); display: flex; align-items: center; gap: 0.4rem;">
               ${getIcon('groups', 18, 'var(--centrly-blue-700)')}
@@ -116,7 +118,7 @@ export function renderOnboardingWizard(step = 1, state = {}) {
         ` : ''}
 
         <!-- Step 2: Quick Add Students -->
-        ${step === 2 ? `
+        ${step === 2 ? html`
           <div id="step2">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
               <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0; color: var(--centrly-ink); display: flex; align-items: center; gap: 0.4rem;">
@@ -133,7 +135,7 @@ export function renderOnboardingWizard(step = 1, state = {}) {
             </p>
             
             <div id="quickStudentsList" style="max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.5rem; padding: 0.25rem;">
-              ${defaultState.students.map((s, idx) => `
+              ${defaultState.students.map((s, idx) => html`
                 <div class="student-row onboarding-student-grid">
                   <span style="font-size: 0.8rem; font-weight: 700; color: var(--centrly-text); text-align: center;">${idx + 1}.</span>
                   <input type="text" class="form-input ob-student-name" value="${s.name || ''}" placeholder="اسم الطالب">
@@ -163,7 +165,7 @@ export function renderOnboardingWizard(step = 1, state = {}) {
         ` : ''}
 
         <!-- Step 3: Workflow Settings & Contact Phone (DEV-38) -->
-        ${step === 3 ? `
+        ${step === 3 ? html`
           <div id="step3">
             <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--centrly-ink); display: flex; align-items: center; gap: 0.4rem;">
               ${getIcon('dashboard', 18, 'var(--centrly-blue-700)')}
@@ -308,7 +310,7 @@ export function registerOnboardingActions(app) {
     const count = list.querySelectorAll('.student-row').length + 1;
     const div = document.createElement('div');
     div.className = 'student-row onboarding-student-grid';
-    div.innerHTML = `
+    div.innerHTML = html`
       <span style="font-size: 0.8rem; font-weight: 700; color: var(--centrly-text); text-align: center;">${count}.</span>
       <input type="text" class="form-input ob-student-name" placeholder="اسم الطالب">
       <input type="tel" class="form-input ob-student-phone" placeholder="هاتف الطالب (010...)" dir="ltr">
@@ -419,7 +421,7 @@ export function registerOnboardingActions(app) {
     const phone = document.getElementById('obTestPhone')?.value;
     const resultBox = document.getElementById('obTestMsgResult');
     if (!phone) {
-      this.showToast('يرجى كتابة رقم الهاتف أولاً', 'info');
+      this.showToast(uiText('يرجى كتابة رقم الهاتف أولاً'), 'info');
       return;
     }
 

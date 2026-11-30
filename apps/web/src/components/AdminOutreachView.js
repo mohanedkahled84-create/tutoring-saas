@@ -1,5 +1,6 @@
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
 
 /**
  * Centrly Superadmin - Outreach & Cold WhatsApp Campaign HQ
@@ -42,7 +43,7 @@ export function renderAdminOutreachView(data = {}, currentFilter = 'all', search
   const responseRate = metrics.sent > 0 ? Math.round((metrics.replied / metrics.sent) * 100) : 0;
   const interestRate = metrics.replied > 0 ? Math.round((metrics.interested / metrics.replied) * 100) : 0;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Action Bar -->
@@ -200,7 +201,7 @@ export function renderAdminOutreachView(data = {}, currentFilter = 'all', search
               </tr>
             </thead>
             <tbody>
-              ${filteredLeads.length === 0 ? `
+              ${filteredLeads.length === 0 ? html`
                 <tr>
                   <td colspan="7" style="padding: 3rem; text-align: center; color: #94a3b8;">
                     ${getIcon('search', 32, '#cbd5e1')}
@@ -243,7 +244,7 @@ export function renderAdminOutreachView(data = {}, currentFilter = 'all', search
                       ${escapeHtml(note)}
                     </td>
                     <td style="padding: 1rem 1.25rem; text-align: center;">
-                      ${cleanPhone ? `
+                      ${cleanPhone ? html`
                         <a href="https://wa.me/${cleanPhone}" target="_blank" class="btn btn-sm" style="background: #22c55e; color: #fff; padding: 0.35rem 0.75rem; border-radius: 6px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem;">
                           ${getIcon('whatsapp', 14, '#fff')}
                           محادثة واتساب
@@ -257,7 +258,7 @@ export function renderAdminOutreachView(data = {}, currentFilter = 'all', search
           </table>
         </div>
 
-        ${filteredLeads.length > 50 ? `
+        ${filteredLeads.length > 50 ? html`
           <div style="padding: 0.85rem; text-align: center; background: #f8fafc; color: #64748b; font-size: 0.85rem; border-top: 1px solid #f1f5f9;">
             يتم عرض أول 50 سجل من أصل ${filteredLeads.length} سجلاً. استخدم خانة البحث بالأعلى للوصول لأي مدرس مباشرة.
           </div>

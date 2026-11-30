@@ -1,8 +1,9 @@
-import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.40';
-import {localize as t} from '../utils/language.js?v=9.99.40';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.41';
+import {localize as t} from '../utils/language.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.41";
 
 /**
  * Centrly White-Label Platform Builder & Student Engagement Hub
@@ -158,7 +159,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
     return null;
   }
 
-  return `
+  return html`
     <div class="platform-builder-view" style="max-width: 1240px; margin: 0 auto; padding-bottom: 2.5rem; display: flex; flex-direction: column; gap: 1rem;" dir="${t('rtl','ltr')}">
       <style>
         .platform-builder-view{width:100%;min-width:0}.platform-builder-view *{box-sizing:border-box}.platform-builder-view :where(div,input,select){min-width:0}.platform-builder-view code{overflow-wrap:anywhere;word-break:break-word;unicode-bidi:isolate}.platform-builder-view :where(button,a){min-height:44px}.platform-builder-view :where(input,select){max-width:100%;min-height:44px}.platform-builder-view .card{border-radius:16px!important}.platform-builder-view .platform-link{max-width:100%;padding:8px 12px!important}.platform-builder-view .platform-link code{flex:1}.platform-builder-view .platform-link button{min-width:44px;flex-shrink:0}.platform-builder-view .platform-header-actions{gap:10px!important}.platform-builder-view .builder-theme-btn{min-width:44px;width:44px!important;height:44px!important}.platform-builder-view :where(button,a,input):focus-visible{outline:3px solid #5175cf;outline-offset:3px}
@@ -270,7 +271,7 @@ export function renderTeacherPlatformBuilderView(state = {}, user = {}, students
                 const waUrl = sPhone && sCode && sPass ? `https://api.whatsapp.com/send?phone=20${cleanPhone}&text=${encodeURIComponent(waText)}` : "#";
                 const studentDashboardUrl = livePlatformUrl;
 
-                return `
+                return html`
                   <tr class="tracking-student-row" data-search="${escapeHtml(searchAttr)}" style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease;">
 
                     <!-- 1. الطالب والسنتر -->
@@ -860,7 +861,7 @@ export function registerTeacherPlatformActions(appInstance) {
 
       if (btnEl) {
         const originalContent = btnEl.innerHTML;
-        btnEl.innerHTML = `
+        btnEl.innerHTML = html`
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>

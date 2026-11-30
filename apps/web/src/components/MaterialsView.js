@@ -1,8 +1,10 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.40';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.41';
 
 /**
  * Centrly Teacher Study Materials & Homework Component
@@ -38,7 +40,7 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
   const pdfCount = materialList.filter(m => m.type === 'pdf').length;
   const videoCount = materialList.filter(m => m.type === 'video').length;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title & Action Header (Swiss Minimalist) -->
@@ -155,16 +157,16 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                 const isTextbook = !isVideo && !isGatingMeta && Boolean(m.book_name || m.pages || m.questions);
                 const hasUrl = Boolean(m.url && m.url !== '#' && m.url.trim().length > 0);
                 const typeBadge = isTextbook
-                  ? `<span class="badge badge-amber" style="font-weight: 800; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('book', 12, 'currentColor')} كتاب / كشكول</span>`
+                  ? html`<span class="badge badge-amber" style="font-weight: 800; display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('book', 12, 'currentColor')} كتاب / كشكول</span>`
                   : (isPdf 
                     ? `<span class="badge badge-blue" style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('file', 12, 'currentColor')} PDF</span>` 
-                    : (isVideo ? `<span class="badge badge-amber" style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('video', 12, 'currentColor')} فيديو</span>` : `<span class="badge badge-secondary" style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('link', 12, 'currentColor')} رابط خارجي</span>`));
+                    : (isVideo ? html`<span class="badge badge-amber" style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('video', 12, 'currentColor')} فيديو</span>` : html`<span class="badge badge-secondary" style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('link', 12, 'currentColor')} رابط خارجي</span>`));
 
-                return `
+                return html`
                   <tr>
                     <td style="font-weight: 800; color: #0f172a; max-width: 280px;">
                       <div>${escapeHtml(m.title)}</div>
-                      ${isVideo && m.book_name === 'approved_homework' ? `
+                      ${isVideo && m.book_name === 'approved_homework' ? html`
                         <div style="margin-top: 0.25rem;">
                           <span style="font-size: 0.72rem; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                             ${getIcon('lock', 11, '#92400e')}
@@ -175,8 +177,8 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                       ${isTextbook ? `
                         <div style="font-size: 0.75rem; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.2rem 0.45rem; border-radius: 0.35rem; margin-top: 0.25rem; display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;">
                           <span style="display: inline-flex; align-items: center; gap: 0.2rem;">${getIcon('book', 12, '#1e40af')} ${escapeHtml(m.book_name || 'الكتاب')}</span>
-                          ${m.pages ? `<span>• ص: ${escapeHtml(m.pages)}</span>` : ''}
-                          ${m.questions ? `<span style="color: #b45309; font-weight: 700;">• س: ${escapeHtml(m.questions)}</span>` : ''}
+                          ${m.pages ? html`<span>• ص: ${escapeHtml(m.pages)}</span>` : ''}
+                          ${m.questions ? html`<span style="color: #b45309; font-weight: 700;">• س: ${escapeHtml(m.questions)}</span>` : ''}
                         </div>
                       ` : ''}
                       ${m.description ? `
@@ -194,12 +196,12 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                       ${typeBadge}
                     </td>
                     <td>
-                      ${m.is_homework ? `
+                      ${m.is_homework ? html`
                         <span class="badge badge-warning" style="font-weight: 800; display: inline-flex; align-items: center; gap: 0.25rem;">
                           ${getIcon('homework', 12, 'currentColor')}
                           <span>نعم (واجب)</span>
                         </span>
-                      ` : `
+                      ` : html`
                         <span style="font-size: 0.8rem; color: #94a3b8;">مذكرة عادية</span>
                       `}
                     </td>
@@ -213,13 +215,13 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                       `}
                     </td>
                     <td>
-                      ${hasUrl ? `
+                      ${hasUrl ? html`
                         <a href="${escapeHtml(resolveSafeMaterialUrl(m.url))}" target="_blank" rel="noopener noreferrer"
                           style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: #1d4ed8; text-decoration: none; background: #eff6ff; padding: 0.25rem 0.6rem; border-radius: 0.4rem; border: 1px solid #bfdbfe;">
                           ${getIcon('link', 12, '#1d4ed8')}
                           <span>فتح الرابط</span>
                         </a>
-                      ` : (m.is_homework ? `
+                      ` : (m.is_homework ? html`
                         <span style="font-size: 0.75rem; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.25rem 0.5rem; border-radius: 0.4rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
                           ${getIcon('edit', 12, '#047857')}
                           <span>حل في الكشكول</span>
@@ -238,7 +240,7 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
                     <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('materials', 36, '#94a3b8')}</div>
@@ -268,7 +270,7 @@ export function registerMaterialsActions(app) {
     this._currentMatPdfSource = 'upload';
 
     const groupOptions = (this.groups || []).map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddMaterialForm" onsubmit="window.centrlyApp.handleAddMaterialSubmit(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">عنوان المذكرة أو المحتوى التعليمي *</label>
@@ -355,13 +357,13 @@ export function registerMaterialsActions(app) {
       </form>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="modalAddMaterialForm" id="btnPublishMaterial" class="btn btn-primary" style="font-weight: 800; padding: 0.55rem 1.4rem;">
         إضافة المذكرة الآن
       </button>
     `;
-    this.showModal('إضافة مذكرة تعليمية أو شرح جديد', bodyHtml, footerHtml);
+    this.showModal(uiText('إضافة مذكرة تعليمية أو شرح جديد'), bodyHtml, footerHtml);
   };
 
   app.handleMatPdfSelected = function(e) {
@@ -376,12 +378,12 @@ export function registerMaterialsActions(app) {
 
   app._processSelectedMatPdf = function(file) {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      this.showToast('يرجى اختيار ملف PDF صالح فقط', 'error');
+      this.showToast(uiText('يرجى اختيار ملف PDF صالح فقط'), 'error');
       return;
     }
 
     if (file.size > 25 * 1024 * 1024) {
-      this.showToast('حجم الملف كبير جداً (أقصى حد مسموح 25 ميجابايت)', 'error');
+      this.showToast(uiText('حجم الملف كبير جداً (أقصى حد مسموح 25 ميجابايت)'), 'error');
       return;
     }
 
@@ -507,7 +509,7 @@ export function registerMaterialsActions(app) {
     const submitBtn = document.getElementById('btnPublishMaterial');
 
     if (!title) {
-      this.showToast('يرجى كتابة عنوان المذكرة أو المحتوى التعليمي', 'error');
+      this.showToast(uiText('يرجى كتابة عنوان المذكرة أو المحتوى التعليمي'), 'error');
       return;
     }
 
@@ -519,14 +521,14 @@ export function registerMaterialsActions(app) {
       const source = this._currentMatPdfSource || 'upload';
       if (source === 'upload') {
         if (!this._selectedMatPdfFile) {
-          this.showToast('يرجى اختيار ملف PDF لرفعه من جهازك', 'error');
+          this.showToast(uiText('يرجى اختيار ملف PDF لرفعه من جهازك'), 'error');
           return;
         }
         file_name = this._selectedMatPdfFile.name;
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = `<span>جاري قراءة ورفع الملف للسحابة...</span>`;
+          submitBtn.innerHTML = html`<span>جاري قراءة ورفع الملف للسحابة...</span>`;
         }
 
         try {
@@ -539,29 +541,29 @@ export function registerMaterialsActions(app) {
         } catch (readErr) {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = `<span>إضافة المذكرة الآن</span>`;
+            submitBtn.innerHTML = html`<span>إضافة المذكرة الآن</span>`;
           }
-          this.showToast('فشل قراءة ملف الـ PDF، يرجى المحاولة مرة أخرى', 'error');
+          this.showToast(uiText('فشل قراءة ملف الـ PDF، يرجى المحاولة مرة أخرى'), 'error');
           return;
         }
       } else {
         url = document.getElementById('modalMatUrl')?.value.trim();
         if (!url) {
-          this.showToast('يرجى إدخال رابط ملف الـ PDF (Google Drive أو رابط مباشر)', 'error');
+          this.showToast(uiText('يرجى إدخال رابط ملف الـ PDF (Google Drive أو رابط مباشر)'), 'error');
           return;
         }
       }
     } else {
       url = document.getElementById('modalMatUrl')?.value.trim();
       if (!url) {
-        this.showToast('يرجى إدخال الرابط المطلوب', 'error');
+        this.showToast(uiText('يرجى إدخال الرابط المطلوب'), 'error');
         return;
       }
     }
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>جاري إضافة وحفظ المذكرة...</span>`;
+      submitBtn.innerHTML = html`<span>جاري إضافة وحفظ المذكرة...</span>`;
     }
 
     try {
@@ -580,19 +582,19 @@ export function registerMaterialsActions(app) {
         },
       });
       this.closeModal();
-      this.showToast('تمت إضافة المذكرة بنجاح وستظهر فوراً في بوابات الطلاب وأولياء الأمور!', 'success');
+      this.showToast(uiText('تمت إضافة المذكرة بنجاح وستظهر فوراً في بوابات الطلاب وأولياء الأمور!'), 'success');
       await this.loadRouteData('materials');
     } catch (err) {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>إضافة المذكرة الآن</span>`;
+        submitBtn.innerHTML = html`<span>إضافة المذكرة الآن</span>`;
       }
       this.showToast(`فشل إضافة المذكرة: ${err.message || 'حدث خطأ'}`, 'danger');
     }
   };
 
   app.deleteMaterial = function(id, title) {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 0.5rem 0;">
         <div style="margin-bottom: 0.75rem;">${getIcon('trash', 40, '#ef4444')}</div>
         <h4 style="margin: 0 0 0.5rem; color: #0f172a; font-weight: 800;">تأكيد حذف المذكرة</h4>
@@ -607,14 +609,14 @@ export function registerMaterialsActions(app) {
         </div>
       </div>
     `;
-    this.showModal('حذف مذكرة', bodyHtml);
+    this.showModal(uiText('حذف مذكرة'), bodyHtml);
   };
 
   app.confirmDeleteMaterial = async function(id) {
     this.closeModal();
     try {
       await request(`/materials/${id}`, { method: 'DELETE' });
-      this.showToast('تم حذف المذكرة بنجاح', 'success');
+      this.showToast(uiText('تم حذف المذكرة بنجاح'), 'success');
       await this.loadRouteData('materials');
     } catch (err) {
       this.showToast(`فشل حذف المذكرة: ${err.message || 'حدث خطأ'}`, 'danger');

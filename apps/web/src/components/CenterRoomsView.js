@@ -1,5 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Center Rooms Management Component
@@ -10,7 +11,7 @@ export function renderCenterRoomsView(rooms = []) {
   const roomList = rooms || [];
   const totalCapacity = roomList.reduce((acc, r) => acc + Number(r.capacity || 0), 0);
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title & Action -->
@@ -88,7 +89,7 @@ export function renderCenterRoomsView(rooms = []) {
               </tr>
             </thead>
             <tbody>
-              ${roomList.length > 0 ? roomList.map(r => `
+              ${roomList.length > 0 ? roomList.map(r => html`
                 <tr>
                   <td style="font-weight: 700; color: var(--centrly-ink); font-size: 0.95rem;">${escapeHtml(r.name)}</td>
                   <td style="font-weight: 700; color: var(--centrly-blue-800); font-family: monospace;">${escapeHtml(r.capacity)} طالب</td>
@@ -97,7 +98,7 @@ export function renderCenterRoomsView(rooms = []) {
                     <span class="badge badge-success">جاهزة للاستخدام</span>
                   </td>
                 </tr>
-              `).join('') : `
+              `).join('') : html`
                 <tr>
                   <td colspan="4" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا توجد قاعات مسجلة بعد. اضغط على "إضافة قاعة جديدة" لتهيئة قاعات السنتر.

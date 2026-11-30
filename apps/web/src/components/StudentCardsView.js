@@ -1,6 +1,8 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { renderStudentBarcodeCardHtml, generateBarcode128Svg, cleanTeacherNameString } from "../utils/studentBarcodeCard.js?v=9.99.41";
 
 /**
  * Centrly Student Cards Printing Component (DEV-89)
@@ -35,7 +37,7 @@ export function renderStudentCardsView(students = [], groups = [], user = {}) {
     teacher_name: teacherOrCenterName,
   };
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" id="studentCardsContainer">
       
       <!-- Top Section: Direct Plastic Card Order Banner -->
@@ -145,7 +147,7 @@ export function renderStudentCardsView(students = [], groups = [], user = {}) {
                   <td dir="ltr" style="text-align: right; font-family: monospace;">${escapeHtml(s.parent_phone || '—')}</td>
                 </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا يوجد طلاب مسجلون حالياً. توجه إلى "دليل الطلاب والتسجيل" لإضافة الطلاب أولاً.
@@ -181,7 +183,7 @@ export function registerStudentCardsActions(app) {
     } else {
       const rows = Array.from(document.querySelectorAll('#cardsTable tbody tr[data-student-id]'));
       if (rows.length === 0) {
-        this.showToast('لا يوجد طلاب لتنزيل بياناتهم. يرجى إضافة طلاب أولاً.', 'warning');
+        this.showToast(uiText('لا يوجد طلاب لتنزيل بياناتهم. يرجى إضافة طلاب أولاً.'), 'warning');
         return;
       }
       targetStudents = rows.map(r => {
@@ -237,7 +239,7 @@ export function registerStudentCardsActions(app) {
     } else {
       const rows = Array.from(document.querySelectorAll('#cardsTable tbody tr[data-student-id]'));
       if (rows.length === 0) {
-        this.showToast('لا يوجد طلاب لتنزيل كروت لهم. يرجى إضافة طلاب أولاً.', 'warning');
+        this.showToast(uiText('لا يوجد طلاب لتنزيل كروت لهم. يرجى إضافة طلاب أولاً.'), 'warning');
         return;
       }
       targetStudents = rows.map(r => {
@@ -257,14 +259,14 @@ export function registerStudentCardsActions(app) {
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      this.showToast('يرجى السماح بالنوافذ المنبثقة (Pop-ups) لتنزيل ملف الكروت للطباعة', 'warning');
+      this.showToast(uiText('يرجى السماح بالنوافذ المنبثقة (Pop-ups) لتنزيل ملف الكروت للطباعة'), 'warning');
       return;
     }
 
     const cardsHtml = targetStudents.map(st => {
       const barcodeSvg = generateBarcode128Svg(st.code, { height: 36, unitWidth: 1.8 });
 
-      return `
+      return html`
         <div class="card-box">
           <div>
             <div class="card-header">
@@ -301,7 +303,7 @@ export function registerStudentCardsActions(app) {
       `;
     }).join('');
 
-    printWindow.document.write(`
+    printWindow.document.write(html`
       <!DOCTYPE html>
       <html dir="rtl" lang="ar">
       <head>
@@ -570,7 +572,7 @@ export function registerStudentCardsActions(app) {
       center_name: this.user?.account_type === 'center' ? this.user?.name : '',
     };
     const bodyHtml = renderStudentAttendancePassHtml(studentObj);
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>
       <button type="button" class="btn btn-primary" onclick="window.centrlyBarcodeCard.downloadCardPng(${JSON.stringify(studentObj).replace(/"/g, '&quot;')})">
         ${getIcon('download', 16)} <span>تحميل الباركود (صورة)</span>
@@ -583,7 +585,7 @@ export function registerStudentCardsActions(app) {
     const rawTeacherName = this.user?.name || (this.user?.account_type === 'center' ? 'السنتر التعليمي' : 'معلم المادة');
     const teacherName = cleanTeacherNameString(rawTeacherName);
     const barcodeSvg = generateBarcode128Svg(code, { height: 38, unitWidth: 2.0 });
-    const printHtml = `
+    const printHtml = html`
       <!DOCTYPE html>
       <html dir="rtl" lang="ar">
       <head>
@@ -660,7 +662,7 @@ export function registerStudentCardsActions(app) {
       printWin.document.write(printHtml);
       printWin.document.close();
     } else {
-      this.showToast('يرجى السماح بالنوافذ المنبثقة (Popups) لإتمام الطباعة', 'danger');
+      this.showToast(uiText('يرجى السماح بالنوافذ المنبثقة (Popups) لإتمام الطباعة'), 'danger');
     }
   }
 
@@ -706,7 +708,7 @@ export function registerStudentCardsActions(app) {
   app.printSelectedCards = function() {
     const checked = Array.from(document.querySelectorAll('.student-card-check:checked'));
     if (checked.length === 0) {
-      this.showToast('يرجى تحديد طالب واحد على الأقل لطباعة الكارت', 'info');
+      this.showToast(uiText('يرجى تحديد طالب واحد على الأقل لطباعة الكارت'), 'info');
       return;
     }
 
@@ -720,7 +722,7 @@ export function registerStudentCardsActions(app) {
 
     const teacherName = this.user?.name || (this.user?.account_type === 'center' ? 'سنتر تعليمي' : 'أ. محمد خالد');
 
-    const printHtml = `
+    const printHtml = html`
       <!DOCTYPE html>
       <html dir="rtl" lang="ar">
       <head>
@@ -751,7 +753,7 @@ export function registerStudentCardsActions(app) {
       </head>
       <body>
         <div class="grid">
-          ${studentsToPrint.map(s => `
+          ${studentsToPrint.map(s => html`
             <div class="card">
               <div class="header">
                 <div>
@@ -797,7 +799,7 @@ export function registerStudentCardsActions(app) {
       printWin.document.write(printHtml);
       printWin.document.close();
     } else {
-      this.showToast('يرجى السماح بالنوافذ المنبثقة (Popups) لإتمام الطباعة', 'danger');
+      this.showToast(uiText('يرجى السماح بالنوافذ المنبثقة (Popups) لإتمام الطباعة'), 'danger');
     }
   }
 
@@ -824,14 +826,14 @@ export function registerStudentCardsActions(app) {
         }));
 
     if (targetStudents.length === 0) {
-      this.showToast('يرجى تحديد طالب واحد على الأقل أو إضافة طلاب لطلب كروت بلاستيكية', 'info');
+      this.showToast(uiText('يرجى تحديد طالب واحد على الأقل أو إضافة طلاب لطلب كروت بلاستيكية'), 'info');
       return;
     }
 
     const userTitle = this.user?.name || (this.user?.account_type === 'center' ? 'سنتر تعليمي' : 'مدرس المادة');
     this._pendingCardsStudents = targetStudents;
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1.25rem;" dir="rtl">
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem; color: #166534; font-weight: 800; font-size: 1rem;">
@@ -892,17 +894,17 @@ export function registerStudentCardsActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>
     `;
 
-    this.showModal('إرسال كشف كروت الطلاب عبر واتساب', bodyHtml, footerHtml);
+    this.showModal(uiText('إرسال كشف كروت الطلاب عبر واتساب'), bodyHtml, footerHtml);
   }
 
   app.downloadCardsCsvFile = function() {
     const students = this._pendingCardsStudents || this.students || [];
     if (students.length === 0) {
-      this.showToast('لا توجد بيانات طلاب لتحميلها', 'warning');
+      this.showToast(uiText('لا توجد بيانات طلاب لتحميلها'), 'warning');
       return;
     }
     const header = ['كود الطالب', 'اسم الطالب', 'المجموعة الدراسية', 'رقم الهاتف', 'رقم ولي الأمر'];
@@ -923,14 +925,14 @@ export function registerStudentCardsActions(app) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    this.showToast('تم تحميل ملف كشف الكروت بنجاح (Excel / CSV)!', 'success');
+    this.showToast(uiText('تم تحميل ملف كشف الكروت بنجاح (Excel / CSV)!'), 'success');
   }
 
   app.dispatchCardsFileDirect = function() {
     this.openCardsWhatsAppChat();
     this.downloadCardsCsvFile();
     this.closeModal();
-    this.showToast('تم فتح واتساب وتنزيل الكشف. أرفق الملف في المحادثة واضغط إرسال.', 'info');
+    this.showToast(uiText('تم فتح واتساب وتنزيل الكشف. أرفق الملف في المحادثة واضغط إرسال.'), 'info');
   };
 
   app.openCardsWhatsAppChat = function() {

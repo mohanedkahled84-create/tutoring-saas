@@ -1,6 +1,8 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, calendarSessionOnDate } from '../utils/calendarDateRange.js?v=9.99.41';
 
 /**
  * Centrly Teacher Calendar (DEV-89)
@@ -10,7 +12,7 @@ import { calendarDateKey, calendarWeekRange, calendarMonthRange, calendarToday, 
 
 export function renderTeacherCalendar(data = {}) {
   const currentView = data.view || 'week';
-  const currentDateLabel = data.dateLabel || 'جدول الحصص';
+  const currentDateLabel = t(data.dateLabel || 'جدول الحصص');
   const filterGroup = data.selectedGroup || 'all';
 
   const rawSessions = data.sessions || [];
@@ -38,30 +40,30 @@ export function renderTeacherCalendar(data = {}) {
 
   function renderStatusBadge(session) {
     if (session.is_recurring) {
-      return '<span class="badge badge-primary" style="font-size:0.75rem; background:#e0f2fe; color:#0284c7; border: 1px solid #bae6fd;">موعد أسبوعي ثابت</span>';
+      return markup('<span class="badge badge-primary" style="font-size:0.75rem; background:#e0f2fe; color:#0284c7; border: 1px solid #bae6fd;">موعد أسبوعي ثابت</span>');
     }
     if (session.is_extra && !['cancelled','ended','in_progress','rescheduled'].includes(session.status)) {
-      return '<span class="badge" style="background:#ede9fe; color:#7c3aed; font-size:0.75rem; border: 1px solid #ddd6fe;">حصة إضافية</span>';
+      return markup('<span class="badge" style="background:#ede9fe; color:#7c3aed; font-size:0.75rem; border: 1px solid #ddd6fe;">حصة إضافية</span>');
     }
     if (session.status === 'rescheduled') {
-      return '<span class="badge badge-warning" style="font-size:0.75rem;">موعد بديل / مؤجل</span>';
+      return markup('<span class="badge badge-warning" style="font-size:0.75rem;">موعد بديل / مؤجل</span>');
     }
     if (session.status === 'in_progress') {
-      return `<span class="badge badge-success" style="font-size:0.75rem; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('dotSuccess', 8)}<span>جارية</span></span>`;
+      return html`<span class="badge badge-success" style="font-size:0.75rem; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('dotSuccess', 8)}<span>جارية</span></span>`;
     }
     if (session.status === 'ended') {
-      return '<span class="badge badge-secondary" style="font-size:0.75rem;">منتهية</span>';
+      return markup('<span class="badge badge-secondary" style="font-size:0.75rem;">منتهية</span>');
     }
     if (session.status === 'cancelled') {
-      return '<span class="badge badge-danger" style="font-size:0.75rem;">ملغاة</span>';
+      return markup('<span class="badge badge-danger" style="font-size:0.75rem;">ملغاة</span>');
     }
-    return '<span class="badge badge-blue" style="font-size:0.75rem;">مجدولة</span>';
+    return markup('<span class="badge badge-blue" style="font-size:0.75rem;">مجدولة</span>');
   }
 
   function renderSessionCard(session) {
     // 1. Recurring weekly class slot (clean timetable card)
     if (session.is_recurring) {
-      return `
+      return html`
         <div class="card" style="margin: 0; padding: 1rem; border-right: 4px solid var(--centrly-blue-700); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 0.5rem; border-radius: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap;">
             <div style="font-weight: 800; font-size: 0.95rem; color: var(--centrly-ink);">
@@ -94,7 +96,7 @@ export function renderTeacherCalendar(data = {}) {
 
     // 2. Extra session (حصة إضافية)
     if (session.is_extra && !['cancelled','ended','in_progress','rescheduled'].includes(session.status)) {
-      return `
+      return html`
         <div class="card" style="margin: 0; padding: 1rem; border-right: 4px solid #7c3aed; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 0.5rem; border-radius: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap;">
             <div style="font-weight: 800; font-size: 0.95rem; color: var(--centrly-ink);">
@@ -114,7 +116,7 @@ export function renderTeacherCalendar(data = {}) {
               <span style="color: #7c3aed;">${getIcon('center', 14)}</span>
               <span><strong>المقر / السنتر:</strong> ${escapeHtml(session.center_name || 'سنتر تعليمي')}</span>
             </div>
-            ${session.extra_topic ? `
+            ${session.extra_topic ? html`
               <div style="color: #7c3aed; display: flex; align-items: center; gap: 0.35rem;">
                 <span>${getIcon('note', 14)}</span>
                 <span><strong>موضوع الحصة:</strong> ${escapeHtml(session.extra_topic)}</span>
@@ -133,7 +135,7 @@ export function renderTeacherCalendar(data = {}) {
 
     // 3. Rescheduled session (موعد بديل / مؤجل)
     if (session.status === 'rescheduled') {
-      return `
+      return html`
         <div class="card" style="margin: 0; padding: 1rem; border-right: 4px solid var(--centrly-warning); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 0.5rem; border-radius: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap;">
             <div style="font-weight: 800; font-size: 0.95rem; color: var(--centrly-ink);">
@@ -153,7 +155,7 @@ export function renderTeacherCalendar(data = {}) {
               <span style="color: var(--centrly-blue-700);">${getIcon('center', 14)}</span>
               <span><strong>المقر / السنتر:</strong> ${escapeHtml(session.center_name || 'سنتر تعليمي')}</span>
             </div>
-            ${session.cancellation_reason ? `
+            ${session.cancellation_reason ? html`
               <div style="color: var(--centrly-danger); display: flex; align-items: center; gap: 0.35rem;">
                 <span>${getIcon('close', 14)}</span>
                 <span><strong>سبب التأجيل:</strong> ${escapeHtml(session.cancellation_reason)}</span>
@@ -171,7 +173,7 @@ export function renderTeacherCalendar(data = {}) {
     }
 
     // 4. Default / test runner fallback (ensures sampleSessions in unit tests pass smoothly)
-    return `
+    return html`
       <div class="card" style="margin: 0; padding: 1rem; border-right: 4px solid ${
         session.status === 'in_progress'
           ? 'var(--centrly-success)'
@@ -188,7 +190,7 @@ export function renderTeacherCalendar(data = {}) {
           </div>
           <div style="display: flex; gap: 0.35rem; align-items: center;">
             ${renderStatusBadge(session)}
-            ${session.is_extra ? '<span class="badge" style="background:#ede9fe;color:#7c3aed;font-size:0.75rem;">إضافية</span>' : ''}
+            ${session.is_extra ? markup('<span class="badge" style="background:#ede9fe;color:#7c3aed;font-size:0.75rem;">إضافية</span>') : ''}
           </div>
         </div>
 
@@ -201,15 +203,15 @@ export function renderTeacherCalendar(data = {}) {
             <span style="color: var(--centrly-blue-700);">${getIcon('center', 14)}</span>
             <span><strong>المكان:</strong> ${escapeHtml(session.center_name || 'سنتر تعليمي')}</span>
           </div>
-          ${session.session_number ? `
+          ${session.session_number ? html`
             <div style="display: flex; align-items: center; gap: 0.35rem;">
               <span style="color: var(--centrly-blue-700);">${getIcon('sessions', 14)}</span>
               <span><strong>رقم الحصة:</strong> حصة ${escapeHtml(session.session_number)}</span>
             </div>
           ` : ''}
-          ${session.extra_topic ? `<div style="color: #7c3aed; display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('note', 14)}</span><span><strong>موضوع الحصة:</strong> ${escapeHtml(session.extra_topic)}</span></div>` : ''}
-          ${session.cancellation_reason ? `<div style="color: var(--centrly-danger); display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('close', 14)}</span><span><strong>سبب الإلغاء:</strong> ${escapeHtml(session.cancellation_reason)}</span></div>` : ''}
-          ${session.rescheduled_to_date ? `<div style="color: var(--centrly-warning); display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('calendar', 14)}</span><span><strong>الموعد البديل:</strong> ${escapeHtml(session.rescheduled_to_date)} ${escapeHtml(session.rescheduled_to_time || '')}</span></div>` : ''}
+          ${session.extra_topic ? html`<div style="color: #7c3aed; display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('note', 14)}</span><span><strong>موضوع الحصة:</strong> ${escapeHtml(session.extra_topic)}</span></div>` : ''}
+          ${session.cancellation_reason ? html`<div style="color: var(--centrly-danger); display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('close', 14)}</span><span><strong>سبب الإلغاء:</strong> ${escapeHtml(session.cancellation_reason)}</span></div>` : ''}
+          ${session.rescheduled_to_date ? html`<div style="color: var(--centrly-warning); display: flex; align-items: center; gap: 0.35rem;"><span>${getIcon('calendar', 14)}</span><span><strong>الموعد البديل:</strong> ${escapeHtml(session.rescheduled_to_date)} ${escapeHtml(session.rescheduled_to_time || '')}</span></div>` : ''}
         </div>
 
         <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; border-top: 1px solid var(--centrly-line); padding-top: 0.5rem;">
@@ -263,15 +265,15 @@ export function renderTeacherCalendar(data = {}) {
       const isToday = iso === todayIso;
       return {
         key: dl.key,
-        label: dl.label,
-        date: `${d.getDate()} ${arabicMonthNames[d.getMonth()]}`,
+        label: t(dl.label),
+        date: `${d.getDate()} ${t(arabicMonthNames[d.getMonth()])}`,
         iso: iso,
         isToday: isToday,
       };
     });
   })();
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Calendar Header & Navigation Controls -->
@@ -327,14 +329,14 @@ export function renderTeacherCalendar(data = {}) {
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--centrly-line);">
           <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem;">
             <span>إجمالي مواعيد الأسبوع: <strong>${totalCount}</strong></span>
-            ${recurringCount > 0 ? `<span style="color: var(--centrly-blue-700);">${getIcon('calendar', 14)} مواعيد أسبوعية ثابتة: <strong>${recurringCount}</strong></span>` : ''}
-            ${extraCount > 0 ? `<span style="color: #7c3aed;">حصص إضافية: <strong>${extraCount}</strong></span>` : ''}
-            ${rescheduledCount > 0 ? `<span style="color: var(--centrly-warning);">مواعيد بديلة / مؤجلة: <strong>${rescheduledCount}</strong></span>` : ''}
-            ${inProgressCount > 0 ? `<span style="color: var(--centrly-success);">${getIcon('dotSuccess', 8)} جارية: <strong>${inProgressCount}</strong></span>` : ''}
-            ${scheduledCount > 0 && recurringCount === 0 ? `<span style="color: var(--centrly-blue-700);">مجدولة: <strong>${scheduledCount}</strong></span>` : ''}
-            ${completedCount > 0 && recurringCount === 0 ? `<span style="color: var(--centrly-text);">منتهية: <strong>${completedCount}</strong></span>` : ''}
-            ${cancelledCount > 0 ? `<span style="color: var(--centrly-danger);">ملغاة: <strong>${cancelledCount}</strong></span>` : ''}
-            ${(scheduledCount > 0 && recurringCount > 0) || (completedCount > 0 && recurringCount > 0) ? `<span style="display:none;">مجدولة: ${scheduledCount} منتهية: ${completedCount}</span>` : ''}
+            ${recurringCount > 0 ? html`<span style="color: var(--centrly-blue-700);">${getIcon('calendar', 14)} مواعيد أسبوعية ثابتة: <strong>${recurringCount}</strong></span>` : ''}
+            ${extraCount > 0 ? html`<span style="color: #7c3aed;">حصص إضافية: <strong>${extraCount}</strong></span>` : ''}
+            ${rescheduledCount > 0 ? html`<span style="color: var(--centrly-warning);">مواعيد بديلة / مؤجلة: <strong>${rescheduledCount}</strong></span>` : ''}
+            ${inProgressCount > 0 ? html`<span style="color: var(--centrly-success);">${getIcon('dotSuccess', 8)} جارية: <strong>${inProgressCount}</strong></span>` : ''}
+            ${scheduledCount > 0 && recurringCount === 0 ? html`<span style="color: var(--centrly-blue-700);">مجدولة: <strong>${scheduledCount}</strong></span>` : ''}
+            ${completedCount > 0 && recurringCount === 0 ? html`<span style="color: var(--centrly-text);">منتهية: <strong>${completedCount}</strong></span>` : ''}
+            ${cancelledCount > 0 ? html`<span style="color: var(--centrly-danger);">ملغاة: <strong>${cancelledCount}</strong></span>` : ''}
+            ${(scheduledCount > 0 && recurringCount > 0) || (completedCount > 0 && recurringCount > 0) ? html`<span style="display:none;">مجدولة: ${scheduledCount} منتهية: ${completedCount}</span>` : ''}
           </div>
 
           <div class="mobile-filter-row" style="display: flex; gap: 0.5rem; align-items: center;">
@@ -365,7 +367,7 @@ export function renderTeacherCalendar(data = {}) {
               const selectedDate=weekDays.find(day=>day.key===selectedDayKey)?.iso || calendarDateKey(calendarToday());
               const daySessions = sessions.filter(s=>calendarSessionOnDate(s,selectedDate,sessions));
 
-              return `
+              return html`
                 <!-- DAILY VIEW -->
                 <div class="card" style="margin: 0;">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--centrly-line); padding-bottom: 0.75rem;">
@@ -390,7 +392,7 @@ export function renderTeacherCalendar(data = {}) {
                   <div style="display: flex; flex-direction: column; gap: 1rem;">
                     ${daySessions.length > 0
                       ? daySessions.map((s) => renderSessionCard(s)).join('')
-                      : `<div style="font-size: 0.9rem; color: var(--centrly-text); text-align: center; padding: 3rem 0;">لا توجد حصص مجدولة لهذا اليوم (${escapeHtml(selectedDayKey)})</div>`
+                      : html`<div style="font-size: 0.9rem; color: var(--centrly-text); text-align: center; padding: 3rem 0;">لا توجد حصص مجدولة لهذا اليوم (${escapeHtml(selectedDayKey)})</div>`
                     }
                   </div>
                 </div>
@@ -403,9 +405,9 @@ export function renderTeacherCalendar(data = {}) {
               const first=new Date(range.from+'T12:00:00');
               const firstDayOffset=(first.getDay()+1)%7;
               const daysInMonth=Number(range.to.slice(-2));
-              const monthLabel=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
+              const monthLabel=new Intl.DateTimeFormat(formatLocale(),{month:'long',year:'numeric'}).format(first);
 
-              return `
+              return html`
                 <!-- MONTHLY VIEW -->
                 <div class="card" style="margin: 0;">
                   <h3 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; color: var(--centrly-ink);">
@@ -460,7 +462,7 @@ export function renderTeacherCalendar(data = {}) {
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid var(--centrly-line); padding-bottom: 0.5rem;">
                   <div style="font-weight: 800; font-size: 1rem; color: var(--centrly-ink); display: flex; align-items: center; gap: 0.4rem;">
                     <span>${wd.label}</span>
-                    ${wd.isToday ? '<span class="badge badge-primary" style="font-size: 0.65rem; padding: 0.1rem 0.35rem; background: var(--centrly-blue-700); color: #fff;">اليوم</span>' : ''}
+                    ${wd.isToday ? markup('<span class="badge badge-primary" style="font-size: 0.65rem; padding: 0.1rem 0.35rem; background: var(--centrly-blue-700); color: #fff;">اليوم</span>') : ''}
                   </div>
                   <div style="font-size: 0.75rem; color: var(--centrly-text); font-weight: 600;">${wd.date}</div>
                 </div>
@@ -469,7 +471,7 @@ export function renderTeacherCalendar(data = {}) {
                   ${
                     daySessions.length > 0
                       ? daySessions.map((s) => renderSessionCard(s)).join('')
-                      : '<div style="font-size: 0.8rem; color: var(--centrly-text); text-align: center; padding: 2rem 0;">لا توجد حصص مجدولة لهذا اليوم</div>'
+                      : markup('<div style="font-size: 0.8rem; color: var(--centrly-text); text-align: center; padding: 2rem 0;">لا توجد حصص مجدولة لهذا اليوم</div>')
                   }
                 </div>
               </div>
@@ -503,7 +505,7 @@ export function registerTeacherCalendarActions(app) {
   app.updateCalendarDateLabel = function() {
     const offset = Number(this.calendarState.weekOffset) || 0;
     const now = calendarToday();
-    if(this.calendarState.view==='month'){const range=calendarMonthRange(this.calendarState.monthOffset);this.calendarState.dateLabel=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(new Date(range.from+'T12:00:00'));return;}
+    if(this.calendarState.view==='month'){const range=calendarMonthRange(this.calendarState.monthOffset);this.calendarState.dateLabel=new Intl.DateTimeFormat(formatLocale(),{month:'long',year:'numeric'}).format(new Date(range.from+'T12:00:00'));return;}
     const dayOfWeek = now.getDay();
     const daysSinceSat = (dayOfWeek + 1) % 7;
     const sat = new Date(now);
@@ -516,9 +518,9 @@ export function registerTeacherCalendarActions(app) {
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
     ];
 
-    const startStr = `${sat.getDate()} ${arabicMonthNames[sat.getMonth()]}`;
-    const endStr = `${fri.getDate()} ${arabicMonthNames[fri.getMonth()]} ${fri.getFullYear()}`;
-    this.calendarState.dateLabel = `أسبوع ${startStr} - ${endStr}`;
+    const startStr = `${sat.getDate()} ${t(arabicMonthNames[sat.getMonth()])}`;
+    const endStr = `${fri.getDate()} ${t(arabicMonthNames[fri.getMonth()])} ${fri.getFullYear()}`;
+    this.calendarState.dateLabel = message`أسبوع ${startStr} - ${endStr}`;
   }
 
   app.calendarPrev = function() {
@@ -552,7 +554,7 @@ export function registerTeacherCalendarActions(app) {
     this.calendarState.selectedDayName = jsDayToDayName[calendarToday().getDay()] || 'السبت';
     this.updateCalendarDateLabel();
     this.renderMainContent();
-    this.showToast('عرض جدول اليوم الحالي', 'info');
+    this.showToast(uiText('عرض جدول اليوم الحالي'), 'info');
     return this.loadRouteData('calendar');
   }
 

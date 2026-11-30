@@ -39,6 +39,9 @@ jobs:
         working-directory: apps/tutoring
         run: npm ci
 
+      - name: Verify localization contract
+        run: node scripts/check-localization.cjs
+
       - name: Audit dependencies
         working-directory: apps/tutoring
         run: npm audit --audit-level=moderate

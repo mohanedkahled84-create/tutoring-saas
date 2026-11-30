@@ -1,7 +1,9 @@
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { getLocale } from "../utils/locale.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
+import {setLocale} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { getLocale } from "../utils/locale.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
 const en = () => getLocale() === "en",
   t = (ar, english) => (en() ? english : ar);
 const arg = (value) => e(JSON.stringify(String(value ?? "")));
@@ -668,7 +670,7 @@ export function registerAdminWorkspaceActions(app) {
       );
   };
   app.hqLocale = function () {
-    localStorage.setItem("centrly_locale", en() ? "ar" : "en");
+    setLocale(en() ? "ar" : "en");
     this.renderApp(true);
   };
   app.hqCustomers = function (filter = "all") {
@@ -800,7 +802,7 @@ export function registerAdminWorkspaceActions(app) {
     this._hqNewLeadId = crypto.randomUUID();
     this.showModal(
       t("إضافة عميل محتمل", "Add a lead"),
-      `<form id="hqNewLeadForm" class="hq-modal" onsubmit="window.centrlyApp.hqCreateLead(event)"><label>${t("اسم العميل", "Lead name")}<input id="hqNewLeadName" class="form-input" maxlength="160" required></label><label>${t("رقم الهاتف", "Phone")}<input id="hqNewLeadPhone" class="form-input" type="tel" dir="ltr" pattern="[+0-9٠-٩۰-۹ ()-]{10,25}" required></label><label>${t("مصدر التعارف", "Lead source")}<input id="hqNewLeadSource" class="form-input" maxlength="100" placeholder="${t("فيسبوك، ترشيح، تواصل مباشر…", "Facebook, referral, direct contact…")}"></label><label>${t("ملاحظات", "Notes")}<textarea id="hqNewLeadNotes" class="form-input" rows="4" maxlength="4000"></textarea></label><label>${t("موعد المتابعة", "Follow-up time")}<input id="hqNewLeadFollowup" class="form-input" type="datetime-local"></label><p id="hqNewLeadError" role="alert"></p></form>`,
+      html`<form id="hqNewLeadForm" class="hq-modal" onsubmit="window.centrlyApp.hqCreateLead(event)"><label>${t("اسم العميل", "Lead name")}<input id="hqNewLeadName" class="form-input" maxlength="160" required></label><label>${t("رقم الهاتف", "Phone")}<input id="hqNewLeadPhone" class="form-input" type="tel" dir="ltr" pattern="[+0-9٠-٩۰-۹ ()-]{10,25}" required></label><label>${t("مصدر التعارف", "Lead source")}<input id="hqNewLeadSource" class="form-input" maxlength="100" placeholder="${t("فيسبوك، ترشيح، تواصل مباشر…", "Facebook, referral, direct contact…")}"></label><label>${t("ملاحظات", "Notes")}<textarea id="hqNewLeadNotes" class="form-input" rows="4" maxlength="4000"></textarea></label><label>${t("موعد المتابعة", "Follow-up time")}<input id="hqNewLeadFollowup" class="form-input" type="datetime-local"></label><p id="hqNewLeadError" role="alert"></p></form>`,
       `<button type="submit" form="hqNewLeadForm" class="hq-button hq-primary">${t("إضافة للسجل", "Add to CRM")}</button>`,
     );
   };

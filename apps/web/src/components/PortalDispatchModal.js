@@ -1,7 +1,9 @@
-import { request } from '../services/api.js?v=9.99.40';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { request } from '../services/api.js?v=9.99.41';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
 
 /**
  * Centrly Portal Link Dispatch & Batch Sharing Module
@@ -16,7 +18,7 @@ export function registerPortalDispatchActions(app) {
     finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');}}
   };
   app.resendSingleMessage = function(studentId, studentName) {
-    if(this.delegation && !(this.delegation.permissions?.['reports.view'] && this.delegation.permissions?.['reports.send'])){this.showToast('تحتاج صلاحية تقارير الطلاب وإرسالها لفتح رسالة المتابعة','warning');return;}
+    if(this.delegation && !(this.delegation.permissions?.['reports.view'] && this.delegation.permissions?.['reports.send'])){this.showToast(uiText('تحتاج صلاحية تقارير الطلاب وإرسالها لفتح رسالة المتابعة'),'warning');return;}
     const row = (this.sessionState.attendanceList || []).find(a => a.student_id === studentId || a.id === studentId);
     const student = (this.students || []).find(s => s.id === studentId) || {};
     if(!row){this.openFollowupReports({student_id:studentId,group_id:student.group_id || '',q:studentName || ''});return;}
@@ -81,7 +83,7 @@ export function registerPortalDispatchActions(app) {
     const isStudent = recipientType === 'student';
     const recipientTitle = isStudent ? 'الطالب' : 'ولي الأمر';
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1rem;" dir="rtl">
         <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem; font-size: 0.85rem; color: #92400e; line-height: 1.6;">
           <strong>الإرسال المباشر لـ ${recipientTitle}:</strong> تم تجهيز نص الرسالة لـ <b>${escapeHtml(studentName)}</b> لمراجعتها وإرسالها بنفسك من واتساب. فتح النافذة لا يؤكد إرسال الرسالة أو وصولها.
@@ -138,7 +140,7 @@ export function registerPortalDispatchActions(app) {
     this._pendingDirectOnDelivered = null;
     setTimeout(() => {
       this.closeModal();
-      this.showToast('تم فتح واتساب؛ راجع الرسالة واضغط إرسال.', 'info');
+      this.showToast(uiText('تم فتح واتساب؛ راجع الرسالة واضغط إرسال.'), 'info');
     }, 800);
   }
 
@@ -186,7 +188,7 @@ export function registerPortalDispatchActions(app) {
           text: text,
           url: text.startsWith('http') ? text : undefined
         });
-        this.showToast('تم فتح قائمة المشاركة بنجاح!', 'info');
+        this.showToast(uiText('تم فتح قائمة المشاركة بنجاح!'), 'info');
         return true;
       } catch (e) {
         // Ignored if user dismissed share sheet
@@ -207,7 +209,7 @@ export function registerPortalDispatchActions(app) {
 
   app.openCopyFallbackModal = function(title, text) {
     const waUrl = text.startsWith('http') ? `https://wa.me/?text=${encodeURIComponent(text)}` : '';
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1rem;" dir="rtl">
         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.85rem; font-size: 0.85rem; color: #1e40af; line-height: 1.5;">
           <strong>تنبيه المتصفح:</strong> يرجى الضغط على الزر أدناه لنسخ الرابط أو مشاركته مباشرة.
@@ -222,7 +224,7 @@ export function registerPortalDispatchActions(app) {
             ${getIcon('copy', 14)}
             <span>تحديد ونسخ</span>
           </button>
-          ${waUrl ? `
+          ${waUrl ? html`
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background: #25d366; border-color: #25d366; color: #ffffff;">
               ${getIcon('whatsapp', 14, '#ffffff')}
               <span>مشاركة عبر واتساب</span>
@@ -255,7 +257,7 @@ export function registerPortalDispatchActions(app) {
 
   app.previewParentPortal = async function(studentId) {
     const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
-    try{const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);if(!links.family_url)throw new Error('تعذر فتح البوابة');if(popup)popup.location=links.family_url;else this.showToast('اسمح بفتح نافذة البوابة من المتصفح','info');}
+    try{const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);if(!links.family_url)throw new Error('تعذر فتح البوابة');if(popup)popup.location=links.family_url;else this.showToast(uiText('اسمح بفتح نافذة البوابة من المتصفح'),'info');}
     catch(error){popup?.close();this.showToast(error.message,'warning');}
   };
 
@@ -274,14 +276,14 @@ export function registerPortalDispatchActions(app) {
 
   app.previewStudentPortal = async function(studentId) {
     const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
-    try{const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);if(!links.student_login_url)throw new Error('تعذر فتح البوابة');if(popup)popup.location=links.student_login_url;else this.showToast('اسمح بفتح نافذة البوابة من المتصفح','info');}
+    try{const links=await request(`/students/${encodeURIComponent(studentId)}/parent-link`);if(!links.student_login_url)throw new Error('تعذر فتح البوابة');if(popup)popup.location=links.student_login_url;else this.showToast(uiText('اسمح بفتح نافذة البوابة من المتصفح'),'info');}
     catch(error){popup?.close();this.showToast(error.message,'warning');}
   };
 
   app.sendSingleParentLink = async function(studentId) {
     const student=(this.students || []).find(s=>s.id===studentId);
     const phone=normalizeDigits(student?.parent_phone || student?.parentPhone || '').replace(/[^0-9]/g,'');
-    if(!phone){this.showToast('رقم ولي الأمر غير مسجل','warning');return;}
+    if(!phone){this.showToast(uiText('رقم ولي الأمر غير مسجل'),'warning');return;}
     // Open during the user gesture, then populate after resolving teacher identity.
     const popup=window.open('about:blank','_blank');
     if(popup)popup.opener=null;
@@ -289,20 +291,20 @@ export function registerPortalDispatchActions(app) {
       const text=await this.parentSharingMessage(studentId),number=phone.startsWith('01')?'20'+phone.slice(1):phone.replace(/^00/,'');
       const url=`https://wa.me/${number}?text=${encodeURIComponent(text)}`;
       if(popup)popup.location=url;else this.openDirectWhatsAppFallbackModal(student?.name || 'الطالب',phone,text,null,'parent');
-      this.showToast('اضغط إرسال داخل واتساب لإرسال رابط المتابعة','info');
+      this.showToast(uiText('اضغط إرسال داخل واتساب لإرسال رابط المتابعة'),'info');
     }catch(error){popup?.close();this.showToast(error.message,'warning');}
   };
 
   app.sendSingleStudentLink = async function(studentId) {
     const student=(this.students || []).find(s=>s.id===studentId);
     const phone=normalizeDigits(student?.student_phone || student?.studentPhone || '').replace(/[^0-9]/g,'');
-    if(!phone){this.showToast('رقم الطالب غير مسجل','warning');return;}
+    if(!phone){this.showToast(uiText('رقم الطالب غير مسجل'),'warning');return;}
     const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
     try{
       const text=await this.studentSharingMessage(studentId),number=phone.startsWith('01')?'20'+phone.slice(1):phone.replace(/^00/,'');
       const url=`https://wa.me/${number}?text=${encodeURIComponent(text)}`;
       if(popup)popup.location=url;else this.openDirectWhatsAppFallbackModal(student?.name || 'الطالب',phone,text,null,'student');
-      this.showToast('اضغط إرسال داخل واتساب لإرسال رابط الطالب','info');
+      this.showToast(uiText('اضغط إرسال داخل واتساب لإرسال رابط الطالب'),'info');
     }catch(error){popup?.close();this.showToast(error.message,'warning');}
   };
 
@@ -338,7 +340,7 @@ export function registerPortalDispatchActions(app) {
 
   app.renderBatchPortalStudentsListHtml = function(studentsToShow) {
     if (!studentsToShow || studentsToShow.length === 0) {
-      return `
+      return html`
         <div style="padding: 1.75rem 1rem; text-align: center; color: #64748b; background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 0.5rem;">
           <div style="font-size: 1.8rem; margin-bottom: 0.35rem;">🎉</div>
           <div style="font-weight: 700; color: #1e293b; font-size: 0.92rem; margin-bottom: 0.2rem;">لا يوجد طلاب جدد غير مرسل لهم في هذه المجموعة</div>
@@ -352,7 +354,7 @@ export function registerPortalDispatchActions(app) {
       const sPhone = s.studentPhone || s.student_phone || '—';
       const matchedGroup = (this.groups || []).find(g => g.id === s.group_id || g.id === s.groupId);
       const groupLabel = s.groupName || s.group_name || matchedGroup?.name || '';
-      return `
+      return html`
         <label style="display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.65rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 0.45rem; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.borderColor='#94a3b8'; this.style.background='#f8fafc';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#fff';">
           <span style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
             <input type="checkbox" class="batch-parent-checkbox" value="${escapeHtml(s.id)}" checked onchange="window.centrlyApp.updateBatchPortalSelectedCount()">
@@ -415,12 +417,12 @@ export function registerPortalDispatchActions(app) {
         btn.disabled = true;
         btn.style.opacity = '0.6';
         btn.style.cursor = 'not-allowed';
-        btn.innerHTML = `${getIcon('whatsapp', 18)} <span>حدد طلاباً للإرسال (0)</span>`;
+        btn.innerHTML = html`${getIcon('whatsapp', 18)} <span>حدد طلاباً للإرسال (0)</span>`;
       } else {
         btn.disabled = false;
         btn.style.opacity = '1';
         btn.style.cursor = 'pointer';
-        btn.innerHTML = `${getIcon('whatsapp', 18)} <span>إرسال الروابط (${count} طالب)</span>`;
+        btn.innerHTML = html`${getIcon('whatsapp', 18)} <span>إرسال الروابط (${count} طالب)</span>`;
       }
     }
   }
@@ -436,7 +438,7 @@ export function registerPortalDispatchActions(app) {
   }
 
   app.openSubscriptionRequiredForBatchPortalModal = function() {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 1.25rem 0.5rem;">
         <div style="width: 76px; height: 76px; margin: 0 auto 1.25rem; background: linear-gradient(135deg, #fef3c7, #fef08a); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(234, 179, 8, 0.25); border: 2.5px solid #fde047; color: #b45309;">
           ${getIcon('crown', 38, '#b45309')}
@@ -473,7 +475,7 @@ export function registerPortalDispatchActions(app) {
       </div>
     `;
 
-    this.showModal('تفعيل إرسال الروابط', bodyHtml, '');
+    this.showModal(uiText('تفعيل إرسال الروابط'), bodyHtml, '');
   }
 
   app.openBatchPortalLinksModal = async function(preselectedGroupId = null) {
@@ -496,7 +498,7 @@ export function registerPortalDispatchActions(app) {
     const allUnsentStudents = this.getUnsentPortalStudents('ALL');
 
     if (allUnsentStudents.length === 0) {
-      this.showToast('لا توجد روابط جديدة متاحة للإرسال التلقائي. لإعادة المحاولة، افتح تفاصيل الطالب واضغط إرسال، ثم أكّد الإرسال داخل واتساب.', 'info');
+      this.showToast(uiText('لا توجد روابط جديدة متاحة للإرسال التلقائي. لإعادة المحاولة، افتح تفاصيل الطالب واضغط إرسال، ثم أكّد الإرسال داخل واتساب.'), 'info');
       return;
     }
 
@@ -523,15 +525,15 @@ export function registerPortalDispatchActions(app) {
     const groupOptions = (this.groups || []).map(g => {
       const gCount = this.getUnsentPortalStudents(g.id).length;
       const isSelected = g.id === initialGroupId;
-      return `<option value="${escapeHtml(g.id)}" ${isSelected ? 'selected' : ''}>${escapeHtml(g.name)} (${gCount} طالب غير مرسل)</option>`;
+      return html`<option value="${escapeHtml(g.id)}" ${isSelected ? 'selected' : ''}>${escapeHtml(g.name)} (${gCount} طالب غير مرسل)</option>`;
     }).join('');
 
     const unassignedCount = this.getUnsentPortalStudents('UNASSIGNED').length;
     const unassignedOption = unassignedCount > 0
-      ? `<option value="UNASSIGNED" ${initialGroupId === 'UNASSIGNED' ? 'selected' : ''}>طلاب بدون مجموعة (${unassignedCount} طالب جديد)</option>`
+      ? html`<option value="UNASSIGNED" ${initialGroupId === 'UNASSIGNED' ? 'selected' : ''}>طلاب بدون مجموعة (${unassignedCount} طالب جديد)</option>`
       : '';
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         <!-- Group Selector Filter -->
         <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 0.75rem; padding: 0.75rem;">
@@ -619,7 +621,7 @@ export function registerPortalDispatchActions(app) {
     `;
 
     const isBtnDisabled = displayCount === 0;
-    const footerHtml = `
+    const footerHtml = html`
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.75rem;">
         <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
         <button type="button" id="btnConfirmBatchParentLinks" class="btn btn-primary" onclick="window.centrlyApp.dispatchBatchParentLinks()" ${isBtnDisabled ? 'disabled style="opacity: 0.6; cursor: not-allowed; background-color: #0284c7; border-color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"' : 'style="background-color: #0284c7; border-color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"'}>
@@ -637,14 +639,14 @@ export function registerPortalDispatchActions(app) {
     const selectedIds = selectedBoxes.map(cb => cb.value);
 
     if (selectedIds.length === 0) {
-      this.showToast('يرجى اختيار طالب واحد على الأقل للإرسال.', 'warning');
+      this.showToast(uiText('يرجى اختيار طالب واحد على الأقل للإرسال.'), 'warning');
       return;
     }
 
     const btn = document.getElementById('btnConfirmBatchParentLinks');
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<span>جاري الإرسال...</span>`;
+      btn.innerHTML = html`<span>جاري الإرسال...</span>`;
     }
 
     try {
@@ -672,7 +674,7 @@ export function registerPortalDispatchActions(app) {
     } catch (err) {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `${getIcon('whatsapp', 16)}<span>إعادة المحاولة</span>`;
+        btn.innerHTML = html`${getIcon('whatsapp', 16)}<span>إعادة المحاولة</span>`;
       }
       if (err?.code === 'SUBSCRIPTION_REQUIRED' || (err?.message && err.message.includes('SUBSCRIPTION_REQUIRED')) || (err?.message && err.message.includes('الباقات المدفوعة'))) {
         this.closeModal();

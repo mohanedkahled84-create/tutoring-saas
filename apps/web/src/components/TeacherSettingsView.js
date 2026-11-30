@@ -1,11 +1,13 @@
-import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.40';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.40';
-import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { request } from '../services/api.js?v=9.99.40';
-import { authService } from '../services/auth.js?v=9.99.40';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.41';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.41';
+import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { request } from '../services/api.js?v=9.99.41';
+import { authService } from '../services/auth.js?v=9.99.41';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
 
 /**
  * Centrly Teacher Settings & Account Management View
@@ -61,7 +63,7 @@ export function renderTeacherSettingsView(state = {}, user = {}, billing = {}, w
 
 
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Header Card -->
@@ -81,14 +83,14 @@ export function renderTeacherSettingsView(state = {}, user = {}, billing = {}, w
 
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); padding: 0.4rem 0.85rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700;">
-              <span>${escapeHtml(user?.tenant_name || 'حساب تعليمي')}</span>
+              <span>${escapeHtml(user?.tenant_name || t('حساب تعليمي'))}</span>
             </div>
 
           </div>
         </div>
       </div>
 
-      ${!window.centrlyApp?.delegation?`<section class="card" style="margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem"><div><h3>السنة الدراسية والأرشيف</h3><p>تنظيم السنة الحالية، ونقل المجموعات والطلاب مع حفظ تاريخهم.</p></div><button type="button" class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openAcademicYears()">إدارة السنوات</button></section>`:''}
+      ${!window.centrlyApp?.delegation?html`<section class="card" style="margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem"><div><h3>السنة الدراسية والأرشيف</h3><p>تنظيم السنة الحالية، ونقل المجموعات والطلاب مع حفظ تاريخهم.</p></div><button type="button" class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openAcademicYears()">إدارة السنوات</button></section>`:''}
       <!-- Settings Navigation Tabs -->
       <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--centrly-line); padding-bottom: 0.65rem; overflow-x: auto; -webkit-overflow-scrolling: touch;">
         
@@ -312,8 +314,8 @@ export function registerTeacherSettingsActions(app) {
   app.openTeacherPhoneVerification = async function() {
     try {
       const info=await request('/auth/phone/info',{method:'POST',body:{}});
-      this.showModal('تأكيد رقم الموبايل',`<p>الرقم المحفوظ في حسابك. لو غيرته، احفظ بياناتك أولًا.</p>${info.verified?'<p role="status">رقم موبايلك مؤكد.</p>':'<div id="teacher-phone-verification"></div>'}`,'');
-      if(!info.verified)mountPhoneVerification(document.getElementById('teacher-phone-verification'),{info,requestChallenge:()=>request('/auth/phone/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/request',{method:'POST',body:proof}),verifyCode:body=>request('/auth/phone/verify',{method:'POST',body}),onVerified:()=>{this.closeModal();this.showToast('تم تأكيد رقم الموبايل','success');}});
+      this.showModal(uiText('تأكيد رقم الموبايل'),html`<p>الرقم المحفوظ في حسابك. لو غيرته، احفظ بياناتك أولًا.</p>${info.verified?markup('<p role="status">رقم موبايلك مؤكد.</p>'):'<div id="teacher-phone-verification"></div>'}`,'');
+      if(!info.verified)mountPhoneVerification(document.getElementById('teacher-phone-verification'),{info,requestChallenge:()=>request('/auth/phone/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/request',{method:'POST',body:proof}),verifyCode:body=>request('/auth/phone/verify',{method:'POST',body}),onVerified:()=>{this.closeModal();this.showToast(uiText('تم تأكيد رقم الموبايل'),'success');}});
     } catch(error){this.showToast(error.message || 'تعذر فتح تأكيد الرقم','danger');}
   };
   app.switchSettingsTab = function(tab) {
@@ -324,7 +326,7 @@ export function registerTeacherSettingsActions(app) {
 
   app.handleSaveTeacherProfile = async function(e) {
     e?.preventDefault();
-    if(this.delegation){this.showToast('بيانات هوية الحساب يغيّرها المدرس نفسه','warning');return;}
+    if(this.delegation){this.showToast(uiText('بيانات هوية الحساب يغيّرها المدرس نفسه'),'warning');return;}
     const actor=[this.user?.id,this.user?.tenant_id].join(':'),sameActor=()=>actor===[this.user?.id,this.user?.tenant_id].join(':');
     const body={teacher_name:document.getElementById('settingsTeacherName')?.value?.trim(),subject:document.getElementById('settingsSubject')?.value?.trim() || '',phone:normalizeDigits(document.getElementById('settingsPhone')?.value || ''),contact_phone:normalizeDigits(document.getElementById('settingsContactPhone')?.value || '')};
     body.contact_phone ||= body.phone;
@@ -333,7 +335,7 @@ export function registerTeacherSettingsActions(app) {
     const save=async()=>{
       if(!sameActor())return;
       if(button){button.disabled=true;button.textContent='جارٍ الحفظ…';}
-      try{const result=await request('/settings/profile',{method:'POST',body});if(!sameActor())return;if(!result?.success || !result.user)throw Error('تعذر تأكيد حفظ البيانات');this.user={...this.user,...result.user};authService.setUser(this.user);this.showToast('تم حفظ بيانات الملف الشخصي','success');this.renderApp();}
+      try{const result=await request('/settings/profile',{method:'POST',body});if(!sameActor())return;if(!result?.success || !result.user)throw Error('تعذر تأكيد حفظ البيانات');this.user={...this.user,...result.user};authService.setUser(this.user);this.showToast(uiText('تم حفظ بيانات الملف الشخصي'),'success');this.renderApp();}
       catch(error){if(sameActor())this.showToast(error.message || 'تعذر حفظ البيانات','danger');}
       finally{if(button?.isConnected){button.disabled=false;button.textContent='حفظ التعديلات';}}
     };
@@ -341,7 +343,7 @@ export function registerTeacherSettingsActions(app) {
     if(button){button.disabled=true;button.textContent='جارٍ تجهيز تأكيد الرقم…';}
     try{
       const info=await request('/auth/phone/change/begin',{method:'POST',body:{phone:body.phone}});if(!sameActor())return;
-      this.showModal('تأكيد الرقم الجديد','<p>رقم حسابك الحالي يفضل محفوظ لحد ما تأكد الرقم الجديد. لو قفلت قبل تأكيد الكود، رقمك الحالي يفضل زي ما هو.</p><div id="teacher-phone-change"></div>','');
+      this.showModal(uiText('تأكيد الرقم الجديد'),markup('<p>رقم حسابك الحالي يفضل محفوظ لحد ما تأكد الرقم الجديد. لو قفلت قبل تأكيد الكود، رقمك الحالي يفضل زي ما هو.</p><div id="teacher-phone-change"></div>'),'');
       mountPhoneVerification(document.getElementById('teacher-phone-change'),{info:{...info,is_phone_change:true},requestChallenge:()=>request('/auth/phone/change/challenge',{method:'POST',body:{}}),requestCode:(proof={})=>request('/auth/phone/change/request',{method:'POST',body:proof}),verifyCode:data=>request('/auth/phone/change/verify',{method:'POST',body:data}),onVerified:async result=>{if(!sameActor())return;this.user.phone=result.phone;authService.setUser(this.user);this.closeModal();await save();}});
     }catch(error){if(sameActor())this.showToast(error.message || 'تعذر تجهيز تأكيد الرقم','danger');}
     finally{if(button?.isConnected){button.disabled=false;button.textContent='حفظ التعديلات';}}
@@ -387,7 +389,7 @@ export function registerTeacherSettingsActions(app) {
 
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span>جارٍ التحديث...</span>';
+      btn.innerHTML = markup('<span>جارٍ التحديث...</span>');
     }
 
     try {
@@ -401,7 +403,7 @@ export function registerTeacherSettingsActions(app) {
       showAlert('تم تحديث كلمة المرور بنجاح!', false);
       const form = document.getElementById('formSettingsChangePassword');
       if (form) form.reset();
-      this.showToast('تم تغيير كلمة المرور بنجاح', 'success');
+      this.showToast(uiText('تم تغيير كلمة المرور بنجاح'), 'success');
     } catch (err) {
       const msg = err.message || 'تعذر تغيير كلمة المرور';
       if (msg.includes('CURRENT_PASSWORD_INCORRECT') || msg.includes('الحالية غير صحيحة')) {
@@ -412,7 +414,7 @@ export function registerTeacherSettingsActions(app) {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>تحديث كلمة المرور</span>';
+        btn.innerHTML = markup('<span>تحديث كلمة المرور</span>');
       }
     }
   };
@@ -445,19 +447,19 @@ export function registerTeacherSettingsActions(app) {
 
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span>جارٍ إرسال الرابط...</span>';
+      btn.innerHTML = markup('<span>جارٍ إرسال الرابط...</span>');
     }
 
     try {
       await authService.forgotPassword(email);
-      showAlert(`تم إرسال رابط تأكيد وتعيين كلمة المرور الجديدة إلى بريدك الإلكتروني: <strong>${escapeHtml(email)}</strong>.<br>يرجى فحص صندوق الوارد (أو مجلد Spam)، والضغط على الرابط لتسجيل كلمة المرور الجديدة وتحديثها في النظام تلقائياً.`, false);
-      this.showToast('تم إرسال رابط استعادة كلمة المرور إلى بريدك', 'success');
+      showAlert(html`تم إرسال رابط تأكيد وتعيين كلمة المرور الجديدة إلى بريدك الإلكتروني: <strong>${escapeHtml(email)}</strong>.<br>يرجى فحص صندوق الوارد (أو مجلد Spam)، والضغط على الرابط لتسجيل كلمة المرور الجديدة وتحديثها في النظام تلقائياً.`, false);
+      this.showToast(uiText('تم إرسال رابط استعادة كلمة المرور إلى بريدك'), 'success');
     } catch (err) {
       showAlert(err.message || 'تعذر إرسال رابط استعادة كلمة المرور.');
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>إعادة إرسال الرابط</span>';
+        btn.innerHTML = markup('<span>إعادة إرسال الرابط</span>');
       }
     }
   };

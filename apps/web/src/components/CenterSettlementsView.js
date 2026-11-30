@@ -1,5 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Teacher Settlements & Financials Component (Notion DEV-72)
@@ -24,7 +25,7 @@ export function renderCenterSettlementsView(state = {}) {
 
   const reports = rollup.reports || [];
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title & Period Switcher -->
@@ -127,7 +128,7 @@ export function renderCenterSettlementsView(state = {}) {
             <tbody>
               ${reports.length > 0 ? reports.map(r => {
                 const isPaid = r.payout?.is_paid;
-                return `
+                return html`
                   <tr>
                     <td style="font-weight: 700; color: var(--centrly-ink); font-size: 0.95rem;">${escapeHtml(r.teacher.name)}</td>
                     <td><span class="badge badge-blue">${escapeHtml(r.teacher.subject || 'عامة')}</span></td>
@@ -158,7 +159,7 @@ export function renderCenterSettlementsView(state = {}) {
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا توجد تسويات مالية مسجلة لهذا الشهر حتى الآن.

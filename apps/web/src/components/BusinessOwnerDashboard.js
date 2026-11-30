@@ -1,7 +1,9 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
 
 /**
  * Centrly Business Owner & Founder Executive Command Center (HQ)
@@ -74,7 +76,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
   ];
   const currentMonthName = monthNames[new Date().getMonth()];
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Action Bar & Founder Banner -->
@@ -275,7 +277,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
       </div>
 
       <!-- Inline Pending Payment Proofs Review (if any exist) -->
-      ${pendingProofs.length > 0 ? `
+      ${pendingProofs.length > 0 ? html`
         <div class="card" style="margin: 0; background: #fffbeb; border: 2px solid #fde68a; border-radius: 16px; padding: 1.25rem; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.1);">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #fef3c7; padding-bottom: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.65rem;">
@@ -305,7 +307,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
               const couponInfo = couponMatch ? couponMatch[1].trim() : (proof.payment_method === 'coupon' ? (proof.reference_number || 'كود خصم') : null);
               const isZeroOrFree = Number(proof.amount || 0) === 0 || proof.payment_method === 'coupon';
               const methodLabel = proof.payment_method === 'vodafone_cash' ? 'فودافون كاش' : (isZeroOrFree ? 'كود خصم (مجاني)' : 'إنستاباي');
-              return `
+              return html`
                 <div style="background: #fff; border: 1.5px solid #fde68a; border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.02);">
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
@@ -314,11 +316,11 @@ export function renderBusinessOwnerDashboard(data = {}) {
                         <div style="font-size: 0.75rem; color: #64748b;">${formatArabicDate(proof.created_at)}</div>
                       </div>
                       <div style="font-size: 1.15rem; font-weight: 900; color: ${isZeroOrFree ? '#059669' : '#047857'}; font-family: monospace;">
-                        ${Number(proof.amount || 0).toLocaleString('ar-EG')} ج.م ${isZeroOrFree ? '<span style="font-size: 0.75rem; font-weight: 800; color: #10b981;">(مجاني)</span>' : ''}
+                        ${Number(proof.amount || 0).toLocaleString('ar-EG')} ج.م ${isZeroOrFree ? markup('<span style="font-size: 0.75rem; font-weight: 800; color: #10b981;">(مجاني)</span>') : ''}
                       </div>
                     </div>
 
-                    ${couponInfo ? `
+                    ${couponInfo ? html`
                       <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 0.35rem 0.5rem; margin-bottom: 0.5rem; font-size: 0.775rem; font-weight: 800; color: #065f46; display: flex; align-items: center; justify-content: space-between;">
                         <span>🎁 كود الخصم: <strong style="color: #047857;">${escapeHtml(couponInfo)}</strong></span>
                         <span class="badge" style="background: #10b981; color: #fff; font-size: 0.7rem; padding: 0.1rem 0.4rem;">${isZeroOrFree ? 'خصم 100%' : 'تخفيض'}</span>
@@ -328,10 +330,10 @@ export function renderBusinessOwnerDashboard(data = {}) {
                     <div style="font-size: 0.8rem; color: #334155; margin-bottom: 0.75rem; background: #f8fafc; padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0;">
                       <div><b>الوسيلة:</b> ${methodLabel}</div>
                       <div><b>المرجع/المحفظة:</b> <span style="font-family: monospace;" dir="ltr">${escapeHtml(proof.reference_number || (isZeroOrFree ? 'كود خصم' : 'غير مسجل'))}</span></div>
-                      ${notesText ? `<div><b>ملاحظة:</b> ${escapeHtml(notesText)}</div>` : ''}
+                      ${notesText ? html`<div><b>ملاحظة:</b> ${escapeHtml(notesText)}</div>` : ''}
                     </div>
 
-                    ${proof.proof_image_url ? `
+                    ${proof.proof_image_url ? html`
                       <div style="position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; height: 110px; cursor: pointer; margin-bottom: 0.75rem; background: #0f172a;" onclick="window.centrlyApp.openProofFullscreenModal('${proof.id}')">
                         <img src="${proof.proof_image_url}" alt="إيصال التحويل" style="width: 100%; height: 100%; object-fit: cover;">
                         <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: 700; gap: 0.3rem;">
@@ -348,7 +350,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
                       <span>اعتماد الطلب</span>
                     </button>
 
-                    ${!String(proof.admin_notes || '').startsWith('[order:') ? `<button class="btn btn-sm" onclick="window.centrlyApp.handleApproveProof('${proof.id}', 365)" style="flex: 1; font-weight: 800; font-size: 0.78rem; background: #059669; color: #fff; border: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;">
+                    ${!String(proof.admin_notes || '').startsWith('[order:') ? html`<button class="btn btn-sm" onclick="window.centrlyApp.handleApproveProof('${proof.id}', 365)" style="flex: 1; font-weight: 800; font-size: 0.78rem; background: #059669; color: #fff; border: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;">
                       ${getIcon('check', 12)}
                       <span>سنة (خصم 20%)</span>
                     </button>` : ''}
@@ -402,7 +404,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
                 const waMessage = encodeURIComponent(`السلام عليكم أستاذ ${teacherName}، معك مهند خالد مؤسس منصة سنترلي التعليمية. أهلاً بك معنا! حابب أطمئن على حسابك وهل تحتاج أي مساعدة في تجهيز كروت طلابك أو استيرادهم من شيت إكسيل؟`);
                 const waUrl = phoneClean ? `https://wa.me/2${phoneClean.startsWith('2') ? phoneClean : phoneClean}?text=${waMessage}` : null;
                 
-                return `
+                return html`
                   <tr>
                     <td>
                       <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem;">${escapeHtml(t.name)}</div>
@@ -424,7 +426,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
                     </td>
                     <td>
                       <div style="font-size: 0.8rem; font-weight: 700; color: #1e293b;">
-                        ${t.subscription_status === 'active' ? '<span style="color: #059669;">باقة نشطة</span>' : '<span style="color: #0284c7;">تجربة مجانية</span>'}
+                        ${t.subscription_status === 'active' ? markup('<span style="color: #059669;">باقة نشطة</span>') : markup('<span style="color: #0284c7;">تجربة مجانية</span>')}
                       </div>
                       <div style="font-size: 0.72rem; color: #64748b;">
                         تنتهي: ${formatArabicDate(t.subscription_ends_at || t.trial_ends_at)}
@@ -432,7 +434,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
                     </td>
                     <td style="text-align: center;">
                       <div style="display: inline-flex; align-items: center; gap: 0.35rem; justify-content: center;">
-                        ${waUrl ? `
+                        ${waUrl ? html`
                           <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.35rem 0.65rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.25rem; text-decoration: none;" title="محادثة ترحيبية ومساعدة عبر الواتساب">
                             ${getIcon('whatsapp', 14, '#fff')}
                             <span>واتساب</span>
@@ -454,7 +456,7 @@ export function renderBusinessOwnerDashboard(data = {}) {
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem; color: #64748b;">
                     لا يوجد مشتركون مسجلون حالياً. بمجرد تسجيل المعلمين الجدد، سيظهرون في رادار التفعيل هنا فوراً.
@@ -486,13 +488,13 @@ export function renderBusinessOwnerDashboard(data = {}) {
                   <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">${escapeHtml(item.tenant_name)}</div>
                   <div style="font-size: 0.75rem; color: #9a3412; margin-top: 0.15rem;">${escapeHtml(item.details)}</div>
                 </div>
-                ${item.tenant_id ? `
+                ${item.tenant_id ? html`
                   <button class="btn btn-sm" onclick="window.centrlyApp.extendTenantTrialDirect('${item.tenant_id}', 7)" style="background: #fff; border: 1px solid #fdba74; color: #c2410c; font-size: 0.75rem; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px;">
                     +7 أيام
                   </button>
                 ` : ''}
               </div>
-            `).join('') : `
+            `).join('') : html`
               <div style="padding: 1.5rem; text-align: center; color: #64748b; font-size: 0.825rem;">
                 لا توجد حسابات تحت إشارات خطر الانتهاء حالياً.
               </div>
@@ -564,13 +566,13 @@ export function registerBusinessOwnerActions(app) {
   app.refreshBusinessDashboard = async function() {
     await this.loadRouteData('admin-dashboard');
     this.renderMainContent();
-    this.showToast('تم تحديث بيانات لوحة الإدارة', 'info');
+    this.showToast(uiText('تم تحديث بيانات لوحة الإدارة'), 'info');
   }
 
   app.refreshAdminPaymentProofs = async function() {
     await this.loadRouteData('admin-proofs');
     this.renderMainContent();
-    this.showToast('تم تحديث قائمة الإيصالات', 'info');
+    this.showToast(uiText('تم تحديث قائمة الإيصالات'), 'info');
   }
 
   app.setAdminProofsFilter = function(filter) {
@@ -582,11 +584,11 @@ export function registerBusinessOwnerActions(app) {
     const proofs = this.adminProofsData?.payment_proofs || [];
     const proof = proofs.find(p => p.id === proofId);
     if (!proof || !proof.proof_image_url) {
-      this.showToast('تعذر العثور على صورة الإيصال', 'warning');
+      this.showToast(uiText('تعذر العثور على صورة الإيصال'), 'warning');
       return;
     }
 
-    const modalHtml = `
+    const modalHtml = html`
       <div id="proofFullscreenModal" class="modal-overlay" style="display: flex; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); align-items: center; justify-content: center; z-index: 10000; padding: 1rem;" dir="rtl">
         <div style="max-width: 900px; width: 100%; max-height: 95vh; display: flex; flex-direction: column; background: #0f172a; border-radius: 16px; overflow: hidden; border: 1.5px solid #334155; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
           
@@ -629,7 +631,7 @@ export function registerBusinessOwnerActions(app) {
   }
 
   app.handleApproveProof = function(proofId, extendDays = 30) {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 0.5rem 0;">
         <div style="margin-bottom: 0.75rem;">${getIcon('checkCircle', 40, '#10b981')}</div>
         <h4 style="margin: 0 0 0.5rem; color: #0f172a; font-weight: 800;">تأكيد اعتماد الإيصال</h4>
@@ -644,7 +646,7 @@ export function registerBusinessOwnerActions(app) {
         </div>
       </div>
     `;
-    this.showModal('اعتماد إيصال سداد', bodyHtml);
+    this.showModal(uiText('اعتماد إيصال سداد'), bodyHtml);
   }
 
   app.confirmApproveProof = async function(proofId, extendDays = 30) {
@@ -670,7 +672,7 @@ export function registerBusinessOwnerActions(app) {
 
   app.handleRejectProofPrompt = function(proofId) {
     const defaultReason = 'التحويل لم يصل إلى الحساب البنكي أو المحفظة';
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="formRejectProof" onsubmit="event.preventDefault(); window.centrlyApp.confirmRejectProof('${proofId}');">
         <div class="form-group" style="margin-bottom: 1.25rem;">
           <label class="form-label" style="font-weight: 700;">سبب الرفض (سيتم إشعار الحساب به) *</label>
@@ -682,7 +684,7 @@ export function registerBusinessOwnerActions(app) {
         </div>
       </form>
     `;
-    this.showModal('رفض إيصال السداد', bodyHtml);
+    this.showModal(uiText('رفض إيصال السداد'), bodyHtml);
     setTimeout(() => {
       document.getElementById('adminRejectReasonInput')?.focus();
     }, 150);
@@ -691,7 +693,7 @@ export function registerBusinessOwnerActions(app) {
   app.confirmRejectProof = async function(proofId) {
     const reason = document.getElementById('adminRejectReasonInput')?.value?.trim();
     if (!reason) {
-      this.showToast('يرجى توضيح سبب الرفض', 'warning');
+      this.showToast(uiText('يرجى توضيح سبب الرفض'), 'warning');
       return;
     }
     this.closeModal();
@@ -703,7 +705,7 @@ export function registerBusinessOwnerActions(app) {
       });
 
       this.closeProofFullscreenModal();
-      this.showToast('تم رفض الإيصال بنجاح', 'info');
+      this.showToast(uiText('تم رفض الإيصال بنجاح'), 'info');
       await Promise.all([
         this.loadRouteData('admin-proofs'),
         this.loadRouteData('admin-dashboard'),
@@ -717,7 +719,7 @@ export function registerBusinessOwnerActions(app) {
   app.refreshAdminTenants = async function() {
     await this.loadRouteData('admin-tenants');
     this.renderMainContent();
-    this.showToast('تم تحديث دليل المشتركين', 'info');
+    this.showToast(uiText('تم تحديث دليل المشتركين'), 'info');
   }
 
   app.setAdminTenantsFilter = function(filter) {
@@ -748,9 +750,9 @@ export function registerBusinessOwnerActions(app) {
   }
 
   app.refreshOutreachData = async function() {
-    this.showToast('جاري تحديث بيانات التواصل...', 'info');
+    this.showToast(uiText('جاري تحديث بيانات التواصل...'), 'info');
     await this.loadRouteData('admin-outreach');
-    this.showToast('تم تحديث بيانات الحملة بنجاح', 'success');
+    this.showToast(uiText('تم تحديث بيانات الحملة بنجاح'), 'success');
   }
 
   app.openTenantOverrideModal = function(tenantId, tenantName, currentStatus, currentTier = 'growth') {
@@ -763,7 +765,7 @@ export function registerBusinessOwnerActions(app) {
       }
     }
     const tier = (currentTier || 'growth').toLowerCase();
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="tenantOverrideForm" onsubmit="window.centrlyApp.handleSaveTenantOverride(event, '${tenantId}')">
         <div style="margin-bottom: 1.25rem;">
           <h4 style="margin: 0 0 0.35rem; font-weight: 800; color: var(--centrly-ink);">
@@ -820,7 +822,7 @@ export function registerBusinessOwnerActions(app) {
         </div>
       </form>
     `;
-    this.showModal('تعديل صلاحية وخطة المشترك', bodyHtml);
+    this.showModal(uiText('تعديل صلاحية وخطة المشترك'), bodyHtml);
   }
 
   app.handleSaveTenantOverride = async function(e, tenantId) {
@@ -845,7 +847,7 @@ export function registerBusinessOwnerActions(app) {
       });
 
       this.closeModal();
-      this.showToast('تم تعديل صلاحية المشترك وتحديث الاشتراك بنجاح!', 'success');
+      this.showToast(uiText('تم تعديل صلاحية المشترك وتحديث الاشتراك بنجاح!'), 'success');
       await Promise.all([
         this.loadRouteData('admin-tenants'),
         this.loadRouteData('admin-dashboard'),
@@ -867,7 +869,7 @@ export function registerBusinessOwnerActions(app) {
 
     try {
       this.closeModal();
-      this.showToast('جاري أرشفة الحساب واستبعاده من الحسبة...', 'info');
+      this.showToast(uiText('جاري أرشفة الحساب واستبعاده من الحسبة...'), 'info');
       await request(`/admin/tenants/${tenantId}/archive`, { method: 'POST' });
       this.showToast(`تم أرشفة حساب "${tenantName}" واستبعاده من الحسبة بنجاح!`, 'success');
       await Promise.all([
@@ -883,7 +885,7 @@ export function registerBusinessOwnerActions(app) {
   app.handleRestoreTenant = async function(tenantId, tenantName = 'المعلم') {
     try {
       this.closeModal();
-      this.showToast('جاري استعادة الحساب من الأرشيف...', 'info');
+      this.showToast(uiText('جاري استعادة الحساب من الأرشيف...'), 'info');
       await request(`/admin/tenants/${tenantId}/restore`, { method: 'POST' });
       this.showToast(`تم استعادة حساب "${tenantName}" وإعادته للحسابات النشطة بنجاح!`, 'success');
       await Promise.all([
@@ -903,7 +905,7 @@ export function registerBusinessOwnerActions(app) {
 
     try {
       this.closeModal();
-      this.showToast('جاري حذف حساب المعلم نهائياً...', 'info');
+      this.showToast(uiText('جاري حذف حساب المعلم نهائياً...'), 'info');
       await request(`/admin/tenants/${tenantId}`, { method: 'DELETE' });
       this.showToast(`تم حذف حساب "${tenantName}" نهائياً بنجاح!`, 'success');
       await Promise.all([
@@ -918,7 +920,7 @@ export function registerBusinessOwnerActions(app) {
 
   app.extendTenantTrialDirect = async function(tenantId, days = 7) {
     try {
-      this.showToast('جاري تمديد فترة التجربة للمشترك...', 'info');
+      this.showToast(uiText('جاري تمديد فترة التجربة للمشترك...'), 'info');
       await request(`/admin/tenants/${tenantId}/subscription`, {
         method: 'POST',
         body: JSON.stringify({
@@ -939,7 +941,7 @@ export function registerBusinessOwnerActions(app) {
 
   app.testAdminWebhook = async function() {
     try {
-      this.showToast('جاري إرسال إشعار تجريبي لاختبار الـ Webhook...', 'info');
+      this.showToast(uiText('جاري إرسال إشعار تجريبي لاختبار الـ Webhook...'), 'info');
       const res = await request('/admin/test-webhook', { method: 'POST' });
       this.showToast(res.message || 'تم إرسال إشعار التجربة بنجاح!', 'success');
     } catch (err) {
@@ -948,7 +950,7 @@ export function registerBusinessOwnerActions(app) {
   }
 
   app.openPurgeTestDataModal = function() {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 0.5rem 0;">
         <div style="margin-bottom: 0.75rem;">${getIcon('risk', 44, '#ef4444')}</div>
         <h4 style="margin: 0 0 0.5rem; color: #991b1b; font-weight: 900;">تصفير وتنظيف بيانات وحسابات التجربة</h4>
@@ -965,13 +967,13 @@ export function registerBusinessOwnerActions(app) {
         </div>
       </div>
     `;
-    this.showModal('تصفير بيانات التجربة', bodyHtml);
+    this.showModal(uiText('تصفير بيانات التجربة'), bodyHtml);
   }
 
   app.confirmPurgeTestData = async function() {
     this.closeModal();
     try {
-      this.showToast('جاري تنظيف بيانات التجربة...', 'info');
+      this.showToast(uiText('جاري تنظيف بيانات التجربة...'), 'info');
       const res = await request('/admin/purge-test-data', { method: 'POST' });
       const delTenants = res.deleted_tenants_count ?? 0;
       const delProofs = res.deleted_proofs_count ?? 0;
@@ -1039,7 +1041,7 @@ export function registerBusinessOwnerActions(app) {
 
     const renderTableRows = (list) => {
       if (!list.length) {
-        return `
+        return html`
           <tr>
             <td colspan="6" style="text-align: center; padding: 2.5rem; color: #94a3b8;">
               <div style="margin-bottom: 0.5rem; display: flex; justify-content: center;">${getIcon('check', 32, '#94a3b8')}</div>
@@ -1069,7 +1071,7 @@ export function registerBusinessOwnerActions(app) {
         const ref = escapeHtml(p.reference_number || '—');
         const hasImg = Boolean(p.proof_image_url);
 
-        return `
+        return html`
           <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
             <td style="padding: 0.85rem 0.65rem; font-weight: 800; color: #0f172a; font-size: 0.875rem;">
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1093,19 +1095,19 @@ export function registerBusinessOwnerActions(app) {
               <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 2px;">${dateStr}</div>
             </td>
             <td style="padding: 0.85rem 0.65rem; text-align: center;">
-              ${hasImg ? `
+              ${hasImg ? html`
                 <button type="button" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.openProofFullscreenModal('${p.id}')" style="padding: 0.3rem 0.6rem; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 6px;" title="عرض إيصال التحويل بملء الشاشة">
                   ${getIcon('search', 12)}
                   <span>معاينة</span>
                 </button>
-              ` : '<span style="color: #cbd5e1; font-size: 0.75rem;">بدون إيصال</span>'}
+              ` : markup('<span style="color: #cbd5e1; font-size: 0.75rem;">بدون إيصال</span>')}
             </td>
           </tr>
         `;
       }).join('');
     };
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1.15rem;">
         
         <!-- Filter Tabs & Mode Selector -->
@@ -1178,7 +1180,7 @@ export function registerBusinessOwnerActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
         <span style="font-size: 0.8rem; color: #64748b;">
           Centrly HQ Financial Audit
@@ -1229,7 +1231,7 @@ export function registerBusinessOwnerActions(app) {
       }
       const clientName = escapeHtml(t.name || 'مؤسسة تعليمية');
 
-      return `
+      return html`
         <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background='transparent'">
           <td style="padding: 0.85rem 0.65rem; font-weight: 800; color: #0f172a; font-size: 0.875rem;">
             <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1257,7 +1259,7 @@ export function registerBusinessOwnerActions(app) {
       `;
     }).join('');
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="display: flex; flex-direction: column; gap: 1.15rem;">
         
         <!-- Explanation Banner -->
@@ -1307,7 +1309,7 @@ export function registerBusinessOwnerActions(app) {
               </tr>
             </thead>
             <tbody>
-              ${clientRows || `
+              ${clientRows || html`
                 <tr>
                   <td colspan="5" style="text-align: center; padding: 2rem; color: #94a3b8;">
                     لا يوجد مشتركون نشطون حالياً
@@ -1329,7 +1331,7 @@ export function registerBusinessOwnerActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
         <span style="font-size: 0.8rem; color: #64748b;">
           Centrly HQ SaaS Forecast
@@ -1338,6 +1340,6 @@ export function registerBusinessOwnerActions(app) {
       </div>
     `;
 
-    this.showModal('تفاصيل الإيراد الشهري المتوقع القادم (MRR) 📈', bodyHtml, footerHtml, '780px');
+    this.showModal(uiText('تفاصيل الإيراد الشهري المتوقع القادم (MRR) 📈'), bodyHtml, footerHtml, '780px');
   }
 }

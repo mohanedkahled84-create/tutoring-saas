@@ -1,6 +1,8 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.40';
-import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.40';
-import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.41';
+import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.41';
+import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.41';
 
 function playBarcodeBeep() {
   try {
@@ -35,27 +37,27 @@ function playBarcodeBeep() {
   } catch (_) {}
 }
 
-import { isUserPro } from "../utils/proGating.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import { isUserPro } from "../utils/proGating.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 export function formatQuizTabDisplayTitle(quizNum, rawTitle) {
   const num = Number(quizNum) || 1;
   const trimmed = (rawTitle || '').trim();
   if (!trimmed || trimmed === `كويز ${num}` || trimmed === 'كويز' || trimmed === String(num)) {
-    return `كويز ${num}`;
+    return message`كويز ${num}`;
   }
   const prefixRegex = new RegExp(`^كويز\\s*${num}\\s*[:\\-–—]?\\s*`, 'i');
   if (prefixRegex.test(trimmed)) {
     const after = trimmed.replace(prefixRegex, '').trim();
-    return after ? `كويز ${num}: ${after}` : `كويز ${num}`;
+    return after ? message`كويز ${num}: ${after}` : message`كويز ${num}`;
   }
   if (/^كويز\\s*[:\\-–—]?\\s*/i.test(trimmed)) {
     const after = trimmed.replace(/^كويز\\s*[:\\-–—]?\\s*/i, '').trim();
-    return after ? `كويز ${num}: ${after}` : `كويز ${num}`;
+    return after ? message`كويز ${num}: ${after}` : message`كويز ${num}`;
   }
-  return `كويز ${num}: ${trimmed}`;
+  return message`كويز ${num}: ${trimmed}`;
 }
 
 /**
@@ -198,7 +200,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
       state.isOmrCameraOpen = false;
     }
 
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 0.75rem;" dir="rtl">
         <div class="card" style="margin: 0; padding: 2rem 1.75rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; text-align: right; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.85rem;">
@@ -218,7 +220,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
     `;
   }
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 0.75rem;" dir="rtl">
       <style>
         @keyframes centrlySpin {
@@ -234,9 +236,9 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
           <!-- Route Title & Active Group Pill (Clean minimal, no top switcher tabs) -->
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <h2 style="font-size: 0.95rem; font-weight: 800; color: #0f172a; margin: 0;">
-              ${effectiveRoute === 'online-quizzes' ? 'الكويزات الإلكترونية (أونلاين)' :
+              ${effectiveRoute === 'online-quizzes' ? t('الكويزات الإلكترونية (أونلاين)') :
                 effectiveRoute === 'paper-exams' ? 'الامتحانات الورقية وبابل شيت' :
-                'رصد درجات الكويزات يدوياً'}
+                t('رصد درجات الكويزات يدوياً')}
             </h2>
             <span style="font-size: 0.72rem; color: #64748b; font-weight: 600; background: #f8fafc; padding: 2px 7px; border-radius: 4px; border: 1px solid #e2e8f0;">
               ${escapeHtml(activeGroup?.name || 'المجموعة الحالية')}
@@ -252,7 +254,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
               style="height: 32px; font-size: 0.78rem; font-weight: 700; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 10px; color: #0f172a; min-width: 175px;"
               onchange="window.centrlyApp.switchQuizGroup(this.value)"
             >
-              ${groups.length > 1 ? `<option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>جميع المجموعات (الكل)</option>` : ''}
+              ${groups.length > 1 ? html`<option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>جميع المجموعات (الكل)</option>` : ''}
               ${groups.map(g => `
                 <option value="${escapeHtml(g.id)}" ${g.id === selectedGroupId ? 'selected' : ''}>
                   ${escapeHtml(g.name)}
@@ -264,7 +266,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
         </div>
 
         <!-- Contextual Action Strip -->
-        ${effectiveRoute === 'online-quizzes' ? `
+        ${effectiveRoute === 'online-quizzes' ? html`
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid #f1f5f9;">
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <button type="button" onclick="window.centrlyApp.switchQuizSubTab('online_builder')"
@@ -305,7 +307,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
           </div>
         ` : ''}
 
-        ${effectiveRoute === 'paper-exams' ? `
+        ${effectiveRoute === 'paper-exams' ? html`
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid #f1f5f9;">
             <div style="display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; gap: 3px;">
               <button type="button" onclick="window.centrlyApp.switchQuizSubTab('paper_builder'); window.centrlyApp.setPaperListTab('published');"
@@ -348,7 +350,7 @@ export function renderTeacherQuizzesView(state = {}, groups = [], students = [],
       ${activeSubTab === 'paper_builder' ? renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz) : ''}
       ${activeSubTab === 'paper_scanner' ? renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz, groupStudents) : ''}
       ${activeSubTab === 'paper_results' ? renderPaperResultsTab(state, groups, activeGroup, quizzes, currentQuiz, groupStudents, students) : ''}
-      ${activeSubTab === 'roster' && quizzes.length === 0 && state.allowEmptyQuizzes ? '<div class="card"><p>لا توجد كويزات مسجلة لهذه المجموعة.</p></div>' : activeSubTab === 'roster' ? renderRosterTab(state, groups, students, activeGroup, groupStudents, quizzes, currentQuiz, isLoading, hasLoaded) : ''}
+      ${activeSubTab === 'roster' && quizzes.length === 0 && state.allowEmptyQuizzes ? markup('<div class="card"><p>لا توجد كويزات مسجلة لهذه المجموعة.</p></div>') : activeSubTab === 'roster' ? renderRosterTab(state, groups, students, activeGroup, groupStudents, quizzes, currentQuiz, isLoading, hasLoaded) : ''}
 
       <!-- Student Paper Exam Breakdown Modal -->
       ${state.activeStudentBreakdownModal ? renderStudentBreakdownModal(state.activeStudentBreakdownModal, state.richQuizzes) : ''}
@@ -384,7 +386,7 @@ function renderUnsavedExamExitModal(state) {
   const qCount = qz?.questions?.filter(q => (q.text && q.text.trim()) || q.image_url)?.length || 0;
   const examTitle = qz?.title || (isOnline ? 'الامتحان الإلكتروني' : 'الامتحان الورقي');
 
-  return `
+  return html`
     <div style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(4px); font-family: 'Cairo', sans-serif;" dir="rtl">
       <div style="background: #ffffff; border-radius: 12px; max-width: 480px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); border: 1px solid #e2e8f0; overflow: hidden; animation: centrlyFadeIn 0.2s ease;">
         
@@ -407,15 +409,15 @@ function renderUnsavedExamExitModal(state) {
         <div style="padding: 1.25rem;">
           <p style="font-size: 0.85rem; color: #334155; line-height: 1.6; margin: 0 0 1.25rem 0; font-weight: 600;">
             ${isExistingPublished 
-              ? 'أنت الآن بصدد الخروج من وضع التعديل. هل ترغب في <b>الرجوع لقائمة الامتحانات المنشورة دون تطبيق تعديلات جديدة</b> (سيبقى الامتحان الأصلي منشوراً كما هو دون أي تغيير)، أم ترغب في <b>حفظ التعديلات كمسودة مؤقتة في الأرشيف</b>؟'
-              : 'أنت الآن بصدد مغادرة صفحة إعداد الامتحان دون حفظه. هل ترغب في <b>حفظه في الأرشيف (مسودة)</b> للرجوع إليه وإكماله في أي وقت، أم تريد <b>إلغاء وتجاهل هذه المسودة</b>؟'
+              ? markup('أنت الآن بصدد الخروج من وضع التعديل. هل ترغب في <b>الرجوع لقائمة الامتحانات المنشورة دون تطبيق تعديلات جديدة</b> (سيبقى الامتحان الأصلي منشوراً كما هو دون أي تغيير)، أم ترغب في <b>حفظ التعديلات كمسودة مؤقتة في الأرشيف</b>؟')
+              : markup('أنت الآن بصدد مغادرة صفحة إعداد الامتحان دون حفظه. هل ترغب في <b>حفظه في الأرشيف (مسودة)</b> للرجوع إليه وإكماله في أي وقت، أم تريد <b>إلغاء وتجاهل هذه المسودة</b>؟')
             }
           </p>
 
           <!-- Action Buttons -->
           <div style="display: flex; flex-direction: column; gap: 0.65rem;">
             
-            ${isExistingPublished ? `
+            ${isExistingPublished ? html`
               <!-- Button 1: Return to Published (Keep published untouched) -->
               <button 
                 type="button" 
@@ -439,7 +441,7 @@ function renderUnsavedExamExitModal(state) {
                 ${getIcon('archive', 15, '#b45309')}
                 <span>حفظ التعديلات كمسودة جديدة في الأرشيف</span>
               </button>
-            ` : `
+            ` : html`
               <!-- Button 1: Save to Archive (Draft) -->
               <button 
                 type="button" 
@@ -518,7 +520,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
   const avgScore = gradedCount > 0 ? (totalScore / gradedCount).toFixed(1) : '—';
   const completionRate = groupStudents.length > 0 ? Math.round((gradedCount / groupStudents.length) * 100) : 0;
 
-  return `
+  return html`
     <!-- Quiz Navigation Tabs & Actions Bar (Swiss Minimal) -->
     <div class="card" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
@@ -538,7 +540,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
                 title="${escapeHtml(displayTitle)}"
               >
                 <span class="quiz-tab-label">${escapeHtml(displayTitle)}</span>
-                ${q.skipped ? '<span style="font-size: 0.65rem; color: #d97706;">(مُتخطى)</span>' : ''}
+                ${q.skipped ? markup('<span style="font-size: 0.65rem; color: #d97706;">(مُتخطى)</span>') : ''}
               </button>
             `;
           }).join('')}
@@ -624,7 +626,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
           ${completionRate}% <span style="font-size: 0.78rem; font-weight: 600; color: #64748b;">(${gradedCount} من ${groupStudents.length})</span>
         </div>
         <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem;">
-          ${groupStudents.length - gradedCount > 0 ? `${groupStudents.length - gradedCount} طلاب لم تُرصد درجاتهم بعد` : 'تم رصد درجات كافة الطلاب'}
+          ${groupStudents.length - gradedCount > 0 ? `${groupStudents.length - gradedCount} طلاب لم تُرصد درجاتهم بعد` : t('تم رصد درجات كافة الطلاب')}
         </div>
       </div>
 
@@ -683,24 +685,24 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
               const score = currentScores[s.id] !== undefined && currentScores[s.id] !== null ? currentScores[s.id] : '';
               const isGraded = score !== '';
               const maxScore = currentQuiz.maxScore || 10;
-              let statusBadge = '<span style="font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: #f1f5f9; color: #64748b;">لم يرصد</span>';
+              let statusBadge = markup('<span style="font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: #f1f5f9; color: #64748b;">لم يرصد</span>');
               if (isGraded) {
                 const pct = (Number(score) / maxScore) * 100;
-                if (pct >= 85) statusBadge = '<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;">ممتاز</span>';
-                else if (pct >= 65) statusBadge = '<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">جيد جداً</span>';
-                else if (pct >= 50) statusBadge = '<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #fffbeb; color: #92400e; border: 1px solid #fde68a;">مقبول</span>';
-                else statusBadge = '<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">يحتاج متابعة</span>';
+                if (pct >= 85) statusBadge = markup('<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;">ممتاز</span>');
+                else if (pct >= 65) statusBadge = markup('<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">جيد جداً</span>');
+                else if (pct >= 50) statusBadge = markup('<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #fffbeb; color: #92400e; border: 1px solid #fde68a;">مقبول</span>');
+                else statusBadge = markup('<span style="font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">يحتاج متابعة</span>');
               }
 
               const deliveryStatus = state.deliveryStatusMap?.[currentQuiz.number]?.[s.id] || 'pending';
 
-              return `
+              return html`
                 <tr style="border-bottom: 1px solid #f1f5f9;">
                   <td style="padding: 8px 10px; font-weight: 700; color: #475569; font-family: monospace;">${escapeHtml(s.student_code || s.code || '—')}</td>
                   <td style="padding: 8px 10px; font-weight: 700; color: #0f172a;">${escapeHtml(s.name || s.full_name || 'طالب')}</td>
                   <td style="padding: 8px 10px; font-size: 0.74rem; color: #64748b;">
-                    ${s.parent_phone ? `<div>ولى الأمر: ${escapeHtml(s.parent_phone)}</div>` : ''}
-                    ${s.student_phone || s.phone ? `<div>الطالب: ${escapeHtml(s.student_phone || s.phone)}</div>` : ''}
+                    ${s.parent_phone ? html`<div>ولى الأمر: ${escapeHtml(s.parent_phone)}</div>` : ''}
+                    ${s.student_phone || s.phone ? html`<div>الطالب: ${escapeHtml(s.student_phone || s.phone)}</div>` : ''}
                   </td>
                   <td style="padding: 8px 10px; text-align: center;">
                     <input 
@@ -739,7 +741,7 @@ function renderRosterTab(state, groups, students, activeGroup, groupStudents, qu
                   </td>
                 </tr>
               `;
-            }).join('') : `
+            }).join('') : html`
               <tr>
                 <td colspan="7" style="text-align: center; padding: 2.5rem; color: #64748b; font-size: 0.82rem;">
                   لا يوجد طلاب مقيدون في هذه المجموعة حالياً.
@@ -791,7 +793,7 @@ function renderMultiGroupSelector(prefix, groupsList, targetGroupIds, targetGrou
       </button>
 
       <!-- Dropdown Popover List -->
-      ${isDropdownOpen ? `
+      ${isDropdownOpen ? html`
         <div 
           id="${prefix}GroupDropdownMenu" 
           style="position: absolute; top: calc(100% + 4px); right: 0; left: 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); z-index: 1000; padding: 6px; max-height: 240px; overflow-y: auto;"
@@ -841,14 +843,14 @@ function renderMultiGroupSelector(prefix, groupsList, targetGroupIds, targetGrou
 
       <!-- Selected Badges Row (Below Button) -->
       <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
-        ${isAll ? `
+        ${isAll ? html`
           <span style="font-size: 0.72rem; font-weight: 700; background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 4px; border: 1px solid #e2e8f0;">
             جميع المجاميع (${groups.length})
           </span>
         ` : selectedIds.map(gid => {
           const gObj = groups.find(g => g.id === gid);
           if (!gObj) return '';
-          return `
+          return html`
             <span style="font-size: 0.72rem; font-weight: 700; background: #f8fafc; color: #1e293b; padding: 2px 7px; border-radius: 4px; border: 1px solid #cbd5e1; display: inline-flex; align-items: center; gap: 4px;">
               <span>${escapeHtml(gObj.name)}</span>
               <span onclick="event.stopPropagation(); window.centrlyApp.toggleSingleGroupSelect('${prefix}', '${escapeHtml(gid)}', false)" style="cursor: pointer; color: #94a3b8; font-weight: 900; font-size: 0.8rem; margin-right: 2px;" title="إزالة">✕</span>
@@ -882,7 +884,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
   const activeListTab = state.onlineListTab || 'published'; // 'published' | 'drafts'
 
   if (viewMode === 'list') {
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         
         <!-- Header Bar with Filter Tabs and New Exam Button -->
@@ -914,7 +916,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
 
         ${activeListTab === 'drafts' ? `
           <!-- Drafts / Archive View -->
-          ${onlineDrafts.length === 0 ? `
+          ${onlineDrafts.length === 0 ? html`
             <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
               <div style="color: #94a3b8; margin-bottom: 0.5rem; display: flex; justify-content: center;">${getIcon('archive', 36, '#94a3b8')}</div>
               <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 0.25rem;">الأرشيف فارغ حالياً</div>
@@ -926,8 +928,8 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
               ${onlineDrafts.map(d => {
                 const qCount = d.questions?.length || 0;
-                const dateStr = d.archived_at ? new Date(d.archived_at).toLocaleDateString('ar-EG') : 'مسودة حديثة';
-                return `
+                const dateStr = d.archived_at ? new Date(d.archived_at).toLocaleDateString(formatLocale()) : 'مسودة حديثة';
+                return html`
                   <div class="card" style="margin: 0; border: 1.5px dashed #f59e0b; border-radius: 8px; background: #fffdfa; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                     <div>
                       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.65rem;">
@@ -977,7 +979,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
           `}
         ` : `
         <!-- Online Exams Cards Grid / Loading / Empty (Swiss Minimal) -->
-        ${state.isLoadingRichQuizzes ? `
+        ${state.isLoadingRichQuizzes ? html`
           <!-- Loading State (Calm Minimal Swiss) -->
           <div class="card" style="text-align: center; padding: 3.5rem 1.5rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 0.85rem;">
@@ -1027,7 +1029,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               const targetGroup = groups.find(g => String(g.id) === String(rq.group_id));
               const groupLabel = rq.group_id === 'all' ? 'جميع المجاميع' : (targetGroup?.name || activeGroup?.name || 'مجموعة محددة');
 
-              return `
+              return html`
                 <div class="card" style="margin: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                   
                   <div>
@@ -1108,7 +1110,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               `;
             }).join('')}
           </div>
-        ` : `
+        ` : html`
           <!-- Empty State -->
           <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
             <div style="font-weight: 800; font-size: 1rem; color: #0f172a; margin-bottom: 0.35rem;">لا توجد امتحانات إلكترونية منشأة لهذه المجموعة بعد</div>
@@ -1168,7 +1170,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
 
   if (wizardStep === 1) {
     // STEP 1: Exam Settings & Time Window (Swiss Minimal)
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         
         <div class="card" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
@@ -1341,7 +1343,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
   const isImageOnly = currentQ.format === 'image_only' || (currentQ.format !== 'standard' && !currentQ.text?.trim() && !!currentQ.image_url);
   const progressPct = Math.round(((currentQIdx + 1) / totalQuestions) * 100);
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1rem;">
       
       <!-- Top Stepper Toolbar (Swiss Minimal) -->
@@ -1395,7 +1397,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
             const qData = activeQuiz.questions?.[idx];
             const hasContent = qData && (qData.text?.trim() || qData.image_url);
 
-            return `
+            return html`
               <button 
                 type="button"
                 style="min-width: 30px; height: 30px; border-radius: 5px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; border: 1px solid ${isCur ? '#0f172a' : (hasContent ? '#cbd5e1' : '#e2e8f0')}; background: ${isCur ? '#0f172a' : (hasContent ? '#f8fafc' : '#ffffff')}; color: ${isCur ? '#ffffff' : (hasContent ? '#0f172a' : '#94a3b8')};"
@@ -1475,7 +1477,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
         </div>
 
         <!-- Question Body (Image-Only vs Standard Text) -->
-        ${isImageOnly ? `
+        ${isImageOnly ? html`
           <!-- Image-Only Hero Box -->
           <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center;">
             
@@ -1508,7 +1510,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
                   <span>${currentQ.image_url ? 'تغيير صورة السؤال' : 'رفع / تصوير صورة السؤال'}</span>
                 </button>
 
-                ${currentQ.image_url ? `
+                ${currentQ.image_url ? html`
                   <button 
                     type="button" 
                     style="height: 30px; padding: 0 9px; font-size: 0.74rem; font-weight: 600; background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
@@ -1522,7 +1524,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               </div>
             </div>
 
-            ${currentQ.image_url ? `
+            ${currentQ.image_url ? html`
               <div style="background: #ffffff; padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; display: inline-block; max-width: 100%;">
                 <img 
                   src="${escapeHtml(currentQ.image_url)}" 
@@ -1530,7 +1532,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
                   style="max-height: 260px; max-width: 100%; border-radius: 4px; object-fit: contain;"
                 />
               </div>
-            ` : `
+            ` : html`
               <div 
                 style="padding: 1.5rem 1rem; border: 1px dashed #cbd5e1; background: #ffffff; border-radius: 6px; cursor: pointer;"
                 onclick="document.getElementById('wizardQImageInput').click()"
@@ -1562,7 +1564,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
             </div>
 
           </div>
-        ` : `
+        ` : html`
           <!-- Standard Question Text Textarea & Secondary Image Upload -->
           <div style="margin-bottom: 0.85rem;">
             <label style="font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem; display: block;">
@@ -1606,7 +1608,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
                 <span>${currentQ.image_url ? 'تغيير الصورة' : 'رفع / تصوير صورة'}</span>
               </button>
 
-              ${currentQ.image_url ? `
+              ${currentQ.image_url ? html`
                 <button 
                   type="button" 
                   style="height: 28px; padding: 0 8px; font-size: 0.74rem; font-weight: 600; background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
@@ -1619,7 +1621,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               ` : ''}
             </div>
 
-            ${currentQ.image_url ? `
+            ${currentQ.image_url ? html`
               <div style="width: 100%; margin-top: 0.5rem; text-align: center;">
                 <img 
                   src="${escapeHtml(currentQ.image_url)}" 
@@ -1657,13 +1659,13 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
         `}
 
         <!-- MCQ Choices or Essay Model Answer -->
-        ${isMcq ? `
+        ${isMcq ? html`
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; flex-wrap: wrap; gap: 0.45rem;">
               <span style="font-size: 0.78rem; font-weight: 700; color: #334155;">
                 خيارات الإجابة (اختر الدائرة المقابلة للإجابة الصحيحة):
               </span>
-              ${isImageOnly ? `
+              ${isImageOnly ? html`
                 <span style="font-size: 0.72rem; color: #64748b; font-weight: 600;">
                   إذا كانت الاختيارات موجودة بالصورة، اختر الدائرة الصحيحة فقط دون كتابة نص
                 </span>
@@ -1696,7 +1698,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               }).join('')}
             </div>
           </div>
-        ` : `
+        ` : html`
           <!-- Essay Model Answer Box -->
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem;">
             <label style="font-size: 0.78rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.35rem;">
@@ -1734,7 +1736,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
               إلغاء والعودة
             </button>
 
-            ${currentQIdx < totalQuestions - 1 ? `
+            ${currentQIdx < totalQuestions - 1 ? html`
               <button 
                 type="button" 
                 style="height: 32px; padding: 0 14px; font-size: 0.78rem; font-weight: 700; background: #0f172a; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -1743,7 +1745,7 @@ function renderOnlineBuilderTab(state, groups, activeGroup, quizzes, currentQuiz
                 <span>السؤال التالي</span>
                 ${getIcon('arrowLeft', 14, '#ffffff')}
               </button>
-            ` : `
+            ` : html`
               <button 
                 type="button" 
                 style="height: 32px; padding: 0 16px; font-size: 0.78rem; font-weight: 700; background: #0f172a; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -1830,7 +1832,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
     ? allList
     : allList.filter(s => String(s.quiz_number) === currentFilter || String(s.quiz_id) === currentFilter);
 
-  return `
+  return html`
     <div class="card" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1.15rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.65rem;">
         <div>
@@ -1847,7 +1849,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
 
         <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
           <!-- Dropdown Group Filter (if multiple groups exist) -->
-          ${availableGroups.length > 1 ? `
+          ${availableGroups.length > 1 ? html`
             <div style="display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 3px 8px;">
               <span style="font-size: 0.75rem; font-weight: 800; color: #1e293b; white-space: nowrap;">المجموعة:</span>
               <select 
@@ -1872,7 +1874,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
               onchange="window.centrlyApp.setGradingQuizFilter(this.value)"
             >
               <option value="all" ${currentFilter === 'all' ? 'selected' : ''}>جميع الامتحانات (${allList.length} نتيجة)</option>
-              ${availableQuizzes.map(q => `
+              ${availableQuizzes.map(q => html`
                 <option value="${q.number}" ${currentFilter === String(q.number) ? 'selected' : ''}>
                   ${escapeHtml(q.title || 'كويز ' + q.number)} (${q.count} طلاب)
                 </option>
@@ -1895,14 +1897,14 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
         </div>
       </div>
 
-      ${list.length > 0 ? `
+      ${list.length > 0 ? html`
         <div style="overflow-x: auto;">
           <table class="data-table" style="width: 100%; border-collapse: collapse;">
             <thead>
               <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: right;">
                 <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">كود الطالب</th>
                 <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">اسم الطالب</th>
-                ${availableGroups.length > 1 ? '<th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">المجموعة</th>' : ''}
+                ${availableGroups.length > 1 ? markup('<th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">المجموعة</th>') : ''}
                 <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">الامتحان الإلكتروني</th>
                 <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b; text-align: center;">الدرجة المحققة (الكاملة)</th>
                 <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b; text-align: center;">النسبة المئوية</th>
@@ -1927,9 +1929,9 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
                 const pct = Math.round((numScore / (maxSc || 1)) * 100);
 
                 const hasEssay = Boolean(sub.has_essay || sub.essay_score !== undefined || (sub.essay_answers && Object.keys(sub.essay_answers).length > 0));
-                let badge = '<span style="background: #f8fafc; color: #475569; font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; border: 1px solid #e2e8f0;">تصحيح تلقائي 100%</span>';
+                let badge = markup('<span style="background: #f8fafc; color: #475569; font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; border: 1px solid #e2e8f0;">تصحيح تلقائي 100%</span>');
                 if (hasEssay) {
-                  badge = '<span style="background: #ecfdf5; color: #065f46; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 3px;"><span>معتمد وشامل المقالي</span> ✔</span>';
+                  badge = markup('<span style="background: #ecfdf5; color: #065f46; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 3px;"><span>معتمد وشامل المقالي</span> ✔</span>');
                 }
 
                 // Resolve real student name if sub.student_name is generic ('طالب' or empty)
@@ -1947,7 +1949,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
                   }
                 }
 
-                return `
+                return html`
                   <tr style="border-bottom: 1px solid #f1f5f9;">
                     <td style="padding: 0.65rem 0.75rem; font-family: monospace; font-weight: 700; font-size: 0.85rem; color: #0f172a;">${escapeHtml(sub.student_code || '—')}</td>
                     <td style="padding: 0.65rem 0.75rem; font-weight: 700; font-size: 0.85rem; color: #0f172a;">${escapeHtml(resolvedStudentName || 'طالب')}</td>
@@ -1998,7 +2000,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
           <p style="font-size: 0.78rem; color: #64748b; margin: 0 auto 0.75rem auto; max-width: 440px; line-height: 1.5;">
             ${currentFilter !== 'all' ? 'يمكنك اختيار كويز آخر من القائمة بالأعلى أو الضغط أدناه للعودة لعرض كافة النتائج.' : 'هذا القسم يعرض نتائج الامتحانات التي سلمها الطلاب إلكترونياً بعد اعتماد درجاتها كاملة.'}
           </p>
-          ${(currentFilter !== 'all' || currentGroupFilter !== 'all') ? `
+          ${(currentFilter !== 'all' || currentGroupFilter !== 'all') ? html`
             <button 
               type="button" 
               style="height: 30px; padding: 0 14px; font-size: 0.76rem; font-weight: 700; background: #0f172a; color: #ffffff; border-radius: 5px; border: none; cursor: pointer;"
@@ -2006,7 +2008,7 @@ function renderOnlineGradingResultsCard(gradedSubmissions = [], activeGroup = nu
             >
               عرض نتائج كافة الامتحانات والمجموعات
             </button>
-          ` : (showCreateBtn ? `
+          ` : (showCreateBtn ? html`
             <button 
               type="button" 
               style="height: 32px; padding: 0 14px; font-size: 0.78rem; font-weight: 700; background: #0f172a; color: #ffffff; border-radius: 5px; border: none; cursor: pointer;"
@@ -2030,7 +2032,7 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
   const pending = Array.isArray(pendingSubmissions) ? pendingSubmissions : [];
   const gradingViewMode = state.gradingViewMode || (pending.length > 0 ? 'pending' : 'graded'); // 'pending' (مقالي) | 'graded' (النتائج)
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1rem;">
       
       <!-- Grading Header & Sub-Switcher (Calm Swiss Minimalist) -->
@@ -2123,7 +2125,7 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
             }
           }
 
-          return `
+          return html`
             <div class="card" style="margin: 0; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 1rem;">
               
               <!-- Student Header -->
@@ -2140,7 +2142,7 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
-                  ${(totalMcq > 0 || mcqScore > 0) ? `
+                  ${(totalMcq > 0 || mcqScore > 0) ? html`
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 0.25rem 0.65rem; text-align: center;">
                       <span style="font-size: 0.68rem; color: #64748b; font-weight: 600; display: block;">درجة الاختياري (تلقائي)</span>
                       <span style="font-weight: 800; color: #0f172a; font-size: 0.88rem;">${mcqScore} / ${totalMcq}</span>
@@ -2180,7 +2182,7 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
                 </div>
               </div>
 
-              ${essayQuestions.length === 0 ? `
+              ${essayQuestions.length === 0 ? html`
                 <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; text-align: center;">
                   <div style="font-weight: 700; font-size: 0.82rem; color: #334155; margin-bottom: 0.2rem;">
                     كويز إلكتروني بدون أسئلة مقالية معلقة
@@ -2207,14 +2209,14 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
 
                   const fieldKey = eq.id || String(Math.max(0, questions.indexOf(eq)));
 
-                  return `
+                  return html`
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem;">
                       
                       <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; margin-bottom: 0.35rem;">
                         سؤال مقالي (${eqIdx + 1}): ${escapeHtml(eq.text || '')}
                       </div>
 
-                      ${eq.image_url ? `
+                      ${eq.image_url ? html`
                         <div style="margin-bottom: 0.45rem;">
                           <img src="${escapeHtml(eq.image_url)}" alt="صورة السؤال" style="max-height: 130px; border-radius: 5px; border: 1px solid #cbd5e1;" />
                         </div>
@@ -2289,7 +2291,7 @@ function renderOnlineGradingTab(state, groups, activeGroup, pendingSubmissions, 
 
             </div>
           `;
-        }).join('') : `
+        }).join('') : html`
           <div style="text-align: center; padding: 2.5rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
             <div style="font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 0.25rem;">لا توجد أسئلة مقالية معلقة في انتظار التصحيح</div>
             <p style="font-size: 0.78rem; color: #64748b; margin: 0;">
@@ -2500,7 +2502,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
     `;
 
     if (hasImage && !isImageOnly && !isWideImage) {
-      return `
+      return html`
         <div class="no-split-question" style="break-inside: avoid !important; page-break-inside: avoid !important; padding-bottom: 0.45rem; border-bottom: 1px dashed #cbd5e1;">
           <div style="display: flex; gap: 0.85rem; align-items: flex-start; justify-content: space-between;">
             <div style="flex: 1 1 0%; min-width: 0;">
@@ -2522,7 +2524,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
     }
 
     if (isImageOnly) {
-      return `
+      return html`
         <div class="no-split-question" style="break-inside: avoid !important; page-break-inside: avoid !important; padding-bottom: 0.45rem; border-bottom: 1px dashed #cbd5e1;">
           <div style="margin-bottom: 0.45rem;">
             <div style="font-weight: 800; font-size: 0.90rem; margin-bottom: 0.35rem; display: flex; align-items: center; justify-content: space-between;">
@@ -2539,7 +2541,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
     }
 
     if (hasImage && isWideImage) {
-      return `
+      return html`
         <div class="no-split-question" style="break-inside: avoid !important; page-break-inside: avoid !important; padding-bottom: 0.45rem; border-bottom: 1px dashed #cbd5e1;">
           <div style="margin-bottom: 0.45rem;">
             <div style="font-weight: 800; font-size: 0.90rem; line-height: 1.5; text-align: right; margin-bottom: 0.35rem;">
@@ -2584,7 +2586,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
         
         <!-- Top Section -->
         <div style="flex-shrink: 0;">
-          ${isFirstPage ? `
+          ${isFirstPage ? html`
             <!-- Compact Exam Header (Page 1) -->
             <div style="border-bottom: 2px solid #000000; padding-bottom: 0.5rem; margin-bottom: 0.65rem;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap;">
@@ -2633,7 +2635,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
                 <span>الدرجة العظمى: <b>${totalPoints} درجات</b></span>
               </div>
             </div>
-          ` : `
+          ` : html`
             <!-- Subsequent Pages Compact Header -->
             <div style="border-bottom: 2px solid #000000; padding-bottom: 0.4rem; margin-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
               <div style="display: flex; align-items: baseline; gap: 0.5rem;">
@@ -2666,7 +2668,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
 
         <!-- Bottom Pinned Footer Notice (Always pinned to the very bottom of the page) -->
         <div style="text-align: center; margin-top: auto; padding-top: 0.6rem; border-top: 1.5px solid #000000; font-weight: 800; font-size: 0.82rem; color: #111111; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;">
-          ${isLastPage ? `
+          ${isLastPage ? html`
             <div style="width: 80px;"></div>
             <div style="flex: 1; text-align: center; font-weight: 900; font-size: 0.85rem; color: #000000;">
               « مع أطيب التمنيات لكم بالنجاح والتفوق الباهر »
@@ -2674,7 +2676,7 @@ function renderExamSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = null
             <div style="width: 80px; text-align: left; font-size: 0.72rem; color: #555555; font-family: monospace;">
               ${totalPages > 1 ? `صفحة ${pIdx + 1} من ${totalPages}` : ''}
             </div>
-          ` : `
+          ` : html`
             <div style="width: 80px;"></div>
             <div style="flex: 1;"></div>
             <div style="width: 80px; text-align: left; font-size: 0.72rem; color: #555555; font-family: monospace;">
@@ -2742,7 +2744,7 @@ function renderBubbleSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = nu
   const rowPadding = isSingleCol ? '3.5px 0' : '1.5px 0';
   const headerGap = isSingleCol ? '1.45rem' : (numCols === 3 ? '0.75rem' : '1rem');
 
-  return `
+  return html`
     <div class="${containerClass}" style="${containerStyle}">
       
       <div>
@@ -2801,7 +2803,7 @@ function renderBubbleSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = nu
           <div style="border: 1px solid #000000; padding: 0.35rem; text-align: center; background: #ffffff;">
             <div style="font-weight: 900; font-size: 0.78rem; margin-bottom: 0.25rem; color: #000000;">تظليل كود الطالب (4 خانات)</div>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; font-size: 0.68rem;">
-              ${[1, 2, 3, 4].map(col => `
+              ${[1, 2, 3, 4].map(col => html`
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 1px;">
                   <span style="font-weight: 900; border-bottom: 1px solid #000000; width: 100%; display: block; font-size: 0.65rem;">خانة ${col}</span>
                   ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => `
@@ -2820,7 +2822,7 @@ function renderBubbleSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = nu
           ${Array.from({ length: numCols }).map((_, colIdx) => {
             const countThisCol = colCounts[colIdx];
             const startNum = colStartNums[colIdx];
-            return `
+            return html`
               <div style="${colBoxStyle}">
                 <div style="display: flex; justify-content: center; align-items: center; gap: ${isSingleCol ? '1.5rem' : '0.9rem'}; border-bottom: 1.5px solid #000000; padding-bottom: 0.25rem; font-weight: 900; font-size: ${isSingleCol ? '0.85rem' : '0.78rem'};">
                   <span style="width: ${isSingleCol ? '36px' : '28px'}; text-align: center;">سؤال</span>
@@ -2851,7 +2853,7 @@ function renderBubbleSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = nu
           }).join('')}
         </div>
 
-        ${essayQuestions.length > 0 ? `
+        ${essayQuestions.length > 0 ? html`
           <!-- Essay Grading Box for Examiner -->
           <div style="border: 1.5px solid #000000; padding: 0.65rem 0.85rem; margin-top: 0.75rem; background: #fafafa;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.2px solid #000000; padding-bottom: 0.3rem; margin-bottom: 0.45rem;">
@@ -2862,7 +2864,7 @@ function renderBubbleSheetHtml(targetQuiz, modelLetter = 'A', studentNumber = nu
               ${essayQuestions.map((eq, eIdx) => {
                 const qNum = mcqQuestions.length + eIdx + 1;
                 const maxPts = eq.points || 2;
-                return `
+                return html`
                   <div style="border: 1.2px solid #000000; padding: 4px; background: #ffffff; border-radius: 3px;">
                     <div style="font-weight: 900; font-size: 0.74rem; border-bottom: 1px solid #000000; padding-bottom: 2px; margin-bottom: 3px; background: #f1f5f9;">سؤال ${qNum}</div>
                     <div style="font-size: 0.7rem; color: #64748b; font-weight: 800; min-height: 18px; display: flex; align-items: center; justify-content: center;">... / ${maxPts}</div>
@@ -2970,7 +2972,7 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
     const bubbleGap = isSingleCol ? '1.15rem' : (numCols === 3 ? '0.55rem' : '0.75rem');
     const rowPadding = isSingleCol ? '3.5px 0' : '1.5px 0';
 
-    pagesHtml += `
+    pagesHtml += html`
       <div class="${containerClass}" style="${baseContainerStyle}">
         <div>
           <!-- Header (Pure Black & White, Formal Academic Header) -->
@@ -3028,13 +3030,13 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
                 const corrIdx = Number(q.correct_index ?? 0);
                 const corrLetter = arabicChoices[corrIdx] || 'أ';
                 const pts = Number(q.points || 1);
-                return `
+                return html`
                   <div style="background: #ffffff; border: 1.5px solid #000000; border-radius: 3px; padding: 2px 6px; display: inline-flex; align-items: center; gap: 4px;">
                     <span style="font-size: 0.72rem; font-weight: 800; color: #000000;">س${qNum}:</span>
                     <span style="background: #000000; color: #ffffff; font-weight: 900; font-size: 0.76rem; width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
                       ${corrLetter}
                     </span>
-                    ${pts > 1 ? `<span style="font-size: 0.64rem; font-weight: 800; color: #000000;">(${pts}د)</span>` : ''}
+                    ${pts > 1 ? html`<span style="font-size: 0.64rem; font-weight: 800; color: #000000;">(${pts}د)</span>` : ''}
                   </div>
                 `;
               }).join('')}
@@ -3049,7 +3051,7 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
           <div style="${gridContainerStyle}">
             ${colCounts.map((count, cIdx) => {
               const startNum = colStartNums[cIdx];
-              return `
+              return html`
                 <div style="${colBoxStyle}">
                   <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #000000; padding-bottom: 2px; margin-bottom: 2px;">
                     <span style="font-size: 0.75rem; font-weight: 900; color: #000000;">رقم</span>
@@ -3117,7 +3119,7 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
     const totalEssayPoints = essayQuestions.reduce((s, q) => s + Number(q.points || 4), 0);
     const useGrid = essayQuestions.length >= 3;
 
-    pagesHtml += `
+    pagesHtml += html`
       <div class="${containerClass}" style="${baseContainerStyle}">
         <div>
           <!-- Header (Pure Black & White) -->
@@ -3156,7 +3158,7 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
             ${essayQuestions.map((eq, eIdx) => {
               const eqNum = mcqQuestions.length + eIdx + 1;
               const eqPts = Number(eq.points ?? 1);
-              return `
+              return html`
                 <div style="border: 1.5px solid #000000; border-radius: 4px; padding: 0.55rem 0.75rem; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; border-bottom: 1px solid #000000; padding-bottom: 0.25rem;">
@@ -3172,7 +3174,7 @@ function renderModelAnswerSheetHtml(targetQuiz, requestedModel = 'all', isPrint 
                       ${escapeHtml(eq.text || '')}
                     </div>
 
-                    ${eq.image_url ? `
+                    ${eq.image_url ? html`
                       <div style="text-align: center; margin: 0.3rem 0;">
                         <img src="${escapeHtml(eq.image_url)}" alt="رسم توضيحي للسؤال" style="max-height: 85px; border: 1px solid #000000; padding: 2px;" />
                       </div>
@@ -3255,7 +3257,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
           score: sub.total_score !== undefined ? sub.total_score : (sub.score || 0),
           max_score: sub.max_score || 10,
           percentage: sub.percentage || Math.round(((sub.total_score || sub.score || 0) / (sub.max_score || 10)) * 100),
-          timestamp: sub.submitted_at ? new Date(sub.submitted_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
+          timestamp: sub.submitted_at ? new Date(sub.submitted_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
           breakdown: sub.breakdown
         });
       }
@@ -3320,7 +3322,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
   const passCount = filteredList.filter(item => (Number(item.percentage) || 0) >= 50).length;
   const passRate = totalCount > 0 ? Math.round((passCount / totalCount) * 100) : 0;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1rem;">
       
       <!-- Top Header & Filter Controls Card (Swiss Minimal) -->
@@ -3340,7 +3342,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
 
           <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
             <!-- Group Filter Dropdown -->
-            ${availableGroups.length > 1 ? `
+            ${availableGroups.length > 1 ? html`
               <div style="display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 8px;">
                 <span style="font-size: 0.75rem; font-weight: 700; color: #1e293b; white-space: nowrap;">المجموعة:</span>
                 <select 
@@ -3429,7 +3431,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
       </div>
 
       <!-- Results Table or Empty State -->
-      ${filteredList.length > 0 ? `
+      ${filteredList.length > 0 ? html`
         <div class="card" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1.15rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
           <div style="overflow-x: auto;">
             <table class="data-table" style="width: 100%; border-collapse: collapse;">
@@ -3438,7 +3440,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b; width: 35px;">#</th>
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">كود الطالب</th>
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">اسم الطالب</th>
-                  ${availableGroups.length > 1 ? '<th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">المجموعة</th>' : ''}
+                  ${availableGroups.length > 1 ? markup('<th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">المجموعة</th>') : ''}
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b;">الامتحان الورقي</th>
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b; text-align: center;">النموذج</th>
                   <th style="padding: 0.65rem 0.75rem; font-size: 0.76rem; font-weight: 700; color: #64748b; text-align: center;">الدرجة المحققة</th>
@@ -3456,7 +3458,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
                   const mLabel = item.model?.startsWith('نموذج') ? item.model : `نموذج ${item.model || 'أ'}`;
                   const isConfirmed = item.server_confirmed || item.sync_status === 'synced';
 
-                  return `
+                  return html`
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                       <td style="padding: 0.65rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: #64748b; white-space: nowrap;">${idx + 1}</td>
                       <td style="padding: 0.65rem 0.75rem; font-family: monospace; font-weight: 800; font-size: 0.85rem; color: #0f172a; white-space: nowrap;">${escapeHtml(item.student_code || '—')}</td>
@@ -3487,12 +3489,12 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
                         </span>
                       </td>
                       <td style="padding: 0.65rem 0.75rem; text-align: center; white-space: nowrap;">
-                        ${isConfirmed ? `
+                        ${isConfirmed ? html`
                           <span style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                             <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span>
                             معتمد بالسيرفر
                           </span>
-                        ` : `
+                        ` : html`
                           <span style="background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="${escapeHtml(item.sync_error || 'لم يتم اعتماد الحفظ على السيرفر')}">
                             <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #dc2626;"></span>
                             مسودة (غير متزامن)
@@ -3505,7 +3507,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
                       <td style="padding: 0.65rem 0.75rem; text-align: center; white-space: nowrap;">
                         <div style="display: inline-flex; align-items: center; gap: 5px;">
                           <!-- Retry Sync Button if unapproved/unconfirmed -->
-                          ${!isConfirmed ? `
+                          ${!isConfirmed ? html`
                             <button 
                               type="button" 
                               style="height: 28px; padding: 0 8px; font-size: 0.72rem; font-weight: 700; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
@@ -3557,7 +3559,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
             </table>
           </div>
         </div>
-      ` : `
+      ` : html`
         <!-- Empty State -->
         <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #fafafa; border: 1px dashed #cbd5e1; border-radius: 8px;">
           <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 0.35rem;">
@@ -3577,7 +3579,7 @@ function renderPaperResultsTab(state = {}, groups = [], activeGroup = null, quiz
               ${getIcon('camera', 13, '#ffffff')}
               <span>فتح ماسح البابل شيت بالكاميرا</span>
             </button>
-            ${(currentExamFilter !== 'all' || currentGroupFilter !== 'all' || searchQuery) ? `
+            ${(currentExamFilter !== 'all' || currentGroupFilter !== 'all' || searchQuery) ? html`
               <button 
                 type="button" 
                 style="height: 32px; padding: 0 14px; font-size: 0.78rem; font-weight: 700; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer;"
@@ -3602,7 +3604,7 @@ function renderManualStudentSelectionModal(pendingScan, groupStudents = [], allS
   if (!pendingScan) return '';
   const studentsList = (groupStudents && groupStudents.length > 0) ? groupStudents : allStudents;
 
-  return `
+  return html`
     <div style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); font-family: 'Cairo', sans-serif; direction: rtl;">
       <div style="background: #ffffff; border-radius: 8px; max-width: 500px; width: 100%; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden;">
         
@@ -3639,7 +3641,7 @@ function renderManualStudentSelectionModal(pendingScan, groupStudents = [], allS
             </label>
             <select id="manualOmrStudentSelect" style="width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 0.75rem; font-size: 0.82rem; font-family: inherit; color: #0f172a; background: #ffffff;">
               <option value="">-- اضغط لاختيار اسم الطالب --</option>
-              ${studentsList.map(s => `
+              ${studentsList.map(s => html`
                 <option value="${s.id}">
                   [كود: ${s.student_code || s.code || s.id}] - ${escapeHtml(s.name)}
                 </option>
@@ -3676,7 +3678,7 @@ function renderOmrReviewModal(pendingScan) {
   const breakdown = pendingScan.breakdown || [];
   const overallConf = pendingScan.overall_confidence !== undefined ? pendingScan.overall_confidence : 85;
 
-  return `
+  return html`
     <div style="position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); font-family: 'Cairo', sans-serif; direction: rtl;">
       <div style="background: #ffffff; border-radius: 8px; max-width: 620px; width: 100%; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.18); display: flex; flex-direction: column; max-height: 92vh; overflow: hidden;">
         
@@ -3693,7 +3695,7 @@ function renderOmrReviewModal(pendingScan) {
         <div style="padding: 1.15rem 1.25rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.85rem;">
           
           <!-- Model Selection Required Alert -->
-          ${isModelUnconfirmed ? `
+          ${isModelUnconfirmed ? html`
             <div style="background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 6px; padding: 0.85rem 1rem;">
               <div style="font-size: 0.8rem; font-weight: 800; color: #92400e; margin-bottom: 0.45rem;">
                 ⚠️ نموذج الامتحان غير محدد بالباركود؛ الرجاء تحديد النموذج لمقارنة الإجابات بمفتاح الحل الصحيح:
@@ -3702,7 +3704,7 @@ function renderOmrReviewModal(pendingScan) {
                 ${['A', 'B', 'C'].map(m => {
                   const mAr = m === 'B' ? 'ب' : (m === 'C' ? 'ج' : 'أ');
                   const isSel = (pendingScan.model_letter === m);
-                  return `
+                  return html`
                     <button type="button" onclick="window.centrlyApp.setReviewModel('${m}')"
                       style="flex: 1; height: 34px; font-size: 0.82rem; font-weight: 800; border-radius: 5px; cursor: pointer; border: 1.5px solid ${isSel ? '#0f172a' : '#cbd5e1'}; background: ${isSel ? '#0f172a' : '#ffffff'}; color: ${isSel ? '#ffffff' : '#0f172a'};">
                       نموذج ${mAr} (${m})
@@ -3714,7 +3716,7 @@ function renderOmrReviewModal(pendingScan) {
           ` : ''}
 
           <!-- Unreadable / Blurry Image Alert -->
-          ${isUnreadable ? `
+          ${isUnreadable ? html`
             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.85rem 1rem; font-size: 0.78rem; color: #991b1b; line-height: 1.5;">
               <strong>⚠️ تنبيه جودة التصوير:</strong> ${escapeHtml(pendingScan.unreadable_reason || 'الصورة غير واضحة أو لم يتم العثور على حدود ورقة الإجابة بدقة.')}
               <br/>
@@ -3725,7 +3727,7 @@ function renderOmrReviewModal(pendingScan) {
           ` : ''}
 
           <!-- All Blank Alert -->
-          ${(!isUnreadable && isAllBlank) ? `
+          ${(!isUnreadable && isAllBlank) ? html`
             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.85rem 1rem; font-size: 0.78rem; color: #991b1b; line-height: 1.5;">
               <strong>تنبيه فحص الثقة (ورقة بيضاء):</strong> لم يتم رصد أي تظليلات على ورقة الإجابة (الدرجة صفر).
               <br/>
@@ -3738,7 +3740,7 @@ function renderOmrReviewModal(pendingScan) {
           ` : ''}
 
           <!-- Explicit Zero Confirmation Checkbox for Readable but Blank Sheets ONLY -->
-          ${(!isUnreadable && isAllBlank) ? `
+          ${(!isUnreadable && isAllBlank) ? html`
             <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 6px; padding: 0.75rem 1rem;">
               <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                 <input type="checkbox" id="confirmExplicitZeroCheck" 
@@ -3753,7 +3755,7 @@ function renderOmrReviewModal(pendingScan) {
           ` : ''}
 
           <!-- Ambiguous Shading Alert -->
-          ${isAmbiguous ? `
+          ${isAmbiguous ? html`
             <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 0.85rem 1rem; font-size: 0.78rem; color: #92400e; line-height: 1.5;">
               <strong>تنبيه تظليل ملتبس:</strong> تم رصد تظليلات متعددة أو غير واضحة لبعض الأسئلة. يمكنك مراجعة الأسئلة وتعديل الاختيار يدوياً قبل الاعتماد.
             </div>
@@ -3789,7 +3791,7 @@ function renderOmrReviewModal(pendingScan) {
                   const isAmb = Boolean(b.is_ambiguous);
                   const isBlank = b.student_choice === 'لم يُظلل';
                   const rowBg = isAmb ? '#fffbeb' : (isBlank ? '#f8fafc' : (b.is_correct ? '#f0fdf4' : '#fef2f2'));
-                  return `
+                  return html`
                     <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
                       <td style="padding: 6px; font-weight: 800;">س ${b.question_number}</td>
                       <td style="padding: 6px; font-weight: 800; color: ${isAmb ? '#b45309' : (isBlank ? '#94a3b8' : (b.is_correct ? '#166534' : '#991b1b'))};">
@@ -3858,7 +3860,7 @@ function renderStudentBreakdownModal(item, richQuizzes = []) {
   const wrongCount = breakdown.filter(b => !b.is_correct && b.student_choice !== 'لم يُظلل').length;
   const blankCount = breakdown.filter(b => b.student_choice === 'لم يُظلل').length;
 
-  return `
+  return html`
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.6); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); direction: rtl;" onclick="event.stopPropagation()">
       <div class="card" style="width: 100%; max-width: 680px; max-height: 90vh; background: #ffffff; border-radius: 8px; padding: 1.25rem 1.5rem; box-shadow: 0 16px 32px rgba(0,0,0,0.15); border: 1px solid #cbd5e1; display: flex; flex-direction: column; overflow: hidden;" onclick="event.stopPropagation()">
         
@@ -3932,7 +3934,7 @@ function renderStudentBreakdownModal(item, richQuizzes = []) {
                   const isCorr = b.is_correct;
                   const isBlank = b.student_choice === 'لم يُظلل';
 
-                  return `
+                  return html`
                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.65rem 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                       <div style="display: flex; align-items: center; gap: 10px;">
                         <span style="font-family: monospace; font-weight: 800; font-size: 0.85rem; color: #0f172a; background: #f8fafc; border: 1px solid #e2e8f0; width: 28px; height: 28px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;">
@@ -3942,22 +3944,22 @@ function renderStudentBreakdownModal(item, richQuizzes = []) {
                         <div style="display: flex; flex-direction: column; gap: 2px;">
                           <div style="font-size: 0.8rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                             <span>إجابة الطالب:</span>
-                            ${isCorr ? `
+                            ${isCorr ? html`
                               <span style="background: #0f172a; color: #ffffff; padding: 1px 7px; border-radius: 4px; font-weight: 700;">
                                 (${b.student_choice}) — صواب
                               </span>
-                            ` : isBlank ? `
+                            ` : isBlank ? html`
                               <span style="background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; padding: 1px 7px; border-radius: 4px; font-weight: 600;">
                                 لم يتم التظليل
                               </span>
-                            ` : `
+                            ` : html`
                               <span style="background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; padding: 1px 7px; border-radius: 4px; font-weight: 700;">
                                 (${b.student_choice}) — خطأ
                               </span>
                             `}
                           </div>
 
-                          ${!isCorr ? `
+                          ${!isCorr ? html`
                             <div style="font-size: 0.74rem; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 4px;">
                               <span>الإجابة النموذجية الصحيحة:</span>
                               <span style="background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-weight: 800;">
@@ -3977,7 +3979,7 @@ function renderStudentBreakdownModal(item, richQuizzes = []) {
                   `;
                 }).join('')}
               </div>
-            ` : `
+            ` : html`
               <div style="text-align: center; padding: 1.5rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 0.8rem; color: #64748b;">
                 تم رصد الدرجة إجمالياً دون تفصيل فردي لكل فقرة.
               </div>
@@ -4052,7 +4054,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
 
         ${activePaperListTab === 'drafts' ? `
           <!-- Paper Drafts / Archive View -->
-          ${paperDrafts.length === 0 ? `
+          ${paperDrafts.length === 0 ? html`
             <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
               <div style="color: #94a3b8; margin-bottom: 0.5rem; display: flex; justify-content: center;">${getIcon('archive', 36, '#94a3b8')}</div>
               <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 0.25rem;">الأرشيف فارغ حالياً</div>
@@ -4064,8 +4066,8 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
               ${paperDrafts.map(d => {
                 const qCount = d.questions?.length || 0;
-                const dateStr = d.archived_at ? new Date(d.archived_at).toLocaleDateString('ar-EG') : 'مسودة حديثة';
-                return `
+                const dateStr = d.archived_at ? new Date(d.archived_at).toLocaleDateString(formatLocale()) : 'مسودة حديثة';
+                return html`
                   <div class="card" style="margin: 0; border: 1.5px dashed #f59e0b; border-radius: 8px; background: #fffdfa; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                     <div>
                       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.65rem;">
@@ -4115,7 +4117,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
           `}
         ` : `
         <!-- Paper Exams Cards Grid / Loading / Empty (Swiss Minimal) -->
-        ${state.isLoadingRichQuizzes ? `
+        ${state.isLoadingRichQuizzes ? html`
           <!-- Loading State (Calm Minimal Swiss) -->
           <div class="card" style="text-align: center; padding: 3.5rem 1.5rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 0.85rem;">
@@ -4150,7 +4152,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
               const targetGroup = groups.find(g => String(g.id) === String(rq.group_id));
               const groupLabel = rq.group_id === 'all' ? 'جميع المجاميع' : (targetGroup?.name || activeGroup?.name || 'مجموعة محددة');
 
-              return `
+              return html`
                 <div class="card" style="margin: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                   
                   <div>
@@ -4241,7 +4243,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
               `;
             }).join('')}
           </div>
-        ` : `
+        ` : html`
           <!-- Empty State -->
           <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
             <div style="font-weight: 800; font-size: 1rem; color: #0f172a; margin-bottom: 0.35rem;">لا توجد امتحانات ورقية منشأة لهذه المجموعة بعد</div>
@@ -4283,7 +4285,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
     // STEP 1: Paper Exam Settings (إعداد وضوابط الامتحان الورقي)
     // =========================================================================
     if (paperWizardStep === 1) {
-      return `
+      return html`
         <div style="display: flex; flex-direction: column; gap: 1rem;">
           
           <div class="card" style="margin: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
@@ -4433,7 +4435,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
       const isMcq = q.type !== 'essay';
       const isQImageOnly = q.format === 'image_only' || (q.format !== 'standard' && !q.text?.trim() && !!q.image_url);
 
-      return `
+      return html`
         <div class="card" style="margin: 0; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02); position: relative;" onclick="if(window.centrlyApp) window.centrlyApp.quizzesState.activePaperPasteQIdx = ${qIdx}">
           
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.65rem; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
@@ -4505,7 +4507,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
             </div>
           </div>
 
-          ${isQImageOnly ? `
+          ${isQImageOnly ? html`
             <!-- Image-Only Hero Box for Paper Exam -->
             <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem; text-align: right;">
@@ -4537,7 +4539,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                     <span>${q.image_url ? 'تغيير صورة السؤال' : 'رفع / تصوير صورة السؤال'}</span>
                   </button>
 
-                  ${q.image_url ? `
+                  ${q.image_url ? html`
                     <button 
                       type="button" 
                       style="height: 30px; padding: 0 9px; font-size: 0.74rem; font-weight: 600; background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
@@ -4551,7 +4553,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                 </div>
               </div>
 
-              ${q.image_url ? `
+              ${q.image_url ? html`
                 <div style="background: #ffffff; padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; display: inline-block; max-width: 100%;">
                   <img 
                     src="${escapeHtml(q.image_url)}" 
@@ -4559,7 +4561,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                     style="max-height: 240px; max-width: 100%; border-radius: 4px; object-fit: contain;"
                   />
                 </div>
-              ` : `
+              ` : html`
                 <div 
                   style="padding: 1.5rem 1rem; border: 1px dashed #cbd5e1; background: #ffffff; border-radius: 6px; cursor: pointer;"
                   onclick="document.getElementById('paperQImageInput_${qIdx}').click()"
@@ -4583,7 +4585,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                 </details>
               </div>
             </div>
-          ` : `
+          ` : html`
             <!-- Standard Question Textarea -->
             <div style="margin-bottom: 0.75rem;">
               <label style="font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem; display: block;">
@@ -4626,7 +4628,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                   <span>${q.image_url ? 'تغيير الصورة' : 'رفع / تصوير صورة'}</span>
                 </button>
 
-                ${q.image_url ? `
+                ${q.image_url ? html`
                   <button 
                     type="button" 
                     style="height: 28px; padding: 0 8px; font-size: 0.74rem; font-weight: 600; background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
@@ -4639,7 +4641,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                 ` : ''}
               </div>
 
-              ${q.image_url ? `
+              ${q.image_url ? html`
                 <div style="width: 100%; margin-top: 0.5rem; text-align: center;">
                   <img 
                     src="${escapeHtml(q.image_url)}" 
@@ -4652,13 +4654,13 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
           `}
 
           <!-- MCQ Choices or Essay Model Answer -->
-          ${isMcq ? `
+          ${isMcq ? html`
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; flex-wrap: wrap; gap: 0.45rem;">
                 <span style="font-size: 0.78rem; font-weight: 700; color: #334155;">
                   خيارات الإجابة (اختر الدائرة المقابلة للإجابة الصحيحة):
                 </span>
-                ${isQImageOnly ? `
+                ${isQImageOnly ? html`
                   <span style="font-size: 0.72rem; color: #64748b; font-weight: 600;">
                     إذا كانت الاختيارات موجودة داخل الصورة، اختر الدائرة الصحيحة فقط دون كتابة نص
                   </span>
@@ -4691,7 +4693,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                 }).join('')}
               </div>
             </div>
-          ` : `
+          ` : html`
             <!-- Essay Answer Lines Counter & Model Answer -->
             <div style="display: flex; flex-direction: column; gap: 0.65rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1.5px solid #0f172a; border-radius: 6px; padding: 0.6rem 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
@@ -4746,7 +4748,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
       `;
     };
 
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         
         <!-- Step 2 Stepper Toolbar Card (Swiss Minimal) -->
@@ -4799,7 +4801,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
               </button>
 
               ${(layoutMode === 'all' || currentPaperQIdx === totalQuestions - 1) ? `
-                ${state.isSavingPaperExam ? `
+                ${state.isSavingPaperExam ? html`
                   <button 
                     type="button" 
                     disabled
@@ -4808,7 +4810,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                     <span style="width: 12px; height: 12px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; display: inline-block; animation: centrlySpin 0.75s linear infinite;"></span>
                     <span>جاري الحفظ والتوليد...</span>
                   </button>
-                ` : `
+                ` : html`
                   <button 
                     type="button" 
                     style="height: 32px; padding: 0 14px; font-size: 0.78rem; font-weight: 700; background: #0f172a; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -4837,7 +4839,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
               const qData = questions[idx];
               const hasContent = qData && (qData.text?.trim() || qData.image_url);
 
-              return `
+              return html`
                 <button 
                   type="button"
                   style="min-width: 30px; height: 30px; border-radius: 5px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; border: 1px solid ${isCur ? '#0f172a' : (hasContent ? '#cbd5e1' : '#e2e8f0')}; background: ${isCur ? '#0f172a' : (hasContent ? '#f8fafc' : '#ffffff')}; color: ${isCur ? '#ffffff' : (hasContent ? '#0f172a' : '#94a3b8')};"
@@ -4853,7 +4855,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
         </div>
 
         <!-- Questions Rendering Area -->
-        ${layoutMode === 'single' ? `
+        ${layoutMode === 'single' ? html`
           <!-- SINGLE QUESTION VIEW (سؤال بسؤال) -->
           <div style="display: flex; flex-direction: column; gap: 1rem;">
             ${renderQuestionCardInner(questions[currentPaperQIdx] || { id: 'pq_1', type: 'mcq', choices: ['', '', '', ''], points: 2 }, currentPaperQIdx)}
@@ -4870,7 +4872,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                   ◀ السؤال السابق
                 </button>
 
-                ${currentPaperQIdx < totalQuestions - 1 ? `
+                ${currentPaperQIdx < totalQuestions - 1 ? html`
                   <button 
                     type="button" 
                     style="height: 32px; padding: 0 16px; font-size: 0.78rem; font-weight: 700; background: #0f172a; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -4878,7 +4880,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                   >
                     السؤال التالي ▶
                   </button>
-                ` : (state.isSavingPaperExam ? `
+                ` : (state.isSavingPaperExam ? html`
                   <button 
                     type="button" 
                     disabled
@@ -4887,7 +4889,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                     <span style="width: 12px; height: 12px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; display: inline-block; animation: centrlySpin 0.75s linear infinite;"></span>
                     <span>جاري الحفظ والتوليد...</span>
                   </button>
-                ` : `
+                ` : html`
                   <button 
                     type="button" 
                     id="btnFinishSavePaperExam"
@@ -4900,7 +4902,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                 `)}
               </div>
 
-              ${currentPaperQIdx === totalQuestions - 1 ? `
+              ${currentPaperQIdx === totalQuestions - 1 ? html`
                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                   <button 
                     type="button" 
@@ -4911,7 +4913,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
                     <span>+ إضافة سؤال تالٍ</span>
                   </button>
                 </div>
-              ` : `
+              ` : html`
                 <div style="font-size: 0.76rem; font-weight: 700; color: #64748b; padding: 0 6px;">
                   السؤال ${currentPaperQIdx + 1} من ${totalQuestions}
                 </div>
@@ -4919,7 +4921,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
             </div>
 
           </div>
-        ` : `
+        ` : html`
           <!-- ALL QUESTIONS VIEW (عرض كافة الأسئلة في شاشة واحدة) -->
           <div style="display: flex; flex-direction: column; gap: 1rem;">
             ${questions.map((q, qIdx) => renderQuestionCardInner(q, qIdx)).join('')}
@@ -4967,7 +4969,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
   const { modelCode, examCode, barcodeSerial: stealthBarcodeSerial } = getModelInfo(targetQuiz, selectedModel);
 
   if (!targetQuiz) {
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         <div class="card" style="margin: 0; text-align: center; padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
           <div style="font-weight: 800; font-size: 1rem; color: #0f172a; margin-bottom: 0.35rem;">لم يتم العثور على هذا النموذج الورقي</div>
@@ -4997,7 +4999,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
     return `${mCount} من نموذج ${m}`;
   }).join(' ، ');
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1rem;">
       
       <!-- Print & Paper Controls Toolbar (Responsive Swiss Minimal) -->
@@ -5127,7 +5129,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
       </div>
 
       <!-- BATCH PRINT CONFIGURATION MODAL (طباعة دفعات النماذج حسب عدد الطلاب) -->
-      ${isBatchModalOpen ? `
+      ${isBatchModalOpen ? html`
         <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.65); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px);">
           <div class="card" style="width: 100%; max-width: 520px; background: #ffffff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.22); border: 1px solid #cbd5e1; direction: rtl;" onclick="event.stopPropagation()">
             
@@ -5173,7 +5175,7 @@ function renderPaperBuilderTab(state, groups, activeGroup, quizzes, currentQuiz)
               <div style="display: flex; gap: 0.65rem;">
                 ${['A', 'B', 'C'].map(m => {
                   const isChecked = batchModels.includes(m);
-                  return `
+                  return html`
                     <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0.55rem; border-radius: 6px; border: 1.5px solid ${isChecked ? '#0f172a' : '#cbd5e1'}; background: ${isChecked ? '#0f172a' : '#f8fafc'}; color: ${isChecked ? '#ffffff' : '#475569'}; cursor: pointer; font-size: 0.82rem; font-weight: 800; transition: all 0.15s ease;">
                       <input 
                         type="checkbox" 
@@ -5270,7 +5272,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
   const highestScore = scannedCount > 0 ? Math.max(...scannedList.map(s => Number(s.score) || 0)) : 0;
   const avgScore = scannedCount > 0 ? (scannedList.reduce((acc, s) => acc + (Number(s.score) || 0), 0) / scannedCount).toFixed(1) : '—';
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
       
       <!-- Top Control Card (Swiss Minimal) -->
@@ -5287,7 +5289,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
 
           <!-- Main Actions -->
           <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            ${isCameraOpen ? `
+            ${isCameraOpen ? html`
               <button 
                 type="button" 
                 style="height: 32px; padding: 0 12px; font-size: 0.76rem; font-weight: 700; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -5296,7 +5298,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
                 ${getIcon('close', 13)}
                 <span>إغلاق الكاميرا</span>
               </button>
-            ` : `
+            ` : html`
               <button 
                 type="button" 
                 style="height: 32px; padding: 0 14px; font-size: 0.76rem; font-weight: 700; background: #0f172a; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
@@ -5346,11 +5348,11 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
               style="min-width: 200px; height: 32px; font-size: 0.78rem; font-weight: 700; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 0 8px; color: #0f172a;" 
               onchange="window.centrlyApp.selectOmrTargetExam(this.value)"
             >
-              ${paperExams.length > 0 ? paperExams.map(pe => `
+              ${paperExams.length > 0 ? paperExams.map(pe => html`
                 <option value="${escapeHtml(pe.id)}" ${String(pe.id) === String(selectedExamId) ? 'selected' : ''}>
                   ${escapeHtml(pe.title)} (كود: EX-${pe.quiz_number || 1}) - ${(pe.questions || []).filter(q => q.type !== 'essay').length} أسئلة MCQ
                 </option>
-              `).join('') : `
+              `).join('') : html`
                 <option value="default">امتحان ورقي افتراضي (كود: EX-1)</option>
               `}
             </select>
@@ -5371,7 +5373,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
             </select>
           </div>
 
-          ${activePaperExam ? `
+          ${activePaperExam ? html`
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 0.25rem 0.65rem; font-size: 0.74rem; color: #475569; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;">
               <span>المادة: ${escapeHtml(activePaperExam.subject || 'الفيزياء')}</span>
               <span>•</span>
@@ -5382,7 +5384,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
       </div>
 
       <!-- Vertical Camera Viewport (Swiss Minimal Platform Style) -->
-      ${isCameraOpen ? `
+      ${isCameraOpen ? html`
         <div class="card" style="margin: 0; background: #ffffff; border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column; align-items: center; position: relative; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
           
           <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.6rem;">
@@ -5464,7 +5466,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
               <span style="font-size: 0.68rem; color: #64748b; font-weight: 600; display: block;">أعلى درجة</span>
               <span id="omrHighestScore" style="font-size: 0.95rem; font-weight: 800; color: #0f172a; font-family: monospace;">${highestScore}</span>
             </div>
-            ${scannedCount > 0 ? `
+            ${scannedCount > 0 ? html`
               <button 
                 type="button" 
                 style="height: 28px; padding: 0 9px; font-size: 0.74rem; font-weight: 600; background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer;" 
@@ -5477,7 +5479,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
           </div>
         </div>
 
-        ${scannedCount > 0 ? `
+        ${scannedCount > 0 ? html`
           <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
             <table class="data-table" style="width: 100%; min-width: 680px; border-collapse: collapse;">
               <thead>
@@ -5496,7 +5498,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
               <tbody id="omrScannedTableBody">
                 ${scannedList.map((item, idx) => {
                   const modelClean = item.model?.startsWith('نموذج') ? item.model : `نموذج ${item.model || 'أ'}`;
-                  return `
+                  return html`
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                       <td style="padding: 0.65rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: #64748b; white-space: nowrap;">${idx + 1}</td>
                       <td style="padding: 0.65rem 0.75rem; font-size: 0.85rem; font-weight: 700; font-family: monospace; color: #0f172a; white-space: nowrap;">${escapeHtml(item.student_code || '—')}</td>
@@ -5536,7 +5538,7 @@ function renderPaperScannerTab(state, groups, activeGroup, quizzes, currentQuiz,
               </tbody>
             </table>
           </div>
-        ` : `
+        ` : html`
           <div style="text-align: center; padding: 2.5rem 1.5rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;">
             <div style="font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 0.25rem;">
               لم يتم مسح أي ورقة بابل شيت حتى الآن
@@ -5783,7 +5785,7 @@ export function registerTeacherQuizzesActions(app) {
       this.quizzesState.paperListTab = 'drafts';
     }
 
-    this.showToast('تم حفظ مسودة التعديلات في الأرشيف بنجاح! وسيبقى الامتحان الأصلي منشوراً كما هو.', 'success');
+    this.showToast(uiText('تم حفظ مسودة التعديلات في الأرشيف بنجاح! وسيبقى الامتحان الأصلي منشوراً كما هو.'), 'success');
     if (typeof targetAction === 'function') {
       targetAction();
     } else {
@@ -5808,9 +5810,9 @@ export function registerTeacherQuizzesActions(app) {
     }
 
     if (isExistingPublished) {
-      this.showToast('تم الرجوع بنجاح، والامتحان ما زال منشوراً للطلاب كما هو دون أي تغيير.', 'info');
+      this.showToast(uiText('تم الرجوع بنجاح، والامتحان ما زال منشوراً للطلاب كما هو دون أي تغيير.'), 'info');
     } else {
-      this.showToast('تم تجاهل ومسح الامتحان.', 'info');
+      this.showToast(uiText('تم تجاهل ومسح الامتحان.'), 'info');
     }
 
     if (typeof targetAction === 'function') {
@@ -5824,7 +5826,7 @@ export function registerTeacherQuizzesActions(app) {
     const list = this.quizzesState.examDrafts || [];
     const draft = list.find(d => d.id === draftId);
     if (!draft) {
-      this.showToast('لم يتم العثور على المسودة المطلوبة', 'warning');
+      this.showToast(uiText('لم يتم العثور على المسودة المطلوبة'), 'warning');
       return;
     }
 
@@ -5872,7 +5874,7 @@ export function registerTeacherQuizzesActions(app) {
           body: JSON.stringify({ action: 'delete_draft', id: draftId })
         }).catch(() => {});
 
-        this.showToast('تم حذف المسودة من الأرشيف بنجاح.', 'success');
+        this.showToast(uiText('تم حذف المسودة من الأرشيف بنجاح.'), 'success');
         this.renderMainContent();
       }
     });
@@ -6024,7 +6026,7 @@ export function registerTeacherQuizzesActions(app) {
               score: ps.total_score !== undefined ? ps.total_score : (ps.score || 0),
               max_score: ps.max_score || 10,
               percentage: ps.percentage || Math.round(((ps.total_score || ps.score || 0) / (ps.max_score || 10)) * 100),
-              timestamp: ps.submitted_at ? new Date(ps.submitted_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
+              timestamp: ps.submitted_at ? new Date(ps.submitted_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
               breakdown: ps.breakdown
             });
           }
@@ -6127,7 +6129,7 @@ export function registerTeacherQuizzesActions(app) {
           score: sub.total_score !== undefined ? sub.total_score : (sub.score || 0),
           max_score: sub.max_score || 10,
           percentage: sub.percentage || Math.round(((sub.total_score || sub.score || 0) / (sub.max_score || 10)) * 100),
-          timestamp: sub.submitted_at ? new Date(sub.submitted_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
+          timestamp: sub.submitted_at ? new Date(sub.submitted_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : 'مسجل',
           breakdown: sub.breakdown,
           server_confirmed: true,
           sync_status: 'synced'
@@ -6340,7 +6342,7 @@ export function registerTeacherQuizzesActions(app) {
   app.handleWizardImageUpload = async function(file) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      this.showToast('يرجى اختيار ملف صورة صالح', 'warning');
+      this.showToast(uiText('يرجى اختيار ملف صورة صالح'), 'warning');
       return;
     }
 
@@ -6358,7 +6360,7 @@ export function registerTeacherQuizzesActions(app) {
         this.renderMainContent();
       }
 
-      this.showToast('تمت إضافة صورة السؤال بنجاح', 'success');
+      this.showToast(uiText('تمت إضافة صورة السؤال بنجاح'), 'success');
 
       try {
         const res = await request('/quizzes/upload-image', {
@@ -6389,26 +6391,26 @@ export function registerTeacherQuizzesActions(app) {
 
   // Save Online Exam Definition
   app.saveOnlineExamNow = async function() {
-    if (!isUserPro(this.user)) {this.showToast('نشر الامتحانات غير متاح في اشتراكك الحالي', 'warning');return;}
+    if (!isUserPro(this.user)) {this.showToast(uiText('نشر الامتحانات غير متاح في اشتراكك الحالي'), 'warning');return;}
     const state=this.quizzesState,qz=state.activeOnlineQuiz,actor=quizActor(this);
     if(state.isPublishingOnline || !qz)return;
     const source=Array.isArray(qz.target_group_ids) && qz.target_group_ids.length?qz.target_group_ids:qz.target_group_id==='all'?(this.groups || []).map(g=>g.id):[qz.target_group_id || qz.group_id || state.selectedGroupId];
     const groups=[...new Set(source.filter(Boolean))];
-    if(!groups.length || groups.some(id=>!(this.groups || []).some(g=>g.id===id))){this.showToast('اختر المجموعات الدراسية أولًا','warning');return;}
-    if(!qz.questions?.length){this.showToast('أضف سؤالًا واحدًا على الأقل للامتحان','warning');return;}
+    if(!groups.length || groups.some(id=>!(this.groups || []).some(g=>g.id===id))){this.showToast(uiText('اختر المجموعات الدراسية أولًا'),'warning');return;}
+    if(!qz.questions?.length){this.showToast(uiText('أضف سؤالًا واحدًا على الأقل للامتحان'),'warning');return;}
     const isUuid=id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id || '');
     qz._publicationIds ||= {};
     const targets=groups.map(group_id=>({group_id,id:qz._publicationIds[group_id] ||= groups.length===1 && isUuid(qz.id) && !qz.is_draft?qz.id:crypto.randomUUID()}));
     const definition=Object.fromEntries(['quiz_number','title','subject','time_limit_minutes','available_date','start_time','end_time','questions'].filter(key=>qz[key]!==undefined).map(key=>[key,qz[key]]));
     state.isPublishingOnline=true;
     try {
-      this.showToast('جارٍ حفظ ونشر الامتحان للمجموعات المحددة…','info');
+      this.showToast(uiText('جارٍ حفظ ونشر الامتحان للمجموعات المحددة…'),'info');
       const response=await request('/quizzes/publish-online',{method:'POST',body:{definition,targets}});
       if(quizActor(this)!==actor)return;
       if(!response?.success || !Array.isArray(response.quizzes) || response.quizzes.length!==targets.length || response.quizzes.some(saved=>!targets.some(target=>target.id===saved.id && target.group_id===saved.group_id)))throw Error('تعذر تأكيد النشر لكل المجموعات');
       state.richQuizzes=[...response.quizzes,...(state.richQuizzes || []).filter(old=>!response.quizzes.some(saved=>saved.id===old.id))];
       const draftId=qz._sourceDraftId || (String(qz.id).startsWith('draft_')?qz.id:null);
-      if(draftId)try{await request('/quizzes/rich',{method:'POST',body:{action:'delete_draft',id:draftId}});if(quizActor(this)!==actor)return;state.examDrafts=(state.examDrafts || []).filter(d=>d.id!==draftId);teacherQuizCache(this).setItem('centrly_quiz_drafts',JSON.stringify(state.examDrafts));}catch{this.showToast('تم النشر؛ المسودة القديمة ما زالت محفوظة لحين تحديث القائمة','warning');}
+      if(draftId)try{await request('/quizzes/rich',{method:'POST',body:{action:'delete_draft',id:draftId}});if(quizActor(this)!==actor)return;state.examDrafts=(state.examDrafts || []).filter(d=>d.id!==draftId);teacherQuizCache(this).setItem('centrly_quiz_drafts',JSON.stringify(state.examDrafts));}catch{this.showToast(uiText('تم النشر؛ المسودة القديمة ما زالت محفوظة لحين تحديث القائمة'),'warning');}
       state.onlineViewMode='list';state.onlineListTab='published';this.renderMainContent();this.showToast(`تم نشر الامتحان في ${targets.length} مجموعة`,'success');
     }catch(error){if(quizActor(this)===actor)this.showToast(`تعذر نشر الامتحان: ${error.message || 'حاول مجددًا'}`,'danger');}
     finally{state.isPublishingOnline=false;}
@@ -6448,7 +6450,7 @@ export function registerTeacherQuizzesActions(app) {
   app.persistQuizArchive = async function(quizId, action) {
     if(this._quizArchiveBusy)return;
     const quiz=(this.quizzesState.richQuizzes || []).find(row=>row.id===quizId);
-    if(!quiz){this.showToast('لم يتم العثور على الامتحان المطلوب','warning');return;}
+    if(!quiz){this.showToast(uiText('لم يتم العثور على الامتحان المطلوب'),'warning');return;}
     const actor=[this.user?.id,this.user?.tenant_id,this.delegation?.actor?.id || ''].join(':');
     this._quizArchiveBusy=true;
     try {
@@ -6459,7 +6461,7 @@ export function registerTeacherQuizzesActions(app) {
       if(!Array.isArray(this.quizzesState.examDrafts))this.quizzesState.examDrafts=[];
       if(!this.quizzesState.examDrafts.some(row=>row.id===quizId))this.quizzesState.examDrafts.unshift({...quiz,is_archived:true,is_draft:true,status:'draft'});
       try{teacherQuizCache(this).removeItem('centrly_cached_rich_quizzes');teacherQuizCache(this).removeItem('centrly_quiz_drafts');}catch(_){}
-      this.showToast('تمت الأرشفة مع الاحتفاظ بالإجابات والدرجات','success');
+      this.showToast(uiText('تمت الأرشفة مع الاحتفاظ بالإجابات والدرجات'),'success');
       this.renderMainContent();
     } catch(error) {
       if([this.user?.id,this.user?.tenant_id,this.delegation?.actor?.id || ''].join(':')===actor)this.showToast(error.message || 'تعذر أرشفة الامتحان؛ حاول مجددًا','error');
@@ -6519,7 +6521,7 @@ export function registerTeacherQuizzesActions(app) {
     });
 
     if (adjustedExceeded) {
-      this.showToast('تم ضبط الدرجة تلقائياً لتطابق الحد الأقصى للسؤال المقالي', 'warning');
+      this.showToast(uiText('تم ضبط الدرجة تلقائياً لتطابق الحد الأقصى للسؤال المقالي'), 'warning');
     }
 
     const note = document.getElementById(`grading_note_${sub.id}`)?.value?.trim() || '';
@@ -6534,7 +6536,7 @@ export function registerTeacherQuizzesActions(app) {
       : undefined;
 
     try {
-      this.showToast('جاري اعتماد وتثبيت الدرجة...', 'info');
+      this.showToast(uiText('جاري اعتماد وتثبيت الدرجة...'), 'info');
       const res = await request('/quizzes/submissions/grade-essay', {
         method: 'POST',
         body: {
@@ -6876,7 +6878,7 @@ export function registerTeacherQuizzesActions(app) {
     if (!this.quizzesState.activePaperQuiz?.questions) return;
     const qList = this.quizzesState.activePaperQuiz.questions;
     if (qList.length <= 1) {
-      this.showToast('يجب أن يحتوي الامتحان على سؤال واحد على الأقل', 'warning');
+      this.showToast(uiText('يجب أن يحتوي الامتحان على سؤال واحد على الأقل'), 'warning');
       return;
     }
     qList.splice(qIdx, 1);
@@ -6925,7 +6927,7 @@ export function registerTeacherQuizzesActions(app) {
   app.handlePaperImageUpload = async function(qIdx, file) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      this.showToast('يرجى اختيار ملف صورة صالح', 'warning');
+      this.showToast(uiText('يرجى اختيار ملف صورة صالح'), 'warning');
       return;
     }
     const q = this.quizzesState.activePaperQuiz?.questions?.[qIdx];
@@ -6940,7 +6942,7 @@ export function registerTeacherQuizzesActions(app) {
         this.renderMainContent();
       }
 
-      this.showToast('تمت إضافة صورة السؤال بنجاح', 'success');
+      this.showToast(uiText('تمت إضافة صورة السؤال بنجاح'), 'success');
 
       try {
         const res = await request('/quizzes/upload-image', {
@@ -6975,12 +6977,12 @@ export function registerTeacherQuizzesActions(app) {
     const currentGid = this.quizzesState.selectedGroupId;
     const targetGroupId = qz?.target_group_id || qz?.group_id || currentGid;
     if (!targetGroupId) {
-      this.showToast('يرجى اختيار المجموعة الدراسية أولاً', 'warning');
+      this.showToast(uiText('يرجى اختيار المجموعة الدراسية أولاً'), 'warning');
       return;
     }
     const questions = qz?.questions || [];
     if (questions.length === 0) {
-      this.showToast('يرجى إضافة سؤال واحد على الأقل للامتحان الورقي', 'warning');
+      this.showToast(uiText('يرجى إضافة سؤال واحد على الأقل للامتحان الورقي'), 'warning');
       return;
     }
 
@@ -6992,7 +6994,7 @@ export function registerTeacherQuizzesActions(app) {
     try {
       this.quizzesState.isSavingPaperExam = true;
       this.renderMainContent();
-      this.showToast('جاري حفظ وتوليد نماذج الامتحان الورقي والـ Bubble Sheet...', 'info');
+      this.showToast(uiText('جاري حفظ وتوليد نماذج الامتحان الورقي والـ Bubble Sheet...'), 'info');
 
       let targetGroupIds = [];
       if (Array.isArray(qz?.target_group_ids) && qz.target_group_ids.length > 0) {
@@ -7066,7 +7068,7 @@ export function registerTeacherQuizzesActions(app) {
       this.quizzesState.printQuizId = savedQuizzes[0]?.id;
       this.renderMainContent();
 
-      this.showToast('تم حفظ وتوليد نماذج الامتحان الورقي بنجاح!', 'success');
+      this.showToast(uiText('تم حفظ وتوليد نماذج الامتحان الورقي بنجاح!'), 'success');
 
       // Refresh in background
       this.loadRichQuizzes().catch(() => {});
@@ -7223,7 +7225,7 @@ export function registerTeacherQuizzesActions(app) {
   app.triggerPrint = function(type) {
     const targetQuiz = (this.quizzesState.richQuizzes || []).find(q => q.id === this.quizzesState.printQuizId) || this.quizzesState.richQuizzes?.[0];
     if (!targetQuiz) {
-      this.showToast('يرجى اختيار نموذج امتحان أولاً', 'warning');
+      this.showToast(uiText('يرجى اختيار نموذج امتحان أولاً'), 'warning');
       return;
     }
     const model = this.quizzesState.printModel || 'A';
@@ -7266,7 +7268,7 @@ export function registerTeacherQuizzesActions(app) {
       if (current.length > 1) {
         current = current.filter(m => m !== modelLetter);
       } else {
-        this.showToast('يجب اختيار نموذج واحد على الأقل للطباعة', 'warning');
+        this.showToast(uiText('يجب اختيار نموذج واحد على الأقل للطباعة'), 'warning');
       }
     } else {
       current.push(modelLetter);
@@ -7279,7 +7281,7 @@ export function registerTeacherQuizzesActions(app) {
   app.confirmBatchPrint = function() {
     const targetQuiz = (this.quizzesState.richQuizzes || []).find(q => q.id === this.quizzesState.printQuizId) || this.quizzesState.richQuizzes?.[0];
     if (!targetQuiz) {
-      this.showToast('لم يتم العثور على نموذج الامتحان', 'warning');
+      this.showToast(uiText('لم يتم العثور على نموذج الامتحان'), 'warning');
       return;
     }
     const count = Math.max(1, Math.min(500, Number(this.quizzesState.batchPrintCount) || 30));
@@ -7325,7 +7327,7 @@ export function registerTeacherQuizzesActions(app) {
       teacherQuizCache(this).removeItem('centrly_paper_scanned_results');
     } catch (_) {}
     this.renderMainContent();
-    this.showToast('تم تفريغ سجل جلسة التصحيح', 'info');
+    this.showToast(uiText('تم تفريغ سجل جلسة التصحيح'), 'info');
   };
 
   app.deletePaperScannedResult = function(scanId) {
@@ -7335,7 +7337,7 @@ export function registerTeacherQuizzesActions(app) {
       teacherQuizCache(this).setItem('centrly_paper_scanned_results', JSON.stringify(this.quizzesState.scannedResultsList));
     } catch (_) {}
     this.renderMainContent();
-    this.showToast('تم حذف نتيجة ورقة الطالب بنجاح', 'success');
+    this.showToast(uiText('تم حذف نتيجة ورقة الطالب بنجاح'), 'success');
   };
 
   app.viewPaperExamStudentBreakdown = function(scanId) {
@@ -7352,7 +7354,7 @@ export function registerTeacherQuizzesActions(app) {
     }
 
     if (!item) {
-      this.showToast('تعذر العثور على بيانات ورقة هذا الطالب', 'warning');
+      this.showToast(uiText('تعذر العثور على بيانات ورقة هذا الطالب'), 'warning');
       return;
     }
 
@@ -7384,7 +7386,7 @@ export function registerTeacherQuizzesActions(app) {
     const allRich = this.quizzesState.richQuizzes || [];
     const targetQuiz = allRich.find(q => q.id === quizId) || (this.quizzesState.quizzes || []).find(q => q.id === quizId);
     if (!targetQuiz) {
-      this.showToast('تعذر العثور على الامتحان', 'warning');
+      this.showToast(uiText('تعذر العثور على الامتحان'), 'warning');
       return;
     }
     const html = renderModelAnswerSheetHtml(targetQuiz, model, true);
@@ -7398,7 +7400,7 @@ export function registerTeacherQuizzesActions(app) {
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      this.showToast('متصفحك لا يدعم فتح الكاميرا مباشرة، يرجى استخدام زر رفع صورة', 'warning');
+      this.showToast(uiText('متصفحك لا يدعم فتح الكاميرا مباشرة، يرجى استخدام زر رفع صورة'), 'warning');
       return;
     }
 
@@ -7435,7 +7437,7 @@ export function registerTeacherQuizzesActions(app) {
           video.play().catch(() => {});
         }
         this.quizzesState.cameraStream = stream;
-        this.showToast('تم تشغيل الكاميرا بنجاح. وجّه الكاميرا نحو ورقة الإجابة واضغط "التقاط وتصحيح الورقة"', 'success');
+        this.showToast(uiText('تم تشغيل الكاميرا بنجاح. وجّه الكاميرا نحو ورقة الإجابة واضغط "التقاط وتصحيح الورقة"'), 'success');
       } catch (err) {
         if (this.quizzesState?.isOmrCameraOpen) {
           this.showToast('تعذر تشغيل الكاميرا: ' + (err.message || 'يرجى التأكد من منح الإذن للمتصفح'), 'danger');
@@ -7478,12 +7480,12 @@ export function registerTeacherQuizzesActions(app) {
     const video = document.getElementById('omrVideo');
     const canvas = document.getElementById('omrCanvas');
     if (!video || !canvas) {
-      this.showToast('الكاميرا غير متصلة، يرجى فتح الكاميرا أولاً', 'warning');
+      this.showToast(uiText('الكاميرا غير متصلة، يرجى فتح الكاميرا أولاً'), 'warning');
       return;
     }
 
     if (video.readyState < 2) {
-      this.showToast('جاري تهيئة الكاميرا، يرجى الانتظار ثانية...', 'info');
+      this.showToast(uiText('جاري تهيئة الكاميرا، يرجى الانتظار ثانية...'), 'info');
       return;
     }
 
@@ -7556,7 +7558,7 @@ export function registerTeacherQuizzesActions(app) {
 
     // Strict identity verification: NEVER auto-assign an unknown paper to an arbitrary student
     if (!scanData.student_id || !scanData.student_code || scanData.student_code === '—' || String(scanData.student_code).trim() === '') {
-      this.showToast('تعذر حفظ النتيجة: هوية الطالب غير مؤكدة. يرجى اختيار الطالب يدوياً.', 'danger');
+      this.showToast(uiText('تعذر حفظ النتيجة: هوية الطالب غير مؤكدة. يرجى اختيار الطالب يدوياً.'), 'danger');
       return;
     }
 
@@ -7682,7 +7684,7 @@ export function registerTeacherQuizzesActions(app) {
         tableBody.innerHTML = list.map((item, idx) => {
           const mLabel = item.model?.startsWith('نموذج') ? item.model : `نموذج ${item.model || 'أ'}`;
           const isConfirmed = !!item.server_confirmed;
-          return `
+          return html`
             <tr style="border-bottom: 1px solid #f1f5f9; ${item.id === scanData.id ? 'background: #f8fafc;' : ''}">
               <td style="padding: 0.65rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: #64748b; white-space: nowrap;">${idx + 1}</td>
               <td style="padding: 0.65rem 0.75rem; font-size: 0.85rem; font-weight: 700; font-family: monospace; color: #0f172a; white-space: nowrap;">${escapeHtml(item.student_code || '—')}</td>
@@ -7703,9 +7705,9 @@ export function registerTeacherQuizzesActions(app) {
                 </span>
               </td>
               <td style="padding: 0.65rem 0.75rem; text-align: center; white-space: nowrap;">
-                ${isConfirmed ? `
+                ${isConfirmed ? html`
                   <span style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 700;">معتمد</span>
-                ` : `
+                ` : html`
                   <span style="background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 700;">غير متزامن</span>
                 `}
               </td>
@@ -7714,7 +7716,7 @@ export function registerTeacherQuizzesActions(app) {
               </td>
               <td style="padding: 0.65rem 0.75rem; text-align: center; white-space: nowrap;">
                 <div style="display: inline-flex; align-items: center; gap: 4px;">
-                  ${!isConfirmed ? `
+                  ${!isConfirmed ? html`
                     <button 
                       type="button" 
                       style="height: 28px; padding: 0 7px; font-size: 0.72rem; font-weight: 700; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer;"
@@ -7748,7 +7750,7 @@ export function registerTeacherQuizzesActions(app) {
     if (!Array.isArray(this.quizzesState.scannedResultsList)) return;
     const item = this.quizzesState.scannedResultsList.find(s => String(s.id) === String(scanId));
     if (!item) {
-      this.showToast('تعذر العثور على سجل الورقة المطلوب مزامنتها', 'danger');
+      this.showToast(uiText('تعذر العثور على سجل الورقة المطلوب مزامنتها'), 'danger');
       return;
     }
     this.showToast(`جاري إعادة محاولة مزامنة ورقة الطالب (${item.student_name || item.student_code})...`, 'info');
@@ -7756,7 +7758,7 @@ export function registerTeacherQuizzesActions(app) {
   };
 
   app.analyzeOmrCanvas = async function(canvas, isManual = false) {
-    this.showToast('جاري فحص ورقة البابل شيت وتحليل العلامات...', 'info');
+    this.showToast(uiText('جاري فحص ورقة البابل شيت وتحليل العلامات...'), 'info');
 
     // 1. Identify Target Exam with Strict Group & Model Scoping
     const activeGroupId = this.quizzesState.selectedGroupId;
@@ -7774,7 +7776,7 @@ export function registerTeacherQuizzesActions(app) {
     }
 
     if (!targetExam) {
-      this.showToast('تعذر العثور على سجل الامتحان المطلوب للتصحيح', 'danger');
+      this.showToast(uiText('تعذر العثور على سجل الامتحان المطلوب للتصحيح'), 'danger');
       return;
     }
 
@@ -8351,7 +8353,7 @@ export function registerTeacherQuizzesActions(app) {
       score: calculatedScore,
       max_score: maxScore,
       percentage: calculatedPercentage,
-      timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }),
       breakdown: breakdown,
       group_id: activeGroupId,
       is_all_blank: isAllBlank,
@@ -8393,7 +8395,7 @@ export function registerTeacherQuizzesActions(app) {
     if (!pending) return;
     const student = (this.students || []).find(s => String(s.id) === String(studentId));
     if (!student) {
-      this.showToast('يرجى اختيار طالب من القائمة', 'warning');
+      this.showToast(uiText('يرجى اختيار طالب من القائمة'), 'warning');
       return;
     }
 
@@ -8493,7 +8495,7 @@ export function registerTeacherQuizzesActions(app) {
     this.quizzesState.lastOmrScanResult = pending;
     this.saveQuizzesToLocalStorage();
     this.quizzesState.activeOmrReviewModal = null;
-    this.showToast('تم حفظ ورقة الطالب كمسودة غير معتمدة للمراجعة لاحقاً', 'info');
+    this.showToast(uiText('تم حفظ ورقة الطالب كمسودة غير معتمدة للمراجعة لاحقاً'), 'info');
     this.renderMainContent();
   };
 
@@ -8502,20 +8504,20 @@ export function registerTeacherQuizzesActions(app) {
     if (!pending) return;
 
     if (pending.model_unconfirmed) {
-      this.showToast('يرجى تحديد نموذج الامتحان أولاً (أ أو ب أو ج) لحساب الدرجة بدقة', 'warning');
+      this.showToast(uiText('يرجى تحديد نموذج الامتحان أولاً (أ أو ب أو ج) لحساب الدرجة بدقة'), 'warning');
       return;
     }
 
     // Strict guard 1: NEVER approve an unreadable image as a zero, even with explicit acknowledgment
     if (pending.is_unreadable) {
-      this.showToast('الصورة غير مقروءة أو معتمة؛ يُمنع اعتماد أي صفر رسمي. يرجى إعادة التصوير أو حفظ الورقة كمسودة فقط.', 'danger');
+      this.showToast(uiText('الصورة غير مقروءة أو معتمة؛ يُمنع اعتماد أي صفر رسمي. يرجى إعادة التصوير أو حفظ الورقة كمسودة فقط.'), 'danger');
       return;
     }
 
     // Strict guard 2: A readable paper with all blank answers requires conscious confirmation
     if (pending.is_all_blank) {
       if (!pending.explicit_zero_confirmed) {
-        this.showToast('لا يمكن اعتماد درجة الصفر لورقة فارغة دون إقرار صريح. الرجاء تفعيل الإقرار الصريح أو حفظها كمسودة.', 'warning');
+        this.showToast(uiText('لا يمكن اعتماد درجة الصفر لورقة فارغة دون إقرار صريح. الرجاء تفعيل الإقرار الصريح أو حفظها كمسودة.'), 'warning');
         return;
       }
     }
@@ -8552,7 +8554,7 @@ export function registerTeacherQuizzesActions(app) {
     if (!scan) return;
     const phone = scan.parent_phone || '';
     if (!phone) {
-      this.showToast('لا يوجد رقم هاتف مسجل لولي أمر هذا الطالب', 'warning');
+      this.showToast(uiText('لا يوجد رقم هاتف مسجل لولي أمر هذا الطالب'), 'warning');
       return;
     }
     const cleanPhone = phone.replace(/[^0-9]/g, '');
@@ -8762,7 +8764,7 @@ app.syncActiveGroupQuizzes = function(groupId) {
     }
 
     if (currentIds.length === 0) {
-      this.showToast('يجب اختيار مجموعة واحدة على الأقل', 'warning');
+      this.showToast(uiText('يجب اختيار مجموعة واحدة على الأقل'), 'warning');
       currentIds = [groupId];
     }
 
@@ -8872,7 +8874,7 @@ app.syncActiveGroupQuizzes = function(groupId) {
   app.promptEditQuizTitle = function(quizNum) {
     const quiz = this.quizzesState.quizzes.find(q => q.number === quizNum);
     const currentTitle = quiz?.title || `كويز ${quizNum}`;
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="formEditQuizTitle" onsubmit="event.preventDefault(); window.centrlyApp.confirmEditQuizTitle(${quizNum});">
         <div class="form-group" style="margin-bottom: 1.25rem;">
           <label class="form-label" style="font-weight: 700;">اسم الكويز / الاختبار</label>
@@ -8958,7 +8960,7 @@ app.syncActiveGroupQuizzes = function(groupId) {
         }).catch(() => {});
       }
       if (!silent) {
-        this.showToast('تم تحديث عنوان الكويز بنجاح', 'info');
+        this.showToast(uiText('تم تحديث عنوان الكويز بنجاح'), 'info');
         this.renderMainContent();
       }
     }
@@ -9156,12 +9158,12 @@ app.syncActiveGroupQuizzes = function(groupId) {
       return;
     }
 
-    this.showToast('لا يوجد رقم هاتف مسجل للطالب أو لولي أمره لإرسال النتيجة', 'warning');
+    this.showToast(uiText('لا يوجد رقم هاتف مسجل للطالب أو لولي أمره لإرسال النتيجة'), 'warning');
   };
 
   app.dispatchBatchQuizScores = function() {
     if (this.sessionState.isDispatchingQuizWhatsApp) {
-      this.showToast('عملية الإرسال قيد التنفيذ بالفعل مع فواصل الأمان الفائق...', 'warning');
+      this.showToast(uiText('عملية الإرسال قيد التنفيذ بالفعل مع فواصل الأمان الفائق...'), 'warning');
       return;
     }
 
@@ -9190,7 +9192,7 @@ app.syncActiveGroupQuizzes = function(groupId) {
       }));
 
     if (studentsToDispatch.length === 0) {
-      this.showToast('لا يوجد طلاب مرصودة درجاتهم في هذا الكويز للإرسال الجماعي', 'warning');
+      this.showToast(uiText('لا يوجد طلاب مرصودة درجاتهم في هذا الكويز للإرسال الجماعي'), 'warning');
       return;
     }
 

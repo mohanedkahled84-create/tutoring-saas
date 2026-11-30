@@ -1,6 +1,7 @@
-import {request} from '../services/api.js?v=9.99.40';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.40';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.40';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import {request} from '../services/api.js?v=9.99.41';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.41';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.41';
 
 const ASSETS='/assets/home/v1/';
 const features={
@@ -128,7 +129,7 @@ export function mountApprovedLandingView(app,root){
       const details=[number(plan.students)+' طالب نشط',number(plan.assistants)+' مساعدين بصلاحيات',number(plan.storage_bytes/1e9)+' جيجا للملفات','الحضور والتحصيل والماليات','متابعة الطالب ووليّ الأمر',teaching?'منصة باسمك وهويتك ورابط فرعي':'بوابة متابعة سنترلي',...(teaching?['مذكرات وواجبات واختبارات أونلاين']:[]),...(plan.initial_gift_piasters?[number(plan.initial_gift_piasters/100)+' ج.م رصيد إعلانات عند أول اشتراك']:[])];
       const tag=plan.id==='basic_v1'?'لإدارة شغلك ومتابعة طلابك':plan.id==='pro_v1'?'لمنصتك التعليمية بهويتك':'مساحة أكبر لفريقك وطلابك';
       const description=plan.id==='basic_v1'?'أدوات الإدارة وبوابات المتابعة.':plan.id==='pro_v1'?'الإدارة والمتابعة مع منصة بهويتك.':'مميزات المنصة بسعة وفريق أكبر.';
-      return `<article class="plan-card ${plan.id==='pro_v1'?'plan-brand':''}"><span class="plan-kicker">${tag}</span><h3>${escape(plan.name)}</h3><p class="plan-description">${description}</p><div class="plan-price">${number(price.total/100)} <small>ج.م</small></div><p class="plan-billing-note">${months===1?'كل ٣٠ يومًا':months===6?'كل ٦ شهور':'كل سنة'}${price.discount?' · خصم '+number(price.discount)+'٪':''}</p><ul class="plan-features">${details.map(line).join('')}</ul><a class="site-button" href="/?view=signup" data-auth="signup">ابدأ تجربة ٧ أيام</a></article>`;
+      return html`<article class="plan-card ${plan.id==='pro_v1'?'plan-brand':''}"><span class="plan-kicker">${tag}</span><h3>${escape(plan.name)}</h3><p class="plan-description">${description}</p><div class="plan-price">${number(price.total/100)} <small>ج.م</small></div><p class="plan-billing-note">${months===1?'كل ٣٠ يومًا':months===6?'كل ٦ شهور':'كل سنة'}${price.discount?' · خصم '+number(price.discount)+'٪':''}</p><ul class="plan-features">${details.map(line).join('')}</ul><a class="site-button" href="/?view=signup" data-auth="signup">ابدأ تجربة ٧ أيام</a></article>`;
     }).join('');
     q('#plans-status').textContent=months===1?'الأسعار المعروضة للاشتراك الشهري.':'السعر المعروض هو إجمالي الفترة، بخصم من مجموع السعر الشهري الحالي.';
     animate(planHost,[{opacity:.5,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],280);
@@ -144,7 +145,7 @@ export function mountApprovedLandingView(app,root){
     }catch{
       if(!root.isConnected)return;
       planHost.setAttribute('aria-busy','false');q('#plans-status').textContent='تعذر تحديث الباقات الآن.';
-      planHost.innerHTML='<div class="plans-load" role="status">تأكد من الاتصال وحاول مرة أخرى. <button type="button" class="site-button" data-retry-plans>إعادة المحاولة</button></div>';
+      planHost.innerHTML=markup('<div class="plans-load" role="status">تأكد من الاتصال وحاول مرة أخرى. <button type="button" class="site-button" data-retry-plans>إعادة المحاولة</button></div>');
     }
   }
   root.querySelectorAll('[data-open-plans]').forEach(button=>listen(button,'click',()=>{

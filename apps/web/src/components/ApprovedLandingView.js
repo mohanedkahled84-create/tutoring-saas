@@ -1,6 +1,7 @@
+import {html} from '../i18n/index.js?v=9.99.41';
 /** Approved public homepage; product screenshots use demonstration data. */
 export function renderApprovedLandingView() {
-  return `<link rel="stylesheet" href="/src/styles/approved-landing.css?v=20261125-home1">
+  return html`<link rel="stylesheet" href="/src/styles/approved-landing.css?v=20261125-home1">
 <div id="centrly-real" lang="ar" dir="rtl">
 
 <div class="site-width">

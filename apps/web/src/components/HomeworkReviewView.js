@@ -1,7 +1,9 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.41';
 
 /**
  * Centrly Homework Review & Grading Component (DEV-HOMEWORK)
@@ -42,9 +44,9 @@ export function renderHomeworkReviewView(homeworkState = {}) {
   const approvedCount = approvedSubmissions.length;
   const pendingCount = pendingSubmissions.length;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
-      
+
       <!-- Top Header & Filter Bar (Swiss Minimalist) -->
       <div class="card" style="margin: 0; padding: 0.85rem 1.15rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
@@ -65,16 +67,16 @@ export function renderHomeworkReviewView(homeworkState = {}) {
 
           <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <!-- New Homework Button -->
-            <button type="button" class="btn btn-primary" 
-              onclick="window.centrlyApp && window.centrlyApp.openAddHomeworkModal ? window.centrlyApp.openAddHomeworkModal() : null" 
+            <button type="button" class="btn btn-primary"
+              onclick="window.centrlyApp && window.centrlyApp.openAddHomeworkModal ? window.centrlyApp.openAddHomeworkModal() : null"
               style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 800; font-size: 0.85rem; padding: 0.45rem 0.95rem; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
               ${getIcon('plus', 16, '#ffffff')}
               <span>نشر واجب جديد (من كتاب أو ملف)</span>
             </button>
 
             <!-- Refresh Submissions Button -->
-            <button type="button" class="btn btn-secondary" 
-              onclick="window.centrlyApp && window.centrlyApp.refreshHomeworkReview ? window.centrlyApp.refreshHomeworkReview() : null" 
+            <button type="button" class="btn btn-secondary"
+              onclick="window.centrlyApp && window.centrlyApp.refreshHomeworkReview ? window.centrlyApp.refreshHomeworkReview() : null"
               style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.85rem; padding: 0.45rem 0.85rem;">
               ${getIcon('refresh', 14)}
               <span>تحديث التسليمات</span>
@@ -89,7 +91,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                   <option value="${a.id}" ${currentHomework && currentHomework.id === a.id ? 'selected' : ''}>
                     ${escapeHtml(a.title)} ${a.due_date ? `(موعد: ${escapeHtml(a.due_date)})` : ''}
                   </option>
-                `).join('') : '<option value="">لا توجد واجبات منشورة بعد</option>'}
+                `).join('') : markup('<option value="">لا توجد واجبات منشورة بعد</option>')}
               </select>
             </div>
 
@@ -108,7 +110,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
         </div>
       </div>
 
-      ${!currentHomework ? `
+      ${!currentHomework ? html`
         <!-- No Assignments Empty State -->
         <div class="card" style="margin: 0; text-align: center; padding: 3rem 1.5rem;">
           <div style="display: flex; justify-content: center; margin-bottom: 0.75rem;">${getIcon('homework', 48, '#94a3b8')}</div>
@@ -127,10 +129,10 @@ export function renderHomeworkReviewView(homeworkState = {}) {
             </button>
           </div>
         </div>
-      ` : `
+      ` : html`
         <!-- KPI Summary Cards -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-          
+
           <div class="card" style="margin: 0; background: #fff; border-top: 4px solid #10b981;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
               <div>
@@ -145,11 +147,11 @@ export function renderHomeworkReviewView(homeworkState = {}) {
               <span class="badge badge-success" style="font-size: 0.8rem; font-weight: 800;">${approvedCount} معتمد</span>
             </div>
             <div style="font-size: 0.75rem; color: var(--centrly-text); margin-top: 0.4rem;">
-              ${pendingCount > 0 ? `<b style="color: #d97706;">${pendingCount} بانتظار المراجعة</b>` : 'تمت مراجعة جميع التسليمات'}
+              ${pendingCount > 0 ? html`<b style="color: #d97706;">${pendingCount} بانتظار المراجعة</b>` : 'تمت مراجعة جميع التسليمات'}
             </div>
           </div>
 
-          <div class="card" style="margin: 0; background: #fff; border-top: 4px solid #ef4444; cursor: pointer; transition: transform 0.15s ease;" 
+          <div class="card" style="margin: 0; background: #fff; border-top: 4px solid #ef4444; cursor: pointer; transition: transform 0.15s ease;"
             onclick="window.centrlyApp && window.centrlyApp.switchHomeworkTab ? window.centrlyApp.switchHomeworkTab('missing') : null"
             title="اضغط للانتقال لقائمة الطلاب المتأخرين وتذكيرهم">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -198,7 +200,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                 <button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openMaterialGroupAssignment('${escapeHtml(currentHomework.id)}')">إسناد لمجموعات أخرى</button>
                 <button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openMaterialCopy('${escapeHtml(currentHomework.id)}')">نسخة جديدة للمجموعات الحالية</button>
                 <button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openHomeworkDeadline('${escapeHtml(currentHomework.id)}')">موعد وسياسة التسليم</button>
-                ${currentHomework.due_date ? `
+                ${currentHomework.due_date ? html`
                   <span style="font-size: 0.75rem; color: #b45309; background: #fffbeb; padding: 0.2rem 0.55rem; border-radius: 0.35rem; border: 1px solid #fde68a; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">
                     ${getIcon('clock', 13, '#b45309')}
                     <span>آخر موعد: ${escapeHtml(currentHomework.due_date)}</span>
@@ -208,13 +210,13 @@ export function renderHomeworkReviewView(homeworkState = {}) {
 
               ${(currentHomework.book_name || currentHomework.pages || currentHomework.questions) ? `
                 <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.825rem; color: #1e3a8a; margin-top: 0.5rem; background: #eff6ff; padding: 0.45rem 0.85rem; border-radius: 0.45rem; border: 1px solid #bfdbfe;">
-                  ${currentHomework.book_name ? `<span style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('book', 14, '#1e3a8a')} <b>الكتاب:</b> ${escapeHtml(currentHomework.book_name)}</span>` : ''}
-                  ${currentHomework.pages ? `<span style="display: inline-flex; align-items: center; gap: 0.3rem;">• ${getIcon('file', 14, '#1e3a8a')} <b>الصفحات:</b> ${escapeHtml(currentHomework.pages)}</span>` : ''}
-                  ${currentHomework.questions ? `<span style="display: inline-flex; align-items: center; gap: 0.3rem;">• <b>الأسئلة:</b> <b style="color: #b45309;">${escapeHtml(currentHomework.questions)}</b></span>` : ''}
+                  ${currentHomework.book_name ? html`<span style="display: inline-flex; align-items: center; gap: 0.3rem;">${getIcon('book', 14, '#1e3a8a')} <b>الكتاب:</b> ${escapeHtml(currentHomework.book_name)}</span>` : ''}
+                  ${currentHomework.pages ? html`<span style="display: inline-flex; align-items: center; gap: 0.3rem;">• ${getIcon('file', 14, '#1e3a8a')} <b>الصفحات:</b> ${escapeHtml(currentHomework.pages)}</span>` : ''}
+                  ${currentHomework.questions ? html`<span style="display: inline-flex; align-items: center; gap: 0.3rem;">• <b>الأسئلة:</b> <b style="color: #b45309;">${escapeHtml(currentHomework.questions)}</b></span>` : ''}
                 </div>
               ` : ''}
 
-              ${currentHomework.description ? `
+              ${currentHomework.description ? html`
                 <div style="font-size: 0.85rem; color: #1e293b; margin-top: 0.5rem; line-height: 1.6; background: #f8fafc; padding: 0.65rem 0.85rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; border-right: 3px solid var(--centrly-blue-700);">
                   <div style="font-weight: 800; color: var(--centrly-blue-800); font-size: 0.825rem; margin-bottom: 0.25rem;">وصف الواجب والمطلوب حله:</div>
                   <div style="white-space: pre-wrap; color: #334155;">${escapeHtml(currentHomework.description)}</div>
@@ -223,14 +225,14 @@ export function renderHomeworkReviewView(homeworkState = {}) {
             </div>
 
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-              ${currentHomework.url && currentHomework.url !== '#' ? `
-                <a href="${escapeHtml(resolveSafeMaterialUrl(currentHomework.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" 
+              ${currentHomework.url && currentHomework.url !== '#' ? html`
+                <a href="${escapeHtml(resolveSafeMaterialUrl(currentHomework.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary"
                   style="font-size: 0.8rem; padding: 0.4rem 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem;">
                   ${getIcon('file', 14, 'currentColor')}
                   <span>معاينة الملف</span>
                 </a>
               ` : ''}
-              <button type="button" class="btn btn-secondary" 
+              <button type="button" class="btn btn-secondary"
                 style="font-size: 0.8rem; padding: 0.4rem 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; background: #ecfdf5; color: #047857; border-color: #a7f3d0; font-weight: 800;"
                 onclick="window.centrlyApp && window.centrlyApp.copyHomeworkAssignmentText ? window.centrlyApp.copyHomeworkAssignmentText('${escapeHtml(currentHomework.id)}') : null">
                 ${getIcon('copy', 14, '#047857')}
@@ -243,14 +245,14 @@ export function renderHomeworkReviewView(homeworkState = {}) {
         <!-- 2-Tab Navigation (Submitted vs Missing) -->
         <div class="card" style="margin: 0; padding: 0.5rem; background: #fff;">
           <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
-            <button type="button" class="btn ${activeTab === 'submitted' ? 'btn-primary' : 'btn-secondary'}" 
+            <button type="button" class="btn ${activeTab === 'submitted' ? 'btn-primary' : 'btn-secondary'}"
               onclick="window.centrlyApp && window.centrlyApp.switchHomeworkTab ? window.centrlyApp.switchHomeworkTab('submitted') : null"
               style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 800; padding: 0.5rem 1.25rem;">
               ${getIcon('check', 16, activeTab === 'submitted' ? '#ffffff' : '#059669')}
               <span>الطلاب المسلّمون (${submitted.length})</span>
             </button>
 
-            <button type="button" class="btn ${activeTab === 'missing' ? 'btn-primary' : 'btn-secondary'}" 
+            <button type="button" class="btn ${activeTab === 'missing' ? 'btn-primary' : 'btn-secondary'}"
               onclick="window.centrlyApp && window.centrlyApp.switchHomeworkTab ? window.centrlyApp.switchHomeworkTab('missing') : null"
               style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 800; padding: 0.5rem 1.25rem;">
               ${getIcon('clock', 16, activeTab === 'missing' ? '#ffffff' : '#dc2626')}
@@ -260,7 +262,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
         </div>
 
         <!-- ================= TAB 1: SUBMITTED STUDENTS (مين سلّم) ================= -->
-        ${activeTab === 'submitted' ? `
+        ${activeTab === 'submitted' ? html`
           <div class="card" style="margin: 0;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
               <div>
@@ -299,19 +301,19 @@ export function renderHomeworkReviewView(homeworkState = {}) {
 
             <!-- ================= SUB-TAB 1: PENDING REVIEW ================= -->
             ${subTab === 'pending' ? `
-              ${pendingSubmissions.length === 0 ? `
+              ${pendingSubmissions.length === 0 ? html`
                 <div style="text-align: center; padding: 3rem 1rem; color: #64748b; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1; margin-top: 1rem;">
                   <div style="display: flex; justify-content: center; margin-bottom: 0.75rem;">${getIcon('check', 42, '#10b981')}</div>
                   <h4 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin: 0 0 0.35rem 0;">رائع! تمت مراجعة واعتماد جميع الواجبات</h4>
                   <p style="font-size: 0.85rem; color: #64748b; margin: 0 0 1.25rem 0;">لا توجد أي تسليمات معلقة تنتظر الفحص حالياً.</p>
-                  ${approvedSubmissions.length > 0 ? `
+                  ${approvedSubmissions.length > 0 ? html`
                     <button type="button" class="btn btn-secondary btn-sm" onclick="window.centrlyApp && window.centrlyApp.switchHomeworkSubTab ? window.centrlyApp.switchHomeworkSubTab('approved') : null" style="font-weight: 800; display: inline-flex; align-items: center; gap: 0.35rem;">
                       ${getIcon('check', 14, '#059669')}
                       <span>عرض سجل الواجبات المعتمدة (${approvedSubmissions.length} طالب)</span>
                     </button>
                   ` : ''}
                 </div>
-              ` : `
+              ` : html`
                 <div style="overflow-x: auto; margin-top: 0.75rem;">
                   <table class="data-table">
                     <thead>
@@ -328,23 +330,23 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                     <tbody>
                       ${pendingSubmissions.map(sub => {
                         const isRejected = sub.status === 'rejected';
-                        const statusBadge = isRejected 
-                          ? '<span class="badge badge-danger" style="font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center;">يحتاج إعادة</span>'
-                          : '<span class="badge badge-warning" style="font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center;">بانتظار الاعتماد</span>';
+                        const statusBadge = isRejected
+                          ? markup('<span class="badge badge-danger" style="font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center;">يحتاج إعادة</span>')
+                          : markup('<span class="badge badge-warning" style="font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center;">بانتظار الاعتماد</span>');
 
-                        const formattedDate = sub.submitted_at 
-                          ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) 
+                        const formattedDate = sub.submitted_at
+                          ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
                           : '—';
 
-                        return `
+                        return html`
                           <tr>
                             <td style="font-family: monospace; font-weight: 700; white-space: nowrap;">${escapeHtml(sub.student_code)}</td>
                             <td style="font-weight: 800; color: #0f172a; white-space: nowrap;">${escapeHtml(sub.student_name)}</td>
                             <td style="font-size: 0.8rem; color: #64748b; font-family: monospace; white-space: nowrap;">${escapeHtml(formattedDate)}</td>
                             <td>
-                              ${sub.file_action ? `<button type="button" class="btn btn-secondary btn-sm" data-assistant-file="${escapeHtml(sub.file_action)}">معاينة ملف الواجب</button>` : sub.file_url ? `
+                              ${sub.file_action ? html`<button type="button" class="btn btn-secondary btn-sm" data-assistant-file="${escapeHtml(sub.file_action)}">معاينة ملف الواجب</button>` : sub.file_url ? `
                                 <div style="display: flex; align-items: center; gap: 0.4rem; white-space: nowrap;">
-                                  ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? `
+                                  ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? html`
                                     <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" title="اضغط لتكبير صورة الواجب">
                                       <img src="${escapeHtml(sub.file_url)}" alt="صورة الواجب" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                                     </a>
@@ -355,7 +357,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                                     <span>${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? 'معاينة صورة الواجب ↗' : 'معاينة ملف الواجب ↗'}</span>
                                   </a>
                                 </div>
-                              ` : `
+                              ` : html`
                                 <span style="font-size: 0.78rem; color: #94a3b8; white-space: nowrap;">لا يوجد ملف مرفق</span>
                               `}
                             </td>
@@ -366,7 +368,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                             <td style="text-align: center; white-space: nowrap;">
                               <div style="display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;">
                                 <!-- Approve Button (Solid Vibrant Green with active click feedback) -->
-                                <button type="button" class="btn btn-sm btn-success" 
+                                <button type="button" class="btn btn-sm btn-success"
                                   onclick="window.centrlyApp && window.centrlyApp.approveHomeworkSubmission ? window.centrlyApp.approveHomeworkSubmission('${escapeHtml(sub.id)}') : null"
                                   title="اعتماد الواجب"
                                   style="display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-weight: 800; padding: 0.35rem 0.75rem; font-size: 0.825rem; white-space: nowrap; min-height: 32px; height: auto; line-height: 1.2; background: #16a34a !important; color: #ffffff !important; border: 1px solid #15803d !important; border-radius: 0.5rem; cursor: pointer; box-shadow: 0 2px 5px rgba(22, 163, 74, 0.3);">
@@ -375,7 +377,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                                 </button>
 
                                 <!-- Request Redo / Revision Button (Distinct Amber/Orange with active click feedback) -->
-                                <button type="button" class="btn btn-sm btn-warning" 
+                                <button type="button" class="btn btn-sm btn-warning"
                                   onclick="window.centrlyApp && window.centrlyApp.promptRejectHomework ? window.centrlyApp.promptRejectHomework('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}') : null"
                                   title="طلب إعادة حل الواجب من الطالب"
                                   style="display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-weight: 800; padding: 0.35rem 0.75rem; font-size: 0.825rem; white-space: nowrap; min-height: 32px; height: auto; line-height: 1.2; background: #fff7ed !important; color: #c2410c !important; border: 1px solid #fdba74 !important; border-radius: 0.5rem; cursor: pointer;">
@@ -395,13 +397,13 @@ export function renderHomeworkReviewView(homeworkState = {}) {
 
             <!-- ================= SUB-TAB 2: APPROVED ARCHIVE (سجل المعتمدين) ================= -->
             ${subTab === 'approved' ? `
-              ${approvedSubmissions.length === 0 ? `
+              ${approvedSubmissions.length === 0 ? html`
                 <div style="text-align: center; padding: 2.5rem 1rem; color: #64748b; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1; margin-top: 1rem;">
                   <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('inbox', 36, '#94a3b8')}</div>
                   لم يتم اعتماد أي واجب بعد لهذا التكليف.<br>
                   ستظهر هنا أسماء الطلاب فور اعتماد تسليماتهم بنجاح.
                 </div>
-              ` : `
+              ` : html`
                 <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.6rem; padding: 0.6rem 0.85rem; margin-top: 0.75rem; margin-bottom: 0.75rem; font-size: 0.825rem; color: #166534; display: flex; align-items: center; gap: 0.45rem;">
                   ${getIcon('check', 16, '#166534')}
                   <span>سجل بأسماء الطلاب الذين تم اعتماد واجباتهم بنجاح. يمكنك الضغط على "طلب إعادة" إذا رغبت في إعادة تكليف الطالب بحل الواجب مجدداً.</span>
@@ -422,13 +424,13 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                     </thead>
                     <tbody>
                       ${approvedSubmissions.map((sub, idx) => {
-                        const formattedDate = sub.submitted_at 
-                          ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) 
+                        const formattedDate = sub.submitted_at
+                          ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
                           : '—';
-                        const reviewedDate = sub.reviewed_at 
-                          ? new Date(sub.reviewed_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) 
+                        const reviewedDate = sub.reviewed_at
+                          ? new Date(sub.reviewed_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
                           : '—';
-                        return `
+                        return html`
                           <tr>
                             <td style="text-align: center; color: #94a3b8; font-weight: 700; font-size: 0.8rem; white-space: nowrap;">${idx + 1}</td>
                             <td style="font-family: monospace; font-weight: 700; color: #1e293b; white-space: nowrap;">${escapeHtml(sub.student_code)}</td>
@@ -445,7 +447,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                               ${sub.teacher_notes ? escapeHtml(sub.teacher_notes) : '<span style="color: #94a3b8;">—</span>'}
                             </td>
                             <td style="text-align: center; white-space: nowrap;">
-                              <button type="button" class="btn btn-sm btn-warning" 
+                              <button type="button" class="btn btn-sm btn-warning"
                                 onclick="window.centrlyApp && window.centrlyApp.promptRejectHomework ? window.centrlyApp.promptRejectHomework('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}') : null"
                                 title="طلب إعادة حل الواجب من الطالب"
                                 style="display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-weight: 800; padding: 0.3rem 0.65rem; font-size: 0.78rem; white-space: nowrap; min-height: 30px; height: auto; line-height: 1.2; background: #fff7ed !important; color: #c2410c !important; border: 1px solid #fdba74 !important; border-radius: 0.45rem; cursor: pointer;">
@@ -463,7 +465,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
             ` : ''}
 
             <!-- ================= SUB-TAB 3: ALL SUBMISSIONS ================= -->
-            ${subTab === 'all' ? `
+            ${subTab === 'all' ? html`
               <div style="overflow-x: auto; margin-top: 0.75rem;">
                 <table class="data-table">
                   <thead>
@@ -482,14 +484,14 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                       const isApproved = sub.status === 'approved';
                       const isPending = sub.status === 'pending';
 
-                      const statusBadge = isApproved 
-                        ? '<span class="badge badge-success" style="font-weight: 800; white-space: nowrap;">معتمد</span>' 
-                        : (isPending 
-                          ? '<span class="badge badge-warning" style="font-weight: 800; white-space: nowrap;">بانتظار الاعتماد</span>' 
-                          : '<span class="badge badge-danger" style="font-weight: 800; white-space: nowrap;">يحتاج إعادة</span>');
+                      const statusBadge = isApproved
+                        ? markup('<span class="badge badge-success" style="font-weight: 800; white-space: nowrap;">معتمد</span>')
+                        : (isPending
+                          ? markup('<span class="badge badge-warning" style="font-weight: 800; white-space: nowrap;">بانتظار الاعتماد</span>')
+                          : markup('<span class="badge badge-danger" style="font-weight: 800; white-space: nowrap;">يحتاج إعادة</span>'));
 
-                      const formattedDate = sub.submitted_at 
-                        ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) 
+                      const formattedDate = sub.submitted_at
+                        ? new Date(sub.submitted_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
                         : '—';
 
                       return `
@@ -498,9 +500,9 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                           <td style="font-weight: 800; color: #0f172a; white-space: nowrap;">${escapeHtml(sub.student_name)}</td>
                           <td style="font-size: 0.8rem; color: #64748b; font-family: monospace; white-space: nowrap;">${escapeHtml(formattedDate)}</td>
                           <td style="white-space: nowrap;">
-                            ${sub.file_action ? `<button type="button" class="btn btn-secondary btn-sm" data-assistant-file="${escapeHtml(sub.file_action)}">معاينة ملف الواجب</button>` : sub.file_url ? `
+                            ${sub.file_action ? html`<button type="button" class="btn btn-secondary btn-sm" data-assistant-file="${escapeHtml(sub.file_action)}">معاينة ملف الواجب</button>` : sub.file_url ? `
                               <div style="display: flex; align-items: center; gap: 0.4rem; white-space: nowrap;">
-                                ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? `
+                                ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? html`
                                   <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" title="اضغط لتكبير صورة الواجب">
                                     <img src="${escapeHtml(sub.file_url)}" alt="صورة الواجب" style="width: 30px; height: 30px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;">
                                   </a>
@@ -511,7 +513,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                                   <span>${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(sub.file_url) ? 'معاينة الصورة ↗' : 'معاينة الملف ↗'}</span>
                                 </a>
                               </div>
-                            ` : (isApproved ? `
+                            ` : (isApproved ? html`
                               <span style="font-size: 0.78rem; color: #059669; font-weight: 700; white-space: nowrap;">تم الاعتماد</span>
                             ` : '<span style="font-size: 0.78rem; color: #94a3b8; white-space: nowrap;">—</span>')}
                           </td>
@@ -521,21 +523,21 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                           </td>
                           <td style="text-align: center; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap;">
-                              ${isApproved ? `
-                                <button type="button" class="btn btn-sm btn-warning" 
+                              ${isApproved ? html`
+                                <button type="button" class="btn btn-sm btn-warning"
                                   onclick="window.centrlyApp && window.centrlyApp.promptRejectHomework ? window.centrlyApp.promptRejectHomework('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}') : null"
                                   style="display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; font-weight: 700; padding: 0.3rem 0.6rem; font-size: 0.75rem; white-space: nowrap; min-height: 30px; height: auto; line-height: 1.2; background: #fff7ed !important; color: #c2410c !important; border: 1px solid #fdba74 !important; border-radius: 0.45rem;">
                                   ${getIcon('refresh', 12, '#c2410c')}
                                   <span style="white-space: nowrap; line-height: 1;">طلب إعادة</span>
                                 </button>
-                              ` : `
-                                <button type="button" class="btn btn-sm btn-success" 
+                              ` : html`
+                                <button type="button" class="btn btn-sm btn-success"
                                   onclick="window.centrlyApp && window.centrlyApp.approveHomeworkSubmission ? window.centrlyApp.approveHomeworkSubmission('${escapeHtml(sub.id)}') : null"
                                   style="display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; font-weight: 800; padding: 0.3rem 0.7rem; font-size: 0.8rem; white-space: nowrap; min-height: 30px; height: auto; line-height: 1.2; background: #16a34a !important; color: #ffffff !important; border: 1px solid #15803d !important; border-radius: 0.45rem;">
                                   ${getIcon('check', 13, '#ffffff')}
                                   <span style="white-space: nowrap; line-height: 1;">اعتماد</span>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-warning" 
+                                <button type="button" class="btn btn-sm btn-warning"
                                   onclick="window.centrlyApp && window.centrlyApp.promptRejectHomework ? window.centrlyApp.promptRejectHomework('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}') : null"
                                   style="display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; font-weight: 700; padding: 0.3rem 0.65rem; font-size: 0.78rem; white-space: nowrap; min-height: 30px; height: auto; line-height: 1.2; background: #fff7ed !important; color: #c2410c !important; border: 1px solid #fdba74 !important; border-radius: 0.45rem;">
                                   ${getIcon('refresh', 12, '#c2410c')}
@@ -546,7 +548,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                           </td>
                         </tr>
                       `;
-                    }).join('') : `
+                    }).join('') : html`
                       <tr>
                         <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
                           لم يقم أي طالب بتسليم هذا الواجب بعد.
@@ -559,7 +561,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
             ` : ''}
 
           </div>
-        ` : `
+        ` : html`
           <!-- ================= TAB 2: MISSING STUDENTS (مين لسه) ================= -->
           <div class="card" style="margin: 0;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
@@ -573,8 +575,8 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                 </p>
               </div>
 
-              ${missing.length > 0 ? `
-                <button type="button" class="btn btn-secondary btn-sm" 
+              ${missing.length > 0 ? html`
+                <button type="button" class="btn btn-secondary btn-sm"
                   onclick="window.centrlyApp && window.centrlyApp.copyAllMissingStudentsPhones ? window.centrlyApp.copyAllMissingStudentsPhones() : null"
                   style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700;">
                   ${getIcon('copy', 14, 'currentColor')}
@@ -602,7 +604,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                     const studentPhone = m.student_phone || m.phone || '';
                     const parentPhone = m.parent_phone || '';
 
-                    return `
+                    return html`
                       <tr>
                         <td style="font-family: monospace; font-weight: 700;">${escapeHtml(m.code)}</td>
                         <td style="font-weight: 800; color: #0f172a;">${escapeHtml(m.name)}</td>
@@ -611,7 +613,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                         </td>
                         <td style="font-family: monospace; font-size: 0.8rem; color: #475569;" dir="ltr">
                           <div><b style="color: #1e293b;">طالب:</b> ${escapeHtml(studentPhone || '—')}</div>
-                          ${parentPhone ? `<div><b style="color: #64748b;">ولي أمر:</b> ${escapeHtml(parentPhone)}</div>` : ''}
+                          ${parentPhone ? html`<div><b style="color: #64748b;">ولي أمر:</b> ${escapeHtml(parentPhone)}</div>` : ''}
                         </td>
                         <td>
                           <span class="badge badge-danger" style="font-weight: 700;">لم يُسلّم</span>
@@ -619,8 +621,8 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                         <td style="text-align: center;">
                           <div style="display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; justify-content: center;">
                             <!-- Student WhatsApp Reminder -->
-                            ${studentPhone ? `
-                              <button type="button" class="btn btn-sm" 
+                            ${studentPhone ? html`
+                              <button type="button" class="btn btn-sm"
                                 onclick="window.centrlyApp && window.centrlyApp.sendHomeworkReminderWhatsApp ? window.centrlyApp.sendHomeworkReminderWhatsApp('${escapeHtml(m.id)}', '${escapeHtml(m.name)}', '${escapeHtml(studentPhone)}', 'student') : null"
                                 title="إرسال تذكير للطالب عبر واتساب"
                                 style="display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.25rem 0.55rem; font-size: 0.75rem;">
@@ -630,8 +632,8 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                             ` : ''}
 
                             <!-- Parent WhatsApp Reminder -->
-                            ${parentPhone ? `
-                              <button type="button" class="btn btn-sm" 
+                            ${parentPhone ? html`
+                              <button type="button" class="btn btn-sm"
                                 onclick="window.centrlyApp && window.centrlyApp.sendHomeworkReminderWhatsApp ? window.centrlyApp.sendHomeworkReminderWhatsApp('${escapeHtml(m.id)}', '${escapeHtml(m.name)}', '${escapeHtml(parentPhone)}', 'parent') : null"
                                 title="إرسال تذكير لولي الأمر عبر واتساب"
                                 style="display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.25rem 0.55rem; font-size: 0.75rem;">
@@ -641,7 +643,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                             ` : ''}
 
                             <!-- Copy Student Link Button -->
-                            <button type="button" class="btn btn-sm btn-secondary" 
+                            <button type="button" class="btn btn-sm btn-secondary"
                               onclick="window.centrlyApp && window.centrlyApp.copyStudentLink ? window.centrlyApp.copyStudentLink('${escapeHtml(m.id)}') : null"
                               title="نسخ رابط الطالب المباشر"
                               style="display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.75rem; padding: 0.25rem 0.45rem;">
@@ -652,7 +654,7 @@ export function renderHomeworkReviewView(homeworkState = {}) {
                         </td>
                       </tr>
                     `;
-                  }).join('') : `
+                  }).join('') : html`
                     <tr>
                       <td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: #059669; font-weight: 700;">
                         <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('check', 36, '#059669')}</div>
@@ -676,7 +678,7 @@ export function registerHomeworkActions(app) {
   app.refreshHomeworkReview = async function() {
     await this.loadRouteData('homework');
     this.renderMainContent();
-    this.showToast('تم تحديث قائمة تسليمات الواجب بنجاح', 'info');
+    this.showToast(uiText('تم تحديث قائمة تسليمات الواجب بنجاح'), 'info');
   };
 
   app.onSelectHomeworkAssignment = async function(materialId) {
@@ -709,7 +711,7 @@ export function registerHomeworkActions(app) {
         method: 'PUT',
         body: { status: 'approved' },
       });
-      this.showToast('تم اعتماد الواجب بنجاح', 'success');
+      this.showToast(uiText('تم اعتماد الواجب بنجاح'), 'success');
       await this.loadRouteData('homework');
     } catch (err) {
       this.showToast(`فشل اعتماد الواجب: ${err.message || 'حدث خطأ'}`, 'danger');
@@ -717,7 +719,7 @@ export function registerHomeworkActions(app) {
   };
 
   app.promptRejectHomework = function(submissionId, studentName) {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="font-family: 'Cairo', sans-serif;">
         <p style="font-size: 0.95rem; color: #1e293b; margin-bottom: 1rem; line-height: 1.6;">
           أنت على وشك طلب إعادة حل الواجب من الطالب <strong style="color: var(--centrly-blue-800);">${escapeHtml(studentName)}</strong>.
@@ -730,7 +732,7 @@ export function registerHomeworkActions(app) {
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="button" id="btnConfirmRejectHw" class="btn" style="background: #ea580c; color: #fff; font-weight: 800; display: inline-flex; align-items: center; gap: 0.4rem; border: none; padding: 0.5rem 1.25rem; border-radius: 8px; cursor: pointer;" onclick="window.centrlyApp.confirmRejectHomework('${escapeHtml(submissionId)}', '${escapeHtml(studentName)}')">
         <span>تأكيد طلب الإعادة</span>
@@ -778,7 +780,7 @@ export function registerHomeworkActions(app) {
     const cleanPhone = phone.replace(/[^0-9]/g, '');
     const targetPhone = cleanPhone.startsWith('2') ? cleanPhone : `2${cleanPhone}`;
     const hwTitle = this.homeworkState?.currentHomework?.title || 'الواجب المنزلي';
-    
+
     // Generate short student portal link
     const canonicalOrigin = 'https://centerly-eg.com';
     const cleanSid = String(studentId || '').replace(/-/g, '').slice(0, 8);
@@ -796,7 +798,7 @@ export function registerHomeworkActions(app) {
     const missing = this.homeworkState?.missing || [];
     const phones = missing.map(m => m.phone).filter(Boolean);
     if (phones.length === 0) {
-      this.showToast('لا توجد أرقام هواتف مسجلة للطلاب المتأخرين', 'info');
+      this.showToast(uiText('لا توجد أرقام هواتف مسجلة للطلاب المتأخرين'), 'info');
       return;
     }
     this.copyToClipboard(phones.join(', '), `تم نسخ ${phones.length} رقم هاتف للطلاب المتأخرين!`, 'أرقام هواتف الطلاب المتأخرين');
@@ -809,9 +811,9 @@ export function registerHomeworkActions(app) {
     const groupOptions = (this.groups || []).map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
     const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="modalAddHomeworkForm" onsubmit="window.centrlyApp.handleAddHomeworkSubmit(event)">
-        
+
         <!-- Title -->
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">عنوان الواجب *</label>
@@ -836,15 +838,15 @@ export function registerHomeworkActions(app) {
         <div style="margin-bottom: 1rem;">
           <label class="form-label" style="font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">اختر طريقة تقديم الواجب للطلاب *</label>
           <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; background: #f1f5f9; padding: 0.35rem; border-radius: 0.65rem; border: 1px solid #e2e8f0;">
-            <button type="button" id="hwTabBtn-text" onclick="window.centrlyApp.switchHwTab('text')" 
+            <button type="button" id="hwTabBtn-text" onclick="window.centrlyApp.switchHwTab('text')"
               style="display: flex; align-items: center; justify-content: center; padding: 0.55rem 0.4rem; font-size: 0.85rem; font-weight: 800; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; background: #ffffff; color: var(--centrly-blue-800); box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center;">
               نص حر
             </button>
-            <button type="button" id="hwTabBtn-pdf" onclick="window.centrlyApp.switchHwTab('pdf')" 
+            <button type="button" id="hwTabBtn-pdf" onclick="window.centrlyApp.switchHwTab('pdf')"
               style="display: flex; align-items: center; justify-content: center; padding: 0.55rem 0.4rem; font-size: 0.85rem; font-weight: 700; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; background: transparent; color: #64748b; text-align: center;">
               رفع ملف PDF
             </button>
-            <button type="button" id="hwTabBtn-link" onclick="window.centrlyApp.switchHwTab('link')" 
+            <button type="button" id="hwTabBtn-link" onclick="window.centrlyApp.switchHwTab('link')"
               style="display: flex; align-items: center; justify-content: center; padding: 0.55rem 0.4rem; font-size: 0.85rem; font-weight: 700; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; background: transparent; color: #64748b; text-align: center;">
               رابط / لينك
             </button>
@@ -861,8 +863,8 @@ export function registerHomeworkActions(app) {
               </span>
               <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">(Ctrl + Enter للحفظ السريع)</span>
             </label>
-            <textarea id="modalHwDescriptionText" class="form-input" rows="5" 
-              placeholder="اكتب هنا تفاصيل الواجب والصفحات والأسئلة المطلوبة..." 
+            <textarea id="modalHwDescriptionText" class="form-input" rows="5"
+              placeholder="اكتب هنا تفاصيل الواجب والصفحات والأسئلة المطلوبة..."
               style="line-height: 1.6; resize: vertical;"></textarea>
           </div>
         </div>
@@ -871,10 +873,10 @@ export function registerHomeworkActions(app) {
         <div id="hwSection-pdf" style="display: none;">
           <div class="form-group" style="margin-bottom: 0.85rem;">
             <label class="form-label" style="font-weight: 800; color: #0f172a;">رفع ملف الواجب بصيغة PDF من جهازك *</label>
-            
+
             <input type="file" id="modalHwPdfFileInput" accept="application/pdf" style="display: none;" onchange="window.centrlyApp.handleHwPdfSelected(event)">
-            
-            <div id="hwPdfDropzone" onclick="document.getElementById('modalHwPdfFileInput').click()" 
+
+            <div id="hwPdfDropzone" onclick="document.getElementById('modalHwPdfFileInput').click()"
               style="border: 2px dashed #3b82f6; border-radius: 0.75rem; padding: 1.35rem 1rem; text-align: center; cursor: pointer; background: #eff6ff; transition: all 0.2s;">
               <div style="display: flex; justify-content: center; margin-bottom: 0.4rem;">
                 ${getIcon('upload', 32, '#2563eb')}
@@ -926,14 +928,14 @@ export function registerHomeworkActions(app) {
       </form>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="modalAddHomeworkForm" id="btnPublishHomework" class="btn btn-primary" style="font-weight: 800; padding: 0.55rem 1.4rem;">
         نشر الواجب للطلاب الآن
       </button>
     `;
 
-    this.showModal('نشر وتكليف واجب منزلي جديد (Homework)', bodyHtml, footerHtml);
+    this.showModal(uiText('نشر وتكليف واجب منزلي جديد (Homework)'), bodyHtml, footerHtml);
   };
 
   app.switchHwTab = function(mode) {
@@ -970,13 +972,13 @@ export function registerHomeworkActions(app) {
     if (!file) return;
 
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      this.showToast('يرجى اختيار ملف PDF صالح فقط', 'error');
+      this.showToast(uiText('يرجى اختيار ملف PDF صالح فقط'), 'error');
       e.target.value = '';
       return;
     }
 
     if (file.size > 25 * 1024 * 1024) {
-      this.showToast('حجم الملف كبير جداً (أقصى حد مسموح 25 ميجابايت)', 'error');
+      this.showToast(uiText('حجم الملف كبير جداً (أقصى حد مسموح 25 ميجابايت)'), 'error');
       e.target.value = '';
       return;
     }
@@ -1021,7 +1023,7 @@ export function registerHomeworkActions(app) {
     const submitBtn = document.getElementById('btnPublishHomework');
 
     if (!title) {
-      this.showToast('يرجى كتابة عنوان الواجب', 'error');
+      this.showToast(uiText('يرجى كتابة عنوان الواجب'), 'error');
       return;
     }
 
@@ -1033,20 +1035,20 @@ export function registerHomeworkActions(app) {
     if (mode === 'text') {
       description = document.getElementById('modalHwDescriptionText')?.value.trim() || '';
       if (!description) {
-        this.showToast('يرجى كتابة نص الواجب وتفاصيل المطلوب حله', 'error');
+        this.showToast(uiText('يرجى كتابة نص الواجب وتفاصيل المطلوب حله'), 'error');
         return;
       }
     } else if (mode === 'pdf') {
       description = document.getElementById('modalHwDescriptionPdf')?.value.trim() || '';
       if (!this._selectedHwPdfFile) {
-        this.showToast('يرجى اختيار ملف PDF لرفعه للطلاب', 'error');
+        this.showToast(uiText('يرجى اختيار ملف PDF لرفعه للطلاب'), 'error');
         return;
       }
       file_name = this._selectedHwPdfFile.name;
 
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span>جاري قراءة ورفع الملف...</span>`;
+        submitBtn.innerHTML = html`<span>جاري قراءة ورفع الملف...</span>`;
       }
 
       try {
@@ -1059,23 +1061,23 @@ export function registerHomeworkActions(app) {
       } catch (readErr) {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>نشر الواجب للطلاب الآن</span>`;
+          submitBtn.innerHTML = html`<span>نشر الواجب للطلاب الآن</span>`;
         }
-        this.showToast('فشل قراءة ملف الـ PDF، يرجى المحاولة مرة أخرى', 'error');
+        this.showToast(uiText('فشل قراءة ملف الـ PDF، يرجى المحاولة مرة أخرى'), 'error');
         return;
       }
     } else if (mode === 'link') {
       url = document.getElementById('modalHwUrl')?.value.trim() || '';
       description = document.getElementById('modalHwDescriptionLink')?.value.trim() || '';
       if (!url) {
-        this.showToast('يرجى إدخال رابط ملف الواجب (Google Drive أو لينك خارجي)', 'error');
+        this.showToast(uiText('يرجى إدخال رابط ملف الواجب (Google Drive أو لينك خارجي)'), 'error');
         return;
       }
     }
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>جاري نشر وتكليف الواجب...</span>`;
+      submitBtn.innerHTML = html`<span>جاري نشر وتكليف الواجب...</span>`;
     }
 
     try {
@@ -1099,8 +1101,8 @@ export function registerHomeworkActions(app) {
       });
 
       this.closeModal();
-      this.showToast('تم نشر الواجب بنجاح! سيظهر الآن في بوابات الطلاب وأولياء الأمور', 'success');
-      
+      this.showToast(uiText('تم نشر الواجب بنجاح! سيظهر الآن في بوابات الطلاب وأولياء الأمور'), 'success');
+
       if (this.currentRoute === 'homework') {
         await this.loadRouteData('homework');
       } else if (this.currentRoute === 'materials') {
@@ -1109,7 +1111,7 @@ export function registerHomeworkActions(app) {
     } catch (err) {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>نشر الواجب للطلاب الآن</span>`;
+        submitBtn.innerHTML = html`<span>نشر الواجب للطلاب الآن</span>`;
       }
       this.showToast(`فشل نشر الواجب: ${err.message || 'حدث خطأ'}`, 'danger');
     }
@@ -1118,7 +1120,7 @@ export function registerHomeworkActions(app) {
   app.copyHomeworkAssignmentText = function(homeworkId) {
     const hw = (this.homeworkState?.assignments || this.materials || []).find(h => h.id === homeworkId);
     if (!hw) {
-      this.showToast('تعذر العثور على بيانات الواجب للنسخ', 'error');
+      this.showToast(uiText('تعذر العثور على بيانات الواجب للنسخ'), 'error');
       return;
     }
 

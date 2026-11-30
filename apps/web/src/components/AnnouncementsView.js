@@ -1,7 +1,8 @@
-import {localize} from '../utils/language.js?v=9.99.40';
-import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.40';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.40';
-import {request} from '../services/api.js?v=9.99.40';
+import {markup} from '../i18n/index.js?v=9.99.41';
+import {localize} from '../utils/language.js?v=9.99.41';
+import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.41';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.41';
+import {request} from '../services/api.js?v=9.99.41';
 const statuses=()=>({draft:localize("مسودة", "Draft"),published:localize("منشور", "Published"),archived:localize("مؤرشف", "Archived"),queued:localize("في الانتظار", "Queued"),sending:localize("جار الإرسال", "Sending"),sent:localize("تم الإرسال", "Sent"),delivered:localize("تم التسليم", "Delivered"),read:localize("تمت القراءة", "Read"),failed:localize("لم يصل", "Failed"),unknown:localize("نتيجة غير مؤكدة", "Unconfirmed"),skipped:localize("لم يُرسل", "Not sent")});
 const requestStates=()=>({submitted:localize("وصل طلبك", "Request received"),reviewing:localize("قيد المراجعة", "Under review"),meta_pending:localize("بانتظار اعتماد واتساب", "Awaiting WhatsApp approval"),available:localize("متاح", "Available"),rejected:localize("يحتاج تعديلًا", "Changes needed")});
 // Translate only the system's known catalog labels; preserve administrator-authored text.
@@ -161,7 +162,7 @@ export function registerAnnouncementsActions(app){
     return `<option value="${e(session.id)}">${e(label)}</option>`;
    }).join('');
    this.showModal(localize("اختر الحصة","Choose a class"),options
-    ?'<form onsubmit="event.preventDefault();window.centrlyApp.openSourceAnnouncement(\'session\',this.elements.session.value)" style="display:grid;gap:.75rem"><label>${localize("الحصة","Class")}<select name="session" class="form-select" required><option value="">${localize("اختر من الحصص المحفوظة","Select a saved class")}</option>'+options+'</select></label><button class="btn btn-primary" type="submit">${localize("اختيار الحصة","Use this class")}</button></form>'
+    ?markup('<form onsubmit="event.preventDefault();window.centrlyApp.openSourceAnnouncement(\'session\',this.elements.session.value)" style="display:grid;gap:.75rem"><label>الحصة<select name="session" class="form-select" required><option value="">اختر من الحصص المحفوظة</option>')+options+markup('</select></label><button class="btn btn-primary" type="submit">اختيار الحصة</button></form>')
     :'<p>'+ localize("مفيش حصص محفوظة متاحة في الفترة الحالية.","No saved classes are available in this period.") +'</p>');
   }catch(error){if(actor(this)===identity)this.showModal(localize("تعذر تحميل الحصص","Could not load classes"),`<p role="alert">${e(error.message)}</p>`);}
  };

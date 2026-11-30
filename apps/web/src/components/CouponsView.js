@@ -1,6 +1,8 @@
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { request } from '../services/api.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { request } from '../services/api.js?v=9.99.41';
 
 /**
  * Centrly Promo & Discount Codes Management View
@@ -16,7 +18,7 @@ export function renderCouponsView(codes = [], user = {}) {
   const activeCodes = codes.filter(c => c.is_active !== false).length;
   const totalUses = codes.reduce((acc, c) => acc + Number(c.times_used || 0), 0);
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Action Bar & Header -->
@@ -121,7 +123,7 @@ export function renderCouponsView(codes = [], user = {}) {
                 const isExpired = c.expires_at && new Date(c.expires_at) < new Date();
                 const expiryText = c.expires_at ? new Date(c.expires_at).toLocaleDateString('ar-EG') : 'دائم بلا انتهاء';
 
-                return `
+                return html`
                   <tr>
                     <td>
                       <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -168,7 +170,7 @@ export function renderCouponsView(codes = [], user = {}) {
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="6" style="text-align: center; padding: 3rem 1.5rem;">
                     <div style="width: 56px; height: 56px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem auto; color: var(--centrly-blue-700);">
@@ -212,7 +214,7 @@ export function registerCouponsActions(app) {
     const existing = document.getElementById('createCouponModal');
     if (existing) existing.remove();
 
-    const modalHtml = `
+    const modalHtml = html`
       <div id="createCouponModal" class="modal-overlay" style="display: flex; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto;" dir="rtl">
         <div class="card" style="width: 100%; max-width: 480px; margin: auto; animation: modalFadeIn 0.2s ease-out; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); font-family: 'Cairo', sans-serif; border-radius: 16px;">
           <div class="card-header" style="border-bottom: 1px solid var(--centrly-line); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
@@ -332,11 +334,11 @@ export function registerCouponsActions(app) {
     const expiresAt = expiresInput?.value ? new Date(expiresInput.value).toISOString() : null;
 
     if (!code) {
-      this.showToast('يرجى إدخال رمز كود الخصم', 'warning');
+      this.showToast(uiText('يرجى إدخال رمز كود الخصم'), 'warning');
       return;
     }
     if (numVal <= 0) {
-      this.showToast('يرجى إدخال قيمة صحيحة للخصم أكبر من صفر', 'warning');
+      this.showToast(uiText('يرجى إدخال قيمة صحيحة للخصم أكبر من صفر'), 'warning');
       return;
     }
 

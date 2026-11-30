@@ -1,0 +1,247 @@
+// Offline mobile browser fixtures. No production APIs or customer messages.
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const { chromium, webkit } = require(
+  process.env.PLAYWRIGHT_MODULE || "playwright",
+);
+const root = path.resolve(__dirname, "../apps/web");
+(async () => {
+  const results = [];
+  for (const engine of ["chromium", "webkit"]) {
+    const browser = await (engine === "webkit" ? webkit : chromium).launch({
+      headless: true,
+      ...(engine === "chromium"
+        ? { executablePath: process.env.CHROME_PATH }
+        : {}),
+    });
+    try {
+      const page = await browser.newPage({
+          viewport: { width: 390, height: 844 },
+        }),
+        errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.route("**/*", (route) => {
+        const u = new URL(route.request().url());
+        if (u.hostname !== "route.test") return route.abort();
+        if (u.pathname === "/fixture")
+          return route.fulfill({
+            contentType: "text/html",
+            body: '<!doctype html><html dir="rtl"><head><link rel="stylesheet" href="/src/styles/tokens.css"><link rel="stylesheet" href="/src/styles/main.css"></head><body><div id="app"></div></body></html>',
+          });
+        const file = path.resolve(root, "." + u.pathname);
+        if (!file.startsWith(root + path.sep)) return route.abort();
+        try {
+          return route.fulfill({
+            contentType: file.endsWith(".js")
+              ? "application/javascript"
+              : "text/css",
+            body: fs.readFileSync(file),
+          });
+        } catch {
+          return route.fulfill({ status: 404, body: "" });
+        }
+      });
+      await page.goto("https://route.test/fixture");
+      await page.evaluate(async () => {
+        window.__CENTRLY_ASSISTANT_RUNTIME__ = true;
+        const { CentrlyApp } = await import("/src/app.js");
+        const app = (window.centrlyApp = new CentrlyApp());
+        await app.ensureWorkspaceModules();
+        app.user = {
+          id: "teacher",
+          tenant_id: "teacher",
+          role: "teacher",
+          name: "Fixture teacher",
+        };
+        app.currentRoute = "video-lessons";
+        app.materials = [
+          { id: "cached", type: "video", title: "Cached lesson" },
+        ];
+        app.groups = [{ id: "g", name: "Group" }];
+        app.students = [];
+        app.renderApp(true);
+      });
+
+      const residual = {};
+      for (const route of [
+        "dashboard",
+        "students",
+        "groups",
+        "sessions",
+        "homework",
+        "materials",
+        "video-lessons",
+        "platform-builder",
+        "quizzes",
+        "online-quizzes",
+        "paper-exams",
+        "calendar",
+        "assistants",
+        "reports",
+        "risk-watchlist",
+        "billing",
+        "settings",
+        "whatsapp",
+        "announcements",
+        "support",
+        "activity-logs",
+        "student-cards",
+      ]) {
+        const result = await page.evaluate(async (route) => {
+          const { setLocale } = await import("/src/i18n/index.js");
+          setLocale("en");
+          const app = centrlyApp;
+          window.__CENTRLY_DELEGATED_REQUEST__ = async () => ({});
+          app.currentRoute = route;
+          app.routeLoadingState[route] = false;
+          app.dataLoadedState[route] = true;
+          document.getElementById("mainContent").innerHTML =
+            app.getContentHtml(route);
+          return document
+            .getElementById("mainContent")
+            .innerText.split("\n")
+            .map((s) => s.trim())
+            .filter((s) => /[ء-ي]/.test(s));
+        }, route);
+        if (result.length) residual[route] = result;
+      }
+      assert.deepEqual(
+        residual,
+        {},
+        "Every fixture route must render English system text",
+      );
+      await page.evaluate(async () => {
+        const { setLocale, html } = await import("/src/i18n/index.js");
+        setLocale("ar");
+        centrlyApp.currentRoute = "materials";
+        centrlyApp.renderApp(true);
+        centrlyApp.showModal(
+          "إضافة مذكرة تعليمية أو شرح جديد",
+          html`<label for="draft">عنوان المذكرة</label
+            ><input id="draft" placeholder="اسم الطالب" /><input
+              id="attachment"
+              type="file"
+            />
+            <p id="customerContent">${"اسم عربي خاص بالطالب"}</p>`,
+        );
+        document.getElementById("draft").value = "مسودة الطالب";
+      });
+      await page.locator("#attachment").setInputFiles({
+        name: "draft.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("fixture"),
+      });
+      for (const locale of ["en", "ar", "en"]) {
+        await page
+          .locator('[data-centrly-language="' + locale + '"]')
+          .first()
+          .dispatchEvent("click");
+        assert.equal(await page.locator("#draft").inputValue(), "مسودة الطالب");
+        assert.equal(
+          await page.locator("#customerContent").textContent(),
+          "اسم عربي خاص بالطالب",
+        );
+        assert.equal(
+          await page
+            .locator("#attachment")
+            .evaluate((input) => input.files[0].name),
+          "draft.pdf",
+        );
+        assert.equal(
+          await page.locator("#draft").getAttribute("placeholder"),
+          locale === "en" ? "Student name" : "اسم الطالب",
+        );
+        assert.match(
+          await page.locator("#centrlyModalTitle").textContent(),
+          locale === "en" ? /Add study material/ : /إضافة مذكرة/,
+        );
+        assert.equal(
+          await page.locator("html").getAttribute("dir"),
+          locale === "en" ? "ltr" : "rtl",
+        );
+      }
+      await page.evaluate(() => centrlyApp.closeModal());
+      const portalResidual = await page.evaluate(async () => {
+        const { setLocale } = await import("/src/i18n/index.js");
+        setLocale("en");
+        const { renderBasicStudentPortal } = await import(
+          "/src/components/BasicStudentPortalView.js"
+        );
+        const { renderParentPortalView } = await import(
+          "/src/components/ParentPortalView.js"
+        );
+        const data = {
+          student: {
+            name: "Fixture student",
+            teacher_name: "Fixture teacher",
+            group_name: "Group",
+            subject_name: "Physics",
+          },
+          summary: {
+            total_sessions: 4,
+            attended_count: 3,
+            absent_count: 1,
+            attendance_rate: "75%",
+            quiz_average_percentage: 60,
+            student_rank: 2,
+            group_size: 30,
+          },
+          sessions: [
+            {
+              session_number: 1,
+              attended: true,
+              homework_status: "done",
+              session_date: "2026-11-30",
+            },
+          ],
+          quizzes: [{ title: "Test", score: 6, max_score: 10 }],
+          materials: [
+            {
+              title: "Homework",
+              type: "homework",
+              submission_status: "approved",
+            },
+            { title: "Notes", type: "pdf" },
+          ],
+        };
+        const residual = {};
+        for (const [name, render] of [
+          ["student", renderBasicStudentPortal],
+          ["parent", renderParentPortalView],
+        ]) {
+          for (const tab of name === "student"
+            ? [
+                "dashboard",
+                "attendance",
+                "grades",
+                "homework",
+                "materials",
+                "card",
+              ]
+            : ["attendance", "quizzes", "homework"]) {
+            document.getElementById("app").innerHTML = render(data, tab);
+            const lines = document.body.innerText
+              .split("\n")
+              .filter((line) => /[ء-ي]/.test(line));
+            if (lines.length) residual[name + "-" + tab] = lines;
+          }
+        }
+        return residual;
+      });
+      assert.deepEqual(
+        portalResidual,
+        {},
+        "Portal system text must follow English",
+      );
+      assert.deepEqual(errors, []);
+      results.push({ engine, passed: true });
+    } finally {
+      await browser.close();
+    }
+  }
+  console.log(JSON.stringify(results));
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

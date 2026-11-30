@@ -1,6 +1,7 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Risk & Watchlist Component (DEV-62)
@@ -22,7 +23,7 @@ export function renderRiskWatchlistView(data = {}) {
   const safeCount = Math.max(0, totalEnrolled - allStudents.length);
   const healthRate = totalEnrolled > 0 ? Math.round((safeCount / totalEnrolled) * 100) : 100;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Banner & Header -->
@@ -39,7 +40,7 @@ export function renderRiskWatchlistView(data = {}) {
           </div>
 
           <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            ${groups.length > 0 ? `
+            ${groups.length > 0 ? html`
               <select class="form-input" style="width: auto; min-width: 170px; padding: 0.4rem 0.75rem; font-size: 0.825rem; font-weight: 600;" onchange="window.centrlyApp.filterRiskWatchlistGroup(this.value)">
                 <option value="all" ${selectedGroupId === 'all' ? 'selected' : ''}>جميع المجموعات (${escapeHtml(totalEnrolled)} طالب)</option>
                 ${groups.map(g => `
@@ -114,7 +115,7 @@ export function renderRiskWatchlistView(data = {}) {
               </tr>
             </thead>
             <tbody>
-              ${students.length > 0 ? students.map(s => `
+              ${students.length > 0 ? students.map(s => html`
                 <tr>
                   <td style="font-family: monospace; font-weight: 700;">${escapeHtml(s.code || s.student_code || '—')}</td>
                   <td style="font-weight: 700;">${escapeHtml(s.name || s.student_name)}</td>
@@ -139,7 +140,7 @@ export function renderRiskWatchlistView(data = {}) {
                     </button>
                   </td>
                 </tr>
-              `).join('') : `
+              `).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 3rem 1.5rem; color: var(--centrly-text);">
                     <div style="width: 56px; height: 56px; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem;">

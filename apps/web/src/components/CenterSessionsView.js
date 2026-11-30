@@ -1,5 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Center Multi-Sessions & Smart Gate Component
@@ -14,7 +15,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
   const upcomingSessions = state.upcomingSessions || [];
   const scanResult = state.scanResult || null;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title Header -->
@@ -92,14 +93,14 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
                 <div style="font-weight: 800; font-size: 1.05rem; color: ${scanResult.success ? '#6ee7b7' : '#fca5a5'};">
                   ${escapeHtml(scanResult.message || (scanResult.success ? 'تم رصد الحضور بنجاح' : 'تعذر التعرف على الطالب'))}
                 </div>
-                ${scanResult.student ? `
+                ${scanResult.student ? html`
                   <div style="font-size: 0.825rem; color: #e2e8f0; margin-top: 0.2rem;">
                     الطالب: <b>${escapeHtml(scanResult.student.name)}</b> • كود: ${escapeHtml(scanResult.student.student_code || scanResult.student.code || '—')}
                   </div>
                 ` : ''}
               </div>
             </div>
-            ${scanResult.session ? `
+            ${scanResult.session ? html`
               <div style="background: rgba(255,255,255,0.1); padding: 0.4rem 0.85rem; border-radius: 6px; text-align: left;">
                 <div style="font-size: 0.75rem; color: #93c5fd;">القاعة: <b>${escapeHtml(scanResult.session.room_name || 'قاعة السنتر')}</b></div>
                 <div style="font-size: 0.75rem; color: #fde047;">المدرس: <b>${escapeHtml(scanResult.session.teacher_name || 'المعلم')}</b></div>
@@ -130,7 +131,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
               const teacherName = s.teacher_name || s.teachers?.name || 'مدرس المادة';
               const roomName = s.room_name || s.rooms?.name || 'القاعة الرئيسية';
 
-              return `
+              return html`
                 <div class="card" style="margin: 0; border-top: 4px solid var(--centrly-success); background: #fff;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                     <div>
@@ -174,7 +175,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
               `;
             }).join('')}
           </div>
-        ` : `
+        ` : html`
           <div class="card" style="margin: 0; text-align: center; padding: 2.5rem 1rem;">
             <div style="color: var(--centrly-text); margin-bottom: 0.5rem;">${getIcon('sessions', 40)}</div>
             <div style="font-weight: 700; color: var(--centrly-ink); font-size: 1rem;">لا توجد حصص قيد التشغيل حالياً</div>
@@ -215,7 +216,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
                 const teacher = teachers.find(t => t.id === s.teacher_id) || { name: s.teacher_name || 'مدرس المادة' };
                 const room = rooms.find(r => r.id === s.room_id) || { name: s.room_name || 'القاعة الرئيسية' };
 
-                return `
+                return html`
                   <tr>
                     <td style="font-weight: 700; color: var(--centrly-ink);">${escapeHtml(s.name || s.group_name)}</td>
                     <td style="font-weight: 600; color: var(--centrly-blue-800);">${escapeHtml(teacher.name)}</td>
@@ -235,7 +236,7 @@ export function renderCenterSessionsView(state = {}, groups = [], rooms = [], te
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا توجد حصص مجدولة لاحقاً. يمكنك إضافة مجاميع جديدة من صفحة المجاميع والقاعات.

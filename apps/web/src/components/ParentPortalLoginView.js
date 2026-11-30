@@ -1,4 +1,5 @@
-import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.41';
 const BRAND_KEY='centrly_parent_public_brand_v1';
 export function getParentBranding() {
   try { const record=JSON.parse(localStorage.getItem(BRAND_KEY)),scope=new URLSearchParams(location.search).get('teacher') || null;return record?.origin===location.origin && (record.teacher || null)===scope ? record.presentation : null; } catch { return null; }
@@ -14,7 +15,7 @@ export function renderParentPortalLogin(error='',presentation=null,family=false)
   presentation=null; // Parent entry is identical for Basic and Pro.
   const colors={emerald:'#065f46',red:'#991b1b',purple:'#581c87'};
   const color=/^#[0-9a-f]{6}$/i.test(presentation?.custom_primary_color || '')?presentation.custom_primary_color:colors[presentation?.theme_preset] || '#0f172a';
-  return `<style>
+  return html`<style>
   .parent-login{box-sizing:border-box;min-height:100dvh;background:#f6f8fb;padding:32px 16px max(24px,env(safe-area-inset-bottom));font-family:inherit;font-size:16px;line-height:1.8;color:#0f172a;direction:rtl;display:grid;align-content:center}.parent-login *{box-sizing:border-box}.parent-login-card{width:100%;max-width:440px;margin:auto;padding:28px 24px;border:1px solid #e2e8f0;border-top:4px solid ${color};border-radius:24px;background:#fff;box-shadow:0 12px 40px #0f172a05}.parent-login h1{font-size:25px;line-height:1.5;margin:8px 0}.parent-login p{color:#475569;margin:8px 0 24px;font-size:15px}.parent-login label{display:block;margin:20px 0 8px;font-weight:700}.parent-login input{font:inherit;font-size:16px;min-height:52px;padding:12px 14px;width:100%;border:1px solid #cbd5e1;border-radius:14px;min-width:0;color:#0f172a;background:#fff}.parent-login button{font:inherit;min-height:48px;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px;cursor:pointer;touch-action:manipulation}.parent-login input:focus-visible,.parent-login button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.parent-login-password{display:flex;gap:8px}.parent-login-password input{flex:1;width:0}.parent-login #portalSubmitBtn{width:100%;margin-top:24px;background:#0f172a;color:#fff;border-color:#0f172a;font-weight:700}.parent-login button:disabled{opacity:.6;cursor:wait}.parent-login-alert{padding:12px;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:15px}.parent-login-alert[hidden]{display:none}.parent-login small{display:block;color:#475569;font-size:13px;line-height:1.8}.parent-login footer{text-align:center;margin-top:24px;font-size:13px;color:#475569}.parent-login h1,.parent-login small{overflow-wrap:anywhere}
   </style><main class="parent-login"><section class="parent-login-card" aria-labelledby="parent-login-title"><small>بوابة ولي الأمر</small><h1 id="parent-login-title"><span id="parent-login-brand">${esc(presentation?.display_title || 'سنترلي')}</span></h1><p>اطمّن على الحضور والدرجات وتسليم الواجبات.</p>
   <div id="portalLoginAlert" class="parent-login-alert" role="alert" tabindex="-1" ${error?'':'hidden'}>${esc(error)}</div>

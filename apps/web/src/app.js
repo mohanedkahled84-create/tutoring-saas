@@ -1,24 +1,25 @@
-import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.40';
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.40';
-import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.40';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.40';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.40';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.40";
-import { authService } from './services/auth.js?v=9.99.40';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.40';
-import { renderSidebar } from './components/Sidebar.js?v=9.99.40';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.40';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.40';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.40';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.40';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.40';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.40';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.40';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.40';
-import { getIcon } from './utils/icons.js?v=9.99.40';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.40';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.40';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.40';
+import {t as uiText,html,markup,renderSystemText} from './i18n/index.js?v=9.99.41';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.41';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.41';
+import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.41';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.41';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.41';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.41";
+import { authService } from './services/auth.js?v=9.99.41';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.41';
+import { renderSidebar } from './components/Sidebar.js?v=9.99.41';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.41';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.41';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.41';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.41';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.41';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.41';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.41';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.41';
+import { getIcon } from './utils/icons.js?v=9.99.41';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.41';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.41';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.41';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -155,7 +156,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.40').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.41').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         registerAdminWorkspaceActions(this);
@@ -171,7 +172,7 @@ export class CentrlyApp {
   renderWorkspaceLoadError() {
     window.__centrlyLoaded = true;
     const target = this.getAppEl();
-    if (target) target.innerHTML = `<main dir="rtl" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--centrly-surface)">
+    if (target) target.innerHTML = html`<main dir="rtl" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--centrly-surface)">
       <section class="card" role="alert" style="max-width:440px;width:100%;padding:2rem;box-shadow:var(--shadow-lg)">
         <h1 style="font-size:1.5rem">تعذر تحميل الصفحة</h1>
         <p>تأكد من الاتصال بالإنترنت، ثم اضغط إعادة المحاولة.</p>
@@ -600,7 +601,7 @@ export class CentrlyApp {
 
     // Offline / Online network listeners for resilient attendance recording
     window.addEventListener('online', () => {
-      this.showToast('عادت شبكة الإنترنت! جاري مزامنة الحضور المسجل مع السيرفر...', 'info');
+      this.showToast(uiText('عادت شبكة الإنترنت! جاري مزامنة الحضور المسجل مع السيرفر...'), 'info');
       if (typeof this.flushOfflineAttendanceQueue === 'function') this.flushOfflineAttendanceQueue();
       if (this.sessionState?.id && this.sessionState.status === 'in_progress') {
         this.pollLiveSessionUpdates();
@@ -611,7 +612,7 @@ export class CentrlyApp {
     });
 
     window.addEventListener('offline', () => {
-      this.showToast('انقطع اتصال الإنترنت. تم تفعيل وضع عدم الاتصال (Offline Mode) تلقائياً، يمكنك الاستمرار في رصد الحضور وسيتم حفظه بأمان.', 'warning');
+      this.showToast(uiText('انقطع اتصال الإنترنت. تم تفعيل وضع عدم الاتصال (Offline Mode) تلقائياً، يمكنك الاستمرار في رصد الحضور وسيتم حفظه بأمان.'), 'warning');
       if (this.currentRoute === 'sessions') {
         this.renderMainContent();
       }
@@ -1139,7 +1140,7 @@ export class CentrlyApp {
 
   async navigate(route) {
     if (this.delegation && !this.delegation.canNavigate(route)) {
-      this.showToast('هذه الصفحة غير متاحة ضمن صلاحياتك', 'warning');
+      this.showToast(uiText('هذه الصفحة غير متاحة ضمن صلاحياتك'), 'warning');
       return;
     }
     unlockAudio();
@@ -1239,7 +1240,7 @@ export class CentrlyApp {
       this.dashboardData.actionSummaryError=false;
     } catch {
       this.dashboardData.actionSummaryError=true;
-      this.showToast('تعذر تحميل الإجراءات المطلوبة؛ حاول مجددًا', 'warning');
+      this.showToast(uiText('تعذر تحميل الإجراءات المطلوبة؛ حاول مجددًا'), 'warning');
     } finally {
       this.actionSummaryLoading=false;
       this.renderMainContent();
@@ -1291,7 +1292,7 @@ export class CentrlyApp {
           } catch (err) {
             console.warn('admin-dashboard load error', err);
             if (err?.status === 401) {
-              this.showToast('انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.', 'warning');
+              this.showToast(uiText('انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.'), 'warning');
               authService.clearSession();
               this.renderAuth('login');
               return;
@@ -2176,7 +2177,7 @@ export class CentrlyApp {
   }
 
   getContentHtml(route) {
-    if (this.delegation && !this.delegation.canNavigate(route)) return '<section class="card"><h1>هذه الصفحة غير متاحة ضمن صلاحياتك</h1></section>';
+    if (this.delegation && !this.delegation.canNavigate(route)) return markup('<section class="card"><h1>هذه الصفحة غير متاحة ضمن صلاحياتك</h1></section>');
     // Decide the final view only after the route request settles, including access checks.
     const isRouteFetching = Boolean(this.routeLoadingState[route]);
     if (isRouteFetching) return this.renderRouteLoading(route);
@@ -2187,7 +2188,7 @@ export class CentrlyApp {
       const en=getLocale()==='en';
       return `<section class="card plan-feature-preview" dir="${en?'ltr':'rtl'}" style="padding:clamp(16px,3vw,28px);display:grid;gap:1.15rem;min-width:0;border-radius:20px">
         <style>.plan-feature-preview>div{min-width:0}.plan-feature-preview h1{font-size:clamp(22px,3vw,28px);line-height:1.5;margin:12px 0 8px}.plan-feature-preview>div>p{font-size:14px;line-height:1.9;margin:0;color:#52617a}.plan-feature-preview>.btn{min-height:48px!important;border-radius:12px}@media(max-width:600px){.plan-feature-preview>.btn{width:100%!important}.plan-feature-preview .ppv-login-nav{gap:8px}.plan-feature-preview .ppv-url{font-size:11px}}</style>
-        <div><span class="badge">Pro</span><h1>${platform?(en?'Your teaching platform':'منصتك التعليمية'):(en?'Lesson videos':'فيديوهات الشرح والحل')}</h1><p>${en?'Available with Pro or Max. Upgrade to activate this feature.':'الميزة متاحة في باقتي <bdi dir="ltr">Pro</bdi> و <bdi dir="ltr">Max</bdi>. فعّلها بترقية اشتراكك.'}</p></div>
+        <div><span class="badge">Pro</span><h1>${platform?(en?'Your teaching platform':'منصتك التعليمية'):(en?'Lesson videos':'فيديوهات الشرح والحل')}</h1><p>${en?'Available with Pro or Max. Upgrade to activate this feature.':markup('الميزة متاحة في باقتي <bdi dir="ltr">Pro</bdi> و <bdi dir="ltr">Max</bdi>. فعّلها بترقية اشتراكك.')}</p></div>
         ${platform?renderTeacherPlatformPreview(en):renderVideoLessonsPreview(en)}
         ${this.delegation?`<p>${en?'Ask the teacher to update the subscription.':'راجع المدرس لتعديل الاشتراك.'}</p>`:`<button type="button" class="btn btn-primary" style="min-height:44px;width:fit-content" onclick="window.centrlyApp.navigate('billing')">${en?'View plans':'عرض الباقات'}</button>`}
       </section>`;
@@ -2206,11 +2207,11 @@ export class CentrlyApp {
           <p style="color: var(--centrly-text); font-size: 0.9rem; margin: 0 0 1.25rem 0; line-height: 1.6;">
             ${escapeHtml(this.routeErrors[route])}
           </p>
-          ${this.commercialRouteBlocks?.[route] ? this.delegation ? '<p>راجع المدرس لتعديل الاشتراك.</p>' : `<button class="btn btn-primary" style="min-height:44px" onclick="window.centrlyApp.navigate('billing')">مراجعة الاشتراك والباقات</button>` : isAuthErr ? `
+          ${this.commercialRouteBlocks?.[route] ? this.delegation ? markup('<p>راجع المدرس لتعديل الاشتراك.</p>') : html`<button class="btn btn-primary" style="min-height:44px" onclick="window.centrlyApp.navigate('billing')">مراجعة الاشتراك والباقات</button>` : isAuthErr ? html`
             <button class="btn btn-primary btn-sm" onclick="window.centrlyApp.renderAuth('login')" style="font-weight: 700; padding: 0.5rem 1.5rem;">
               <span>تسجيل الدخول مجدداً</span>
             </button>
-          ` : `
+          ` : html`
             <button class="btn btn-secondary btn-sm" onclick="window.centrlyApp.retryRoute('${route}')" style="font-weight: 700;">
               ${getIcon('refresh', 14)} <span>إعادة المحاولة</span>
             </button>
@@ -2395,7 +2396,7 @@ export class CentrlyApp {
     modalEl.innerHTML = `
       <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="centrlyModalTitle" dir="${getLocale()==='en'?'ltr':'rtl'}"${customMaxWidth ? ` style="max-width: ${customMaxWidth};"` : ''}>
         <div class="modal-header">
-          <h3 id="centrlyModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--centrly-ink);">${title}</h3>
+          <h3 id="centrlyModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--centrly-ink);">${renderSystemText(title)}</h3>
           <button type="button" aria-label="${getLocale()==='en'?'Close':'إغلاق'}" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.closeModal()" style="min-width:44px;min-height:44px;padding: 0.35rem 0.55rem; border: none; cursor: pointer; display: flex; align-items: center;justify-content:center;">${getIcon('close', 16, '#64748b')}</button>
         </div>
         <div class="modal-body" style="font-size: 0.9rem; line-height: 1.6;">
@@ -2708,7 +2709,7 @@ export class CentrlyApp {
     const appEl = this.getAppEl();
     if (!appEl) return;
 
-    appEl.innerHTML = `
+    appEl.innerHTML = html`
       <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f8fafc; padding: 1.5rem; font-family: 'Cairo', system-ui, -apple-system, sans-serif; direction: rtl;">
         <div style="max-width: 460px; width: 100%; background: #ffffff; border-radius: 1.25rem; padding: 2.25rem 2rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03); border: 1px solid #e2e8f0; position: relative;">
           
@@ -2762,7 +2763,7 @@ export class CentrlyApp {
       onVerified: async () => {
         const cacheKey = 'centrly_phone_verified_' + this.user.id;
         localStorage.setItem(cacheKey, 'true');
-        this.showToast('تم تأكيد رقم الموبايل بنجاح!', 'success');
+        this.showToast(uiText('تم تأكيد رقم الموبايل بنجاح!'), 'success');
         setTimeout(() => {
           this.init();
         }, 500);
@@ -2775,7 +2776,7 @@ export class CentrlyApp {
     const input = document.getElementById('mandatoryNewPhoneInput');
     const raw = normalizeDigits(input?.value || '').replace(/[\s()-]/g, '');
     if (!/^01[0125]\d{8}$/.test(raw)) {
-      this.showToast('يرجى كتابة رقم موبايل مصري صحيح يبدأ بـ 01', 'warning');
+      this.showToast(uiText('يرجى كتابة رقم موبايل مصري صحيح يبدأ بـ 01'), 'warning');
       return;
     }
     try {
@@ -2794,7 +2795,7 @@ export class CentrlyApp {
             authService.setUser(this.user);
             const cacheKey = 'centrly_phone_verified_' + this.user.id;
             localStorage.setItem(cacheKey, 'true');
-            this.showToast('تم تأكيد وتحديث رقم الموبايل بنجاح!', 'success');
+            this.showToast(uiText('تم تأكيد وتحديث رقم الموبايل بنجاح!'), 'success');
             setTimeout(() => this.init(), 500);
           }
         });

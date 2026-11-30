@@ -1,6 +1,8 @@
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { playBeep, unlockAudio } from '../utils/beepAudio.js?v=9.99.41';
 
 /**
  * Camera Scanner & Audio Feedback Suite (DEV-SCAN)
@@ -29,7 +31,7 @@ export function registerCameraScannerActions(app) {
       ? 'بوابة استقبال السنتر (توجيه وحضور عام)' 
       : 'تسجيل حضور الحصة الجارية';
 
-    const modalHtml = `
+    const modalHtml = html`
       <div id="cameraScannerModal" class="modal-overlay" style="display: flex; position: fixed; inset: 0; background: rgba(15,23,42,0.75); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 9999; padding: 0.75rem;" dir="rtl">
         <div class="card" style="width: 100%; max-width: 480px; margin: 0; padding: 1.1rem; border-radius: 16px; background: #ffffff; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3); font-family: 'Cairo', sans-serif; max-height: calc(100dvh - 1.5rem); overflow-y: auto;">
           
@@ -157,7 +159,7 @@ export function registerCameraScannerActions(app) {
     const cancelled = () => this._cameraStartRequest !== requestId || !viewport.isConnected;
     if (typeof Html5Qrcode === 'undefined') {
       if (viewport) {
-        viewport.innerHTML = `
+        viewport.innerHTML = html`
           <div style="color: #cbd5e1; padding: 3rem 1rem; text-align: center; font-size: 0.9rem;">
             جارٍ تجهيز الكاميرا ومكتبة المسح...
           </div>
@@ -169,7 +171,7 @@ export function registerCameraScannerActions(app) {
 
     if (typeof Html5Qrcode === 'undefined') {
       if (viewport) {
-        viewport.innerHTML = `
+        viewport.innerHTML = html`
           <div style="color: #f87171; padding: 2.5rem 1rem; text-align: center; font-size: 0.88rem; line-height: 1.6;">
             <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('alertTriangle', 32, '#ef4444')}</div>
             <strong>تعذر تحميل قارئ الباركود:</strong><br>
@@ -364,7 +366,7 @@ export function registerCameraScannerActions(app) {
     } catch (err) {
       const viewport = document.getElementById('centrlyCameraViewport');
       if (viewport) {
-        viewport.innerHTML = `
+        viewport.innerHTML = html`
           <div style="color: #f87171; padding: 2.5rem 1rem; text-align: center; font-size: 0.88rem; line-height: 1.6;">
             <div style="display: flex; justify-content: center; margin-bottom: 0.5rem;">${getIcon('alertTriangle', 32, '#ef4444')}</div>
             <strong>تعذر فتح الكاميرا:</strong><br>
@@ -410,7 +412,7 @@ export function registerCameraScannerActions(app) {
           btn.style.color = targetZoom > 1.05 ? '#1d4ed8' : '';
         }
       } else {
-        this.showToast('الكاميرا لا تدعم الزووم الرقمي من المتصفح', 'info');
+        this.showToast(uiText('الكاميرا لا تدعم الزووم الرقمي من المتصفح'), 'info');
       }
     } catch (err) {
       console.warn('Zoom failed:', err);
@@ -436,7 +438,7 @@ export function registerCameraScannerActions(app) {
       }
     } catch (err) {
       this._cameraTorchOn = false;
-      this.showToast('الفلاش غير مدعوم على هذه الكاميرا أو وضع الكاميرا الحالي', 'info');
+      this.showToast(uiText('الفلاش غير مدعوم على هذه الكاميرا أو وضع الكاميرا الحالي'), 'info');
     }
   }
 
@@ -467,13 +469,13 @@ export function registerCameraScannerActions(app) {
     const originalContent = snapBtn ? snapBtn.innerHTML : '';
     if (snapBtn) {
       snapBtn.disabled = true;
-      snapBtn.innerHTML = `${getIcon('refresh', 13, '#fff')} <span>جارٍ الفحص...</span>`;
+      snapBtn.innerHTML = html`${getIcon('refresh', 13, '#fff')} <span>جارٍ الفحص...</span>`;
     }
     if (feedback) {
       feedback.style.display = 'block';
       feedback.style.background = '#3b82f6';
       feedback.style.color = '#fff';
-      feedback.innerHTML = `<span>جارٍ تحليل صورة الكارت بأعلى دقة...</span>`;
+      feedback.innerHTML = html`<span>جارٍ تحليل صورة الكارت بأعلى دقة...</span>`;
     }
 
     try {
@@ -554,7 +556,7 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#f59e0b';
         feedback.style.color = '#1e293b';
-        feedback.innerHTML = `<span>لم يتم رصد كود واضح. قرّب الكاميرا بمسافة 15-20 سم واضغط "مسح فوري" مرة أخرى.</span>`;
+        feedback.innerHTML = html`<span>لم يتم رصد كود واضح. قرّب الكاميرا بمسافة 15-20 سم واضغط "مسح فوري" مرة أخرى.</span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 2600);
       }
     } catch (err) {
@@ -562,13 +564,13 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#ef4444';
         feedback.style.color = '#fff';
-        feedback.innerHTML = `<span>خطأ في الالتقاط: ${escapeHtml(err.message || 'تعذر القراءة')}</span>`;
+        feedback.innerHTML = html`<span>خطأ في الالتقاط: ${escapeHtml(err.message || 'تعذر القراءة')}</span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 2600);
       }
     } finally {
       if (snapBtn) {
         snapBtn.disabled = false;
-        snapBtn.innerHTML = originalContent || `${getIcon('camera', 13, '#fff')} <span>مسح فوري</span>`;
+        snapBtn.innerHTML = originalContent || html`${getIcon('camera', 13, '#fff')} <span>مسح فوري</span>`;
       }
     }
   }
@@ -580,7 +582,7 @@ export function registerCameraScannerActions(app) {
       feedback.style.display = 'block';
       feedback.style.background = '#3b82f6';
       feedback.style.color = '#fff';
-      feedback.innerHTML = `<span>جارٍ تحليل صورة الكارت...</span>`;
+      feedback.innerHTML = html`<span>جارٍ تحليل صورة الكارت...</span>`;
     }
 
     try {
@@ -633,7 +635,7 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#ef4444';
         feedback.style.color = '#fff';
-        feedback.innerHTML = `<span>تعذر استخراج الباركود من الصورة. يرجى التأكد من وضوح الخطوط وجودة الإضاءة.</span>`;
+        feedback.innerHTML = html`<span>تعذر استخراج الباركود من الصورة. يرجى التأكد من وضوح الخطوط وجودة الإضاءة.</span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 3000);
       }
     } catch (err) {
@@ -642,7 +644,7 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#ef4444';
         feedback.style.color = '#fff';
-        feedback.innerHTML = `<span>تعذر قراءة الصورة: ${escapeHtml(err.message || 'تأكد من وضوح الباركود')}</span>`;
+        feedback.innerHTML = html`<span>تعذر قراءة الصورة: ${escapeHtml(err.message || 'تأكد من وضوح الباركود')}</span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 3000);
       }
     }
@@ -724,7 +726,7 @@ export function registerCameraScannerActions(app) {
           feedback.style.display = 'block';
           feedback.style.background = '#f59e0b';
           feedback.style.color = '#1e293b';
-          feedback.innerHTML = `<strong>تنبيه:</strong> الطالب (${escapeHtml(student.name)}) مسجل حضوره بالفعل مسبقاً!`;
+          feedback.innerHTML = html`<strong>تنبيه:</strong> الطالب (${escapeHtml(student.name)}) مسجل حضوره بالفعل مسبقاً!`;
           setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 2200);
         }
         return;
@@ -739,7 +741,7 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#10b981';
         feedback.style.color = '#fff';
-        feedback.innerHTML = `<span>${getIcon('check', 16, '#fff')}</span> <span>تم تسجيل: <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.code || student.student_code || cleanCode)})</span>`;
+        feedback.innerHTML = html`<span>${getIcon('check', 16, '#fff')}</span> <span>تم تسجيل: <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.code || student.student_code || cleanCode)})</span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 2200);
       }
     } else {
@@ -748,7 +750,7 @@ export function registerCameraScannerActions(app) {
         feedback.style.display = 'block';
         feedback.style.background = '#ef4444';
         feedback.style.color = '#fff';
-        feedback.innerHTML = `<span>${getIcon('close', 16, '#fff')}</span> <span>كود غير مسجل بالمنظومة: <strong>${escapeHtml(cleanCode)}</strong></span>`;
+        feedback.innerHTML = html`<span>${getIcon('close', 16, '#fff')}</span> <span>كود غير مسجل بالمنظومة: <strong>${escapeHtml(cleanCode)}</strong></span>`;
         setTimeout(() => { if (feedback) feedback.style.display = 'none'; }, 2500);
       }
     }
@@ -758,7 +760,7 @@ export function registerCameraScannerActions(app) {
     const existing = document.getElementById('scannerSetupModal');
     if (existing) existing.remove();
 
-    const modalHtml = `
+    const modalHtml = html`
       <div id="scannerSetupModal" class="modal-overlay" style="display: flex; position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 9999; padding: 1rem;" dir="rtl">
         <div class="card" style="width: 100%; max-width: 560px; margin: 0; padding: 1.5rem; border-radius: 16px; background: #ffffff; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); font-family: 'Cairo', sans-serif; max-height: 90vh; overflow-y: auto;">
           
@@ -837,7 +839,7 @@ export function registerCameraScannerActions(app) {
     this.playScanBeep('success');
     const resEl = document.getElementById('scannerTestLiveResult');
     if (resEl) {
-      resEl.innerHTML = `
+      resEl.innerHTML = html`
         <span style="color: #15803d;">${getIcon('check', 16, '#15803d')} تم استلام الكود بنجاح: <strong>${escapeHtml(code)}</strong> وبسرعة استجابة فائقة!</span>
       `;
     }

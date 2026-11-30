@@ -1,8 +1,10 @@
-import { request } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
 
 /**
  * Centrly Groups Management Component (DEV-89)
@@ -13,7 +15,7 @@ export function renderGroupsView(groups = [], user = {}, isLoading = false, hasL
   const isAssistant = user?.role === 'assistant';
   const groupList = groups || [];
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
       
       <!-- Top Action Bar (Swiss Minimalist) -->
@@ -99,24 +101,24 @@ export function renderGroupsView(groups = [], user = {}, isLoading = false, hasL
             } else if (g.billing_model === 'fixed_rent') {
               billingLabel = `إيجار قاعة: ${g.fixed_rent_amount || 0} ج.م / حصة`;
             } else {
-              billingLabel = `نسبة السنتر: ${g.center_cut_percentage ?? 20}%`;
+              billingLabel = message`نسبة السنتر: ${g.center_cut_percentage ?? 20}%`;
             }
 
             const scheduleDisplay = g.day_of_week && g.session_time 
               ? `${g.day_of_week} • ${g.session_time}` 
-              : (g.schedule || 'حسب جدول المواعيد');
+              : (g.schedule || t('حسب جدول المواعيد'));
 
-            return `
+            return html`
             <div class="card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between; border-right: ${g.is_section ? '4px solid #7c3aed' : (isNoCenter ? '4px solid #16a34a' : '4px solid var(--centrly-blue-700)')}; transition: transform 0.2s, box-shadow 0.2s;">
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                   <div>
                     <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--centrly-ink); margin: 0;">${escapeHtml(g.name)}</h3>
-                    ${g.is_section ? '<span class="badge" style="background:#ede9fe;color:#7c3aed;margin-top:0.35rem;display:inline-flex;align-items:center;gap:0.3rem;">قسم فرعي</span>' : ''}
+                    ${g.is_section ? markup('<span class="badge" style="background:#ede9fe;color:#7c3aed;margin-top:0.35rem;display:inline-flex;align-items:center;gap:0.3rem;">قسم فرعي</span>') : ''}
                   </div>
                   <span class="badge" style="display: inline-flex; align-items: center; gap: 0.35rem; ${isNoCenter ? 'background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;' : 'background: var(--centrly-blue-50); color: var(--centrly-blue-700); border: 1px solid var(--centrly-blue-200);'}">
                     ${getIcon('center', 14)}
-                    <span>${escapeHtml(g.centerName || g.center_name || (isNoCenter ? 'درس خاص / منزلي' : 'السنتر'))}</span>
+                    <span>${escapeHtml(g.centerName || g.center_name || (isNoCenter ? 'درس خاص / منزلي' : t('السنتر')))}</span>
                   </span>
                 </div>
 
@@ -133,22 +135,22 @@ export function renderGroupsView(groups = [], user = {}, isLoading = false, hasL
 
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="color: var(--centrly-blue-700); display: flex;">${getIcon('billing', 16)}</span>
-                    <span>سعر الحصة: ${isAssistant ? '<span class="badge badge-secondary">محجوب للمساعد</span>' : `<b style="color: var(--centrly-ink);">${escapeHtml(g.price ?? g.session_price ?? 0)} ج.م</b>`}</span>
+                    <span>سعر الحصة: ${isAssistant ? markup('<span class="badge badge-secondary">محجوب للمساعد</span>') : html`<b style="color: var(--centrly-ink);">${escapeHtml(g.price ?? g.session_price ?? 0)} ج.م</b>`}</span>
                   </div>
 
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="color: var(--centrly-blue-700); display: flex;">${getIcon('clock', 16)}</span>
-                    <span>تكرار الحصص: <b style="color: var(--centrly-ink);">${g.sessions_per_week || 1} ${g.sessions_per_week === 2 ? 'حصتان' : ((g.sessions_per_week || 1) > 2 ? `${g.sessions_per_week} حصص` : 'حصة')}/أسبوع (${(g.sessions_per_week || 1) * 4} حصص شهرياً)</b></span>
+                    <span>تكرار الحصص: <b style="color: var(--centrly-ink);">${g.sessions_per_week || 1} ${g.sessions_per_week === 2 ? 'حصتان' : ((g.sessions_per_week || 1) > 2 ? `${g.sessions_per_week} حصص` : t('حصة'))}/أسبوع (${(g.sessions_per_week || 1) * 4} حصص شهرياً)</b></span>
                   </div>
 
-                  ${g.teacher_name ? `
+                  ${g.teacher_name ? html`
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                       <span style="color: var(--centrly-blue-700); display: flex;">${getIcon('students', 16)}</span>
                       <span>المدرس: <b style="color: var(--centrly-ink);">${escapeHtml(g.teacher_name)}</b></span>
                     </div>
                   ` : ''}
 
-                  ${(g.room_name || g.room) ? `
+                  ${(g.room_name || g.room) ? html`
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                       <span style="color: var(--centrly-blue-700); display: flex;">${getIcon('rooms', 16)}</span>
                       <span>القاعة: <b style="color: var(--centrly-ink);">${escapeHtml(g.room_name || g.room)}</b></span>
@@ -158,7 +160,7 @@ export function renderGroupsView(groups = [], user = {}, isLoading = false, hasL
                   ${!isAssistant ? `
                     <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.775rem; background: ${isNoCenter ? '#f0fdf4' : '#f8fafc'}; padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px dashed ${isNoCenter ? '#bbf7d0' : 'var(--centrly-line)'};">
                       <span style="color: ${isNoCenter ? '#16a34a' : '#f59e0b'}; display: flex;">${getIcon('dotNeutral', 8)}</span>
-                      <span style="color: ${isNoCenter ? '#166534' : 'var(--centrly-ink)'}; font-weight: 600;">${isNoCenter ? 'نظام المحاسبة: بدون سنتر (صافي المعلم 100%)' : `نظام السنتر: ${escapeHtml(billingLabel)}`}</span>
+                      <span style="color: ${isNoCenter ? '#166534' : 'var(--centrly-ink)'}; font-weight: 600;">${isNoCenter ? 'نظام المحاسبة: بدون سنتر (صافي المعلم 100%)' : message`نظام السنتر: ${escapeHtml(billingLabel)}`}</span>
                     </div>
                   ` : ''}
                 </div>
@@ -214,7 +216,7 @@ export function renderGroupsView(groups = [], user = {}, isLoading = false, hasL
           `;
           }).join('')}
         </div>
-      ` : `
+      ` : html`
         <div class="card" style="margin: 0; text-align: center; padding: 3rem 1rem; color: var(--centrly-text);">
           <div style="display: flex; justify-content: center; margin-bottom: 0.75rem; color: var(--centrly-blue-700);">
             ${getIcon('groups', 48)}
@@ -232,16 +234,16 @@ export function registerGroupsActions(app) {
   app.openCreateGroupModal = function() {
     const isCenterOwner = this.user?.role === 'center_owner' || this.user?.account_type === 'center';
     const teacherOptions = (this.centerTeachers || []).map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${(t.subjects || []).join('، ') || 'عام'})</option>`).join('');
-    const roomOptions = (this.centerRooms || []).map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (سعة ${r.capacity || 0} طالب)</option>`).join('');
+    const roomOptions = (this.centerRooms || []).map(r => html`<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (سعة ${r.capacity || 0} طالب)</option>`).join('');
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="createGroupModalForm" onsubmit="window.centrlyApp.handleCreateGroup(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">اسم المجموعة *</label>
           <input type="text" id="newGroupName" class="form-input" placeholder="اسم المجموعة الدراسية" required>
         </div>
 
-        ${isCenterOwner ? `
+        ${isCenterOwner ? html`
           <div class="modal-form-grid">
             <div class="form-group">
               <label class="form-label" style="font-weight: 700;">المدرس المسؤول *</label>
@@ -258,7 +260,7 @@ export function registerGroupsActions(app) {
               </select>
             </div>
           </div>
-        ` : `
+        ` : html`
           <div class="modal-form-grid">
             <div class="form-group">
               <label class="form-label" style="font-weight: 700;">مكان الحصة / المقر (اختياري)</label>
@@ -412,13 +414,13 @@ export function registerGroupsActions(app) {
         <div id="createGroupFeedback" style="display: none; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; margin-top: 0.5rem;"></div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="createGroupModalForm" id="btnSaveGroup" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('add', 16)} <span>إنشاء المجموعة</span>
       </button>
     `;
-    this.showModal('إنشاء مجموعة جديدة', bodyHtml, footerHtml);
+    this.showModal(uiText('إنشاء مجموعة جديدة'), bodyHtml, footerHtml);
   }
 
   app.onBillingModelChange = function(model) {
@@ -450,7 +452,7 @@ export function registerGroupsActions(app) {
   app.openEditGroupModal = function(groupId) {
     const group = (this.groups || []).find(g => g.id === groupId);
     if (!group) {
-      this.showToast('لم يتم العثور على بيانات المجموعة المحددة', 'danger');
+      this.showToast(uiText('لم يتم العثور على بيانات المجموعة المحددة'), 'danger');
       return;
     }
 
@@ -460,7 +462,7 @@ export function registerGroupsActions(app) {
         ${escapeHtml(t.name)} (${(t.subjects || []).join('، ') || 'عام'})
       </option>
     `).join('');
-    const roomOptions = (this.centerRooms || []).map(r => `
+    const roomOptions = (this.centerRooms || []).map(r => html`
       <option value="${escapeHtml(r.id)}" ${r.id === group.room_id ? 'selected' : ''}>
         ${escapeHtml(r.name)} (سعة ${r.capacity || 0} طالب)
       </option>
@@ -500,14 +502,14 @@ export function registerGroupsActions(app) {
 
     const currentModel = group.billing_model || 'percentage';
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="editGroupModalForm" onsubmit="window.centrlyApp.saveGroupEdit(event, '${escapeHtml(groupId)}')">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">اسم المجموعة *</label>
           <input type="text" id="editGroupName" class="form-input" value="${escapeHtml(group.name || '')}" required>
         </div>
 
-        ${isCenterOwner ? `
+        ${isCenterOwner ? html`
           <div class="modal-form-grid">
             <div class="form-group">
               <label class="form-label" style="font-weight: 700;">المدرس المسؤول *</label>
@@ -524,7 +526,7 @@ export function registerGroupsActions(app) {
               </select>
             </div>
           </div>
-        ` : `
+        ` : html`
           <div class="modal-form-grid">
             <div class="form-group">
               <label class="form-label" style="font-weight: 700;">مكان الحصة / المقر (اختياري)</label>
@@ -643,7 +645,7 @@ export function registerGroupsActions(app) {
       </form>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="editGroupModalForm" id="btnUpdateGroup" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('check', 16)} <span>حفظ التعديلات</span>

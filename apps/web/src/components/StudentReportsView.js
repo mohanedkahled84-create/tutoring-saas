@@ -1,8 +1,10 @@
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Teacher Reports & Monthly Performance View (DEV-89 & DEV-72)
@@ -129,12 +131,12 @@ export function renderStudentReportsView(
 
   const finalNetProfit = Math.max(0, totalGrossTeacherProfit - totalAssistantSalaries);
 
-  const displayRev = hideNumbers ? '••••••' : `${totalGrossRevenue.toLocaleString('ar-EG')} ج.م`;
-  const displayCenter = hideNumbers ? '••••••' : `${totalCenterCut.toLocaleString('ar-EG')} ج.م`;
-  const displayAssistants = hideNumbers ? '••••••' : `${totalAssistantSalaries.toLocaleString('ar-EG')} ج.م`;
-  const displayNet = hideNumbers ? '••••••' : `${finalNetProfit.toLocaleString('ar-EG')} ج.م`;
+  const displayRev = hideNumbers ? '••••••' : `${totalGrossRevenue.toLocaleString(formatLocale())} ج.م`;
+  const displayCenter = hideNumbers ? '••••••' : `${totalCenterCut.toLocaleString(formatLocale())} ج.م`;
+  const displayAssistants = hideNumbers ? '••••••' : `${totalAssistantSalaries.toLocaleString(formatLocale())} ج.م`;
+  const displayNet = hideNumbers ? '••••••' : `${finalNetProfit.toLocaleString(formatLocale())} ج.م`;
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Sub-Navigation Tabs: Academic vs Financial -->
@@ -159,7 +161,7 @@ export function renderStudentReportsView(
             </button>
           </div>
 
-          ${activeTab === 'financial' ? `
+          ${activeTab === 'financial' ? html`
             <div style="display: flex; align-items: center; gap: 0.5rem;">
 
                 <button class="btn btn-secondary btn-sm" onclick="window.centrlyApp.toggleHideFinancialNumbers()" style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem;">
@@ -172,7 +174,7 @@ export function renderStudentReportsView(
                 <span>طباعة التقرير</span>
               </button>
             </div>
-          ` : `
+          ` : html`
             <button
               class="btn btn-secondary btn-sm"
               onclick="window.centrlyApp.loadRouteData('reports')"
@@ -186,7 +188,7 @@ export function renderStudentReportsView(
         </div>
       </div>
 
-      ${activeTab === 'financial' ? `
+      ${activeTab === 'financial' ? html`
           <!-- FINANCIAL TAB CONTENT -->
 
           <!-- Period Selector Banner (Swiss Minimalist) -->
@@ -199,7 +201,7 @@ export function renderStudentReportsView(
                     التقرير المالي الشامل للمعلم
                   </h2>
                   <span style="font-size: 0.72rem; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 1px 6px; border-radius: 4px; font-weight: 600;">
-                    شهر ${monthNames[currentMonth - 1]} ${currentYear}
+                    شهر ${t(monthNames[currentMonth - 1])} ${currentYear}
                   </span>
                 </div>
                 <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: #64748b;">
@@ -217,7 +219,7 @@ export function renderStudentReportsView(
                     onchange="window.centrlyApp.handleReportsPeriodChange(this.value, document.getElementById('reportsYearSelect').value)"
                   >
                     ${monthNames.map((name, i) => `
-                      <option value="${i + 1}" ${i + 1 === currentMonth ? "selected" : ""}>${name}</option>
+                      <option value="${i + 1}" ${i + 1 === currentMonth ? "selected" : ""}>${t(name)}</option>
                     `).join("")}
                   </select>
                 </div>
@@ -320,12 +322,12 @@ export function renderStudentReportsView(
                 </thead>
                 <tbody>
                   ${processedGroups.length > 0 ? processedGroups.map(g => {
-                    const pGross = hideNumbers ? '••••••' : `${g.monthlyGross.toLocaleString('ar-EG')} ج.م`;
-                    const pCenter = hideNumbers ? '••••••' : `${g.centerCut.toLocaleString('ar-EG')} ج.م`;
-                    const pTeacher = hideNumbers ? '••••••' : `${g.netProfit.toLocaleString('ar-EG')} ج.م`;
+                    const pGross = hideNumbers ? '••••••' : `${g.monthlyGross.toLocaleString(formatLocale())} ج.م`;
+                    const pCenter = hideNumbers ? '••••••' : `${g.centerCut.toLocaleString(formatLocale())} ج.م`;
+                    const pTeacher = hideNumbers ? '••••••' : `${g.netProfit.toLocaleString(formatLocale())} ج.م`;
                     const pPrice = hideNumbers ? '••••••' : `${escapeHtml(g.price)} ج.م`;
 
-                    return `
+                    return html`
                       <tr>
                         <td style="font-weight: 700; color: var(--centrly-ink); font-size: 0.95rem;">${escapeHtml(g.name)}</td>
                         <td><span class="badge badge-blue">${escapeHtml(g.center_name || 'سنتر تعليمي')}</span></td>
@@ -337,7 +339,7 @@ export function renderStudentReportsView(
                         <td style="font-weight: 800; color: var(--centrly-blue-800); font-family: monospace;">${pTeacher}</td>
                       </tr>
                     `;
-                  }).join('') : `
+                  }).join('') : html`
                     <tr>
                       <td colspan="8" style="text-align: center; padding: 2rem; color: var(--centrly-text);">
                         لا توجد مجاميع نشطة مسجلة لهذا الشهر.
@@ -345,13 +347,13 @@ export function renderStudentReportsView(
                     </tr>
                   `}
                 </tbody>
-                ${processedGroups.length > 0 ? `
+                ${processedGroups.length > 0 ? html`
                   <tfoot>
                     <tr style="background: #f8fafc; font-weight: 800;">
                       <td colspan="5" style="text-align: left; font-size: 0.95rem;">الإجمالي قبل خصم مرتبات المساعدين:</td>
                       <td style="color: var(--centrly-success); font-family: monospace;">${displayRev}</td>
                       <td style="color: #b45309; font-family: monospace;">-${displayCenter}</td>
-                      <td style="color: var(--centrly-blue-800); font-family: monospace;">${hideNumbers ? '••••••' : `${totalGrossTeacherProfit.toLocaleString('ar-EG')} ج.م`}</td>
+                      <td style="color: var(--centrly-blue-800); font-family: monospace;">${hideNumbers ? '••••••' : `${totalGrossTeacherProfit.toLocaleString(formatLocale())} ج.م`}</td>
                     </tr>
                   </tfoot>
                 ` : ''}
@@ -392,7 +394,7 @@ export function renderStudentReportsView(
                 </thead>
                 <tbody>
                   ${processedAssistants.length > 0 ? processedAssistants.map(a => {
-                    const pDeduction = hideNumbers ? '••••••' : `${a.monthlyDeduction.toLocaleString('ar-EG')} ج.م`;
+                    const pDeduction = hideNumbers ? '••••••' : `${a.monthlyDeduction.toLocaleString(formatLocale())} ج.م`;
 
                     return `
                       <tr>
@@ -409,7 +411,7 @@ export function renderStudentReportsView(
                         <td style="font-weight: 800; color: #be123c; font-family: monospace; font-size: 1rem;">-${pDeduction}</td>
                       </tr>
                     `;
-                  }).join('') : `
+                  }).join('') : html`
                     <tr>
                       <td colspan="7" style="text-align: center; padding: 2rem; color: var(--centrly-text);">
                         لا توجد مرتبات مساعدين مسجلة لهذا الشهر.
@@ -417,7 +419,7 @@ export function renderStudentReportsView(
                     </tr>
                   `}
                 </tbody>
-                ${processedAssistants.length > 0 ? `
+                ${processedAssistants.length > 0 ? html`
                   <tfoot>
                     <tr style="background: #fff1f2; font-weight: 800;">
                       <td colspan="6" style="text-align: left; color: #9f1239; font-size: 0.95rem;">
@@ -432,7 +434,7 @@ export function renderStudentReportsView(
               </table>
             </div>
           </div>
-        ` : `
+        ` : html`
         <!-- ACADEMIC TAB CONTENT (Leaderboard & Student Performance) -->
         
         <!-- Top Action & Filter Bar -->
@@ -477,7 +479,7 @@ export function renderStudentReportsView(
                 onchange="window.centrlyApp.handleReportsPeriodChange(this.value, document.getElementById('reportsYearSelect').value)"
               >
                 ${monthNames.map((name, i) => `
-                  <option value="${i + 1}" ${i + 1 === currentMonth ? "selected" : ""}>${name}</option>
+                  <option value="${i + 1}" ${i + 1 === currentMonth ? "selected" : ""}>${t(name)}</option>
                 `).join("")}
               </select>
             </div>
@@ -550,7 +552,7 @@ export function renderStudentReportsView(
         <!-- Ranked Leaderboard Table -->
         <div class="card" style="margin: 0;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">ترتيب الطلاب لشهر ${monthNames[currentMonth - 1]} ${currentYear}</h3>
+            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">ترتيب الطلاب لشهر ${t(monthNames[currentMonth - 1])} ${currentYear}</h3>
             <span style="font-size: 0.8rem; color: var(--centrly-text);">
               الترتيب مبني على التقييم الأكاديمي والالتزام بالحضور
             </span>
@@ -572,7 +574,7 @@ export function renderStudentReportsView(
                 </tr>
               </thead>
               <tbody>
-                ${students.length === 0 ? `
+                ${students.length === 0 ? html`
                   <tr>
                     <td colspan="9" style="text-align: center; padding: 3rem 1rem; color: var(--centrly-text);">
                       <div style="display: flex; justify-content: center; margin-bottom: 0.5rem; color: var(--centrly-blue-700);">
@@ -593,7 +595,7 @@ export function renderStudentReportsView(
                     isTop3 ? "background: #ffedd5; color: #9a3412; font-weight: bold; border: 1px solid #fdba74;" :
                     "color: var(--centrly-text);";
 
-                  return `
+                  return html`
                     <tr>
                       <td style="text-align: center;">
                         <span class="badge" style="${badgeBg} padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.85rem;">
@@ -647,7 +649,7 @@ export function renderStudentReportsView(
 export function registerStudentReportsActions(app) {
   app.switchReportsTab = function(tab) {
     if (tab==='financial' && this.delegation && !this.delegation.permissions['dashboard.view']) {
-      this.showToast('عرض التقرير المالي يحتاج صلاحية لوحة المعلم والأرباح', 'warning');
+      this.showToast(uiText('عرض التقرير المالي يحتاج صلاحية لوحة المعلم والأرباح'), 'warning');
       return;
     }
     this.reportsState.activeTab = tab;

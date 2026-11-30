@@ -1,13 +1,14 @@
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.40';
-import {getIcon} from '../utils/icons.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.41';
+import {getIcon} from '../utils/icons.js?v=9.99.41';
 
 // Use the teacher's actual renderers with scoped data. Never register the
 // teacher action handlers: those use owner endpoints and owner credentials.
 const loaders={
- groups:()=>import('./GroupsView.js?v=9.99.40'), students:()=>import('./StudentsView.js?v=9.99.40'),
- attendance:()=>import('./SessionsView.js?v=9.99.40'), sessions:()=>import('./TeacherCalendar.js?v=9.99.40'),
- materials:()=>import('./MaterialsView.js?v=9.99.40'), homework:()=>import('./HomeworkReviewView.js?v=9.99.40'),
- quizzes:()=>import('./TeacherQuizzesView.js?v=9.99.40'), grades:()=>import('./TeacherQuizzesView.js?v=9.99.40'),
+ groups:()=>import('./GroupsView.js?v=9.99.41'), students:()=>import('./StudentsView.js?v=9.99.41'),
+ attendance:()=>import('./SessionsView.js?v=9.99.41'), sessions:()=>import('./TeacherCalendar.js?v=9.99.41'),
+ materials:()=>import('./MaterialsView.js?v=9.99.41'), homework:()=>import('./HomeworkReviewView.js?v=9.99.41'),
+ quizzes:()=>import('./TeacherQuizzesView.js?v=9.99.41'), grades:()=>import('./TeacherQuizzesView.js?v=9.99.41'),
 };
 export async function teacherPageHtml(resource,rows,identity,options={}) {
  const module=await loaders[resource]?.();
@@ -68,5 +69,5 @@ export function lockControl(element){
  else element.disabled=true;
 }
 export function teacherPageToolbar(title,extras=''){
- return `<div class="assistant-page-heading"><div><span class="assistant-context">حساب المدرس</span><h1>${e(title)}</h1></div><div class="actions">${extras}<button id="refresh" class="btn btn-secondary" type="button" aria-label="تحديث بيانات الصفحة">${getIcon('refresh',18)}</button></div></div>`;
+ return html`<div class="assistant-page-heading"><div><span class="assistant-context">حساب المدرس</span><h1>${e(title)}</h1></div><div class="actions">${extras}<button id="refresh" class="btn btn-secondary" type="button" aria-label="تحديث بيانات الصفحة">${getIcon('refresh',18)}</button></div></div>`;
 }

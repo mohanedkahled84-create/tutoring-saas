@@ -30,30 +30,32 @@ const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'applic
   await page.locator('#portalIdentifier').fill('1001');await page.locator('#portalSubmitBtn').click();await page.locator('#basic-sync-status').waitFor({state:'attached'});assert.ok((await page.locator('body').innerText()).includes('آدم محمد أحمد'));
   await page.locator('#basic-panel-dashboard').waitFor({state:'visible'});
   assert.equal(await page.locator('.bs-metric strong').first().innerText(),'—','No data must not appear as zero attendance');
-  assert.equal(await page.getByRole('tab').count(),5);
+  assert.equal(await page.getByRole('tab').count(),width<700?5:6);
   for(const label of ['فيديوهات الشرح','بدء الامتحان','رفع حل الواجب'])assert.ok(!(await page.locator('body').innerText()).includes(label));
   const firstReads=reads;await page.reload();await page.locator('#basic-sync-status').waitFor({state:'attached'});assert.equal(reads,firstReads,'Fresh snapshot avoids another account read');
   populated=true;await page.evaluate(()=>window.centrlyApp.reloadStudentPortal());
   assert.equal(await page.locator('.bs-metric strong').nth(0).innerText(),'75%');
   assert.equal(await page.locator('.bs-metric strong').nth(1).innerText(),'0%','A real zero grade remains visible');
-  for(const id of ['attendance','grades','materials','card','dashboard']){
-   await page.locator('#basic-tab-'+id).click();
+  for(const id of ['attendance','grades','homework','materials','card','dashboard']){
+   await page.locator(id==='card'&&width<700?'#basic-card-shortcut':'#basic-tab-'+id).click();
    await page.locator('#basic-panel-'+id).waitFor({state:'visible'});
    assert.equal(await page.locator('.bs-panel:visible').count(),1);
    assert.equal(await page.locator('#basic-tab-'+id).getAttribute('aria-selected'),'true');
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' overflow');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+' overflow '+JSON.stringify(await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,nodes:[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1||el.getBoundingClientRect().left < -1).slice(0,8).map(el=>({tag:el.tagName,cls:el.className,left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width}))}))));
   }
   await page.locator('#basic-tab-dashboard').focus();await page.keyboard.press('ArrowLeft');
   assert.equal(await page.locator('#basic-tab-attendance').getAttribute('aria-selected'),'true');
-  await page.keyboard.press('End');assert.equal(await page.locator('#basic-tab-card').getAttribute('aria-selected'),'true');
+  await page.keyboard.press('End');assert.equal(await page.locator(width<700?'#basic-tab-materials':'#basic-tab-card').getAttribute('aria-selected'),'true');
   await page.keyboard.press('Home');await page.locator('#basic-panel-dashboard').waitFor({state:'visible'});
   if(process.env.SCREENSHOT_DIR){await page.locator('#student-portal-toast').waitFor({state:'detached'});await page.evaluate(()=>document.activeElement?.blur());fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'student-basic-'+width+'.png'),fullPage:true});}
+  await page.locator('#basic-tool-email').click();await page.locator('#basic-tool-panel-email input[name=email]').fill('draft@example.invalid');
+  await page.locator('[data-centrly-language="en"]').click();assert.match(await page.locator('body').innerText(),/Latest/);assert.equal(await page.locator('#basic-tool-panel-email input[name=email]').inputValue(),'draft@example.invalid');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'English layout fits');assert.ok((await page.locator('body').innerText()).includes('آدم محمد أحمد'));assert.equal(await page.locator('#portalLoginForm').count(),0);await page.locator('[data-centrly-language="ar"]').click();
   assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_token')),'owner-token-must-remain');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.evaluate(()=>window.centrlyApp.handlePortalLogout());await page.locator('#portalIdentifier').waitFor();assert.equal(await page.locator('#portalRole').inputValue(),'student');
   assert.equal(await page.evaluate(()=>localStorage.getItem('centrly_portal_token')),null);assert.ok(!(await page.locator('body').innerText()).includes('آدم محمد أحمد'));
   assert.ok(!modules.some(p=>/\/(app|workspace|auth|AuthScreens|LandingView)\.js$/.test(p)));assert.ok(calls.every(p=>p.startsWith('/api/public/')));assert.deepEqual(errors,[]);
-  results.push({width,lightEntry:true,login:true,cachedReload:true,allFiveSections:true,keyboardNavigation:true,emptyAndZeroStates:true,logout:true,ownerSessionUnchanged:true,noOverflow:true,errors});await context.close();
+  results.push({width,lightEntry:true,login:true,cachedReload:true,allSixSections:true,keyboardNavigation:true,emptyAndZeroStates:true,logout:true,ownerSessionUnchanged:true,noOverflow:true,errors});await context.close();
  }
  if(process.env.RESULT_PATH)fs.writeFileSync(process.env.RESULT_PATH,JSON.stringify(results,null,2));console.log(JSON.stringify(results));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

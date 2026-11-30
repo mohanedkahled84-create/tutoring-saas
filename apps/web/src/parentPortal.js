@@ -1,7 +1,7 @@
-import {renderParentPortalLogin, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.40';
-import {portalCache} from './utils/portalSession.js?v=9.99.40';
-import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.40';
-import {registerFamilyActions,savedFamilyToken,parentEntryPath} from './parentFamily.js?v=9.99.40';
+import {renderParentPortalLogin, saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.41';
+import {portalCache} from './utils/portalSession.js?v=9.99.41';
+import {normalizeDigits} from './utils/normalizeDigits.js?v=9.99.41';
+import {registerFamilyActions,savedFamilyToken,parentEntryPath} from './parentFamily.js?v=9.99.41';
 export function registerParentPortalActions(app) {
  app.loadParentPortal=async function(){this.renderPortalLogin('استخدم رقم ولي الأمر وكلمة مرور المدرس المرسلة في واتساب');return false;};
  app.reloadParentPortal=async function(){return this.loadFamilyPortal({force:true});};
@@ -14,6 +14,7 @@ export async function mountParentPortal(errorMessage = '') {
     _portalPresentation:null,
     _familyTenantScope:null,
     renderPortalLogin(message='') {
+      this._renderLocale=null;
       window.__centrlyLoaded=true;
       this.getAppEl().innerHTML=renderParentPortalLogin(message,null,true);
       history.replaceState(null,'',parentEntryPath());

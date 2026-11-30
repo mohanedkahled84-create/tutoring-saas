@@ -1,11 +1,13 @@
-import {getLocale} from '../utils/locale.js?v=9.99.40';
-import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.40';
-import { request } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {getLocale} from '../utils/locale.js?v=9.99.41';
+import {studentDiscount} from '../utils/studentDiscount.js?v=9.99.41';
+import { request } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
 
 /**
  * Centrly Students Directory Component (DEV-89)
@@ -71,7 +73,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
   let quotaBannerHtml = '';
   if (isReachedOrExceeded) {
     if (isGraceExpired) {
-      quotaBannerHtml = `
+      quotaBannerHtml = html`
         <div class="card" style="margin: 0; background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 12px; padding: 1rem 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -90,7 +92,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
         </div>
       `;
     } else {
-      quotaBannerHtml = `
+      quotaBannerHtml = html`
         <div class="card" style="margin: 0; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 12px; padding: 1rem 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -110,7 +112,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
       `;
     }
   } else if (isApproaching) {
-    quotaBannerHtml = `
+    quotaBannerHtml = html`
       <div class="card" style="margin: 0; background: #fefce8; border: 1.5px solid #fde047; border-radius: 12px; padding: 0.85rem 1.25rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -130,7 +132,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
     `;
   }
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
       
       ${quotaBannerHtml}
@@ -145,7 +147,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
                 دليل الطلاب وقاعدة البيانات
               </h2>
               <span style="font-size: 0.72rem; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 1px 6px; border-radius: 4px; font-weight: 600;">
-                ${(!hasLoaded || isLoading) ? 'جارٍ التحميل...' : `المقاعد: ${currentCount} / ${studentLimit}`}
+                ${(!hasLoaded || isLoading) ? 'جارٍ التحميل...' : message`المقاعد: ${currentCount} / ${studentLimit}`}
               </span>
             </div>
             <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: #64748b;">
@@ -274,7 +276,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
                   if (!matchQ) isRowVisible = false;
                 }
 
-                return `
+                return html`
                 <tr data-code="${escapeHtml(s.code || s.student_code || '')}" data-name="${escapeHtml(s.name || s.full_name || '')}" data-phone="${escapeHtml(studentPhone || '')}" data-parent-phone="${escapeHtml(parentPhone || '')}" data-group="${escapeHtml(displayGroupName)}" data-group-id="${escapeHtml(sGroupId)}" style="${isRowVisible ? '' : 'display: none;'}">
                   <td data-label="كود الطالب" class="student-code" style="font-family: monospace; font-weight: 700; color: var(--centrly-blue-800);">${escapeHtml(s.code || s.student_code || '—')}<small class="roster-code">كود الطالب</small></td>
                   <td data-label="اسم الطالب" class="student-name" style="font-weight: 700; font-size: 0.95rem;">${escapeHtml(s.name || s.full_name || '—')}</td>
@@ -289,7 +291,7 @@ export function renderStudentsView(students = [], groups = [], isLoading = false
                   <td class="roster-details-cell"><button type="button" class="btn btn-secondary roster-open-details" aria-haspopup="dialog" onclick="window.centrlyApp.openStudentDetails('${escapeHtml(s.id)}')">التفاصيل والإجراءات</button></td>
                 </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="5" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا يوجد طلاب مسجلون حتى الآن. اضغط على "طالب جديد" لبدء الإضافة.
@@ -314,7 +316,7 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
  const portalPassword=s.portal_password || s.portalPassword;
  const canViewPassword=!appObj.delegation || appObj.delegation.permissions?.['students.send']===true;
  const group=groups.find(g=>g.id===(s.group_id || s.groupId));
- return `<div class="student-detail-dialog" role="region" aria-label="تفاصيل الطالب"><div class="student-detail-identity"><strong>${escapeHtml(s.name || s.full_name || '')}</strong><span>${escapeHtml(s.code || s.student_code || '—')} · ${escapeHtml(s.groupName || s.group_name || group?.name || 'بدون مجموعة')}</span></div><div class="roster-detail-panel">                  <div data-label="هاتف الطالب" class="student-phone" dir="ltr" style="text-align: right; font-family: monospace; font-size: 0.85rem; font-weight: 600;">
+ return html`<div class="student-detail-dialog" role="region" aria-label="تفاصيل الطالب"><div class="student-detail-identity"><strong>${escapeHtml(s.name || s.full_name || '')}</strong><span>${escapeHtml(s.code || s.student_code || '—')} · ${escapeHtml(s.groupName || s.group_name || group?.name || 'بدون مجموعة')}</span></div><div class="roster-detail-panel">                  <div data-label="هاتف الطالب" class="student-phone" dir="ltr" style="text-align: right; font-family: monospace; font-size: 0.85rem; font-weight: 600;">
                     ${escapeHtml(studentPhone || '—')}
                   </div>
                   <div data-label="هاتف ولي الأمر" class="student-parent-phone" dir="ltr" style="text-align: right; font-family: monospace; font-size: 0.85rem; color: var(--centrly-text);">
@@ -337,7 +339,7 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           ${getIcon('link', 12)}
                         </a>
                       </div>
-                      ${!appObj.delegation ? `<div class="student-password parent-password" data-student-id="${escapeHtml(s.id)}">
+                      ${!appObj.delegation ? html`<div class="student-password parent-password" data-student-id="${escapeHtml(s.id)}">
                         <span class="student-password-label">كلمة مرور ولي الأمر</span>
                         <div class="student-password-controls">
                           <button type="button" class="student-password-toggle" aria-label="إظهار كلمة مرور ولي الأمر" aria-pressed="false" onclick="window.centrlyApp.toggleParentCredential(this)"><span class="student-password-value" dir="ltr">•••••••</span><span class="student-password-icon" aria-hidden="true">${getIcon('eye',16)}</span></button>
@@ -361,7 +363,7 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
                           ${getIcon('link', 12)}
                         </a>
                       </div>
-                      ${portalPassword && canViewPassword ? `<div class="student-password" data-student-id="${escapeHtml(s.id)}">
+                      ${portalPassword && canViewPassword ? html`<div class="student-password" data-student-id="${escapeHtml(s.id)}">
                         <span class="student-password-label">كلمة مرور الطالب</span>
                         <div class="student-password-controls">
                           <button type="button" class="student-password-toggle" aria-label="إظهار كلمة مرور الطالب" aria-pressed="false" onclick="window.centrlyApp.toggleStudentPassword(this)">
@@ -394,14 +396,14 @@ export function renderStudentDetails(s,groups=[],appObj={}) {
 </div></div>`;
 }
 function discountField(prefix) {
- return `<section class="student-discount-field"><label class="form-label" for="${prefix}Discount">خصم الحصة بالجنيه <small>(اختياري)</small></label><input id="${prefix}Discount" class="form-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-describedby="${prefix}DiscountPreview" oninput="this.dataset.changed='true';window.centrlyApp.updateStudentDiscount('${prefix}')"><p id="${prefix}DiscountPreview" aria-live="polite"></p><small>يُحفظ كسعر حصة خاص للطالب، ويُستخدم في حساب رسومه. صفر يلغي الخصم.</small></section>`;
+ return html`<section class="student-discount-field"><label class="form-label" for="${prefix}Discount">خصم الحصة بالجنيه <small>(اختياري)</small></label><input id="${prefix}Discount" class="form-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-describedby="${prefix}DiscountPreview" oninput="this.dataset.changed='true';window.centrlyApp.updateStudentDiscount('${prefix}')"><p id="${prefix}DiscountPreview" aria-live="polite"></p><small>يُحفظ كسعر حصة خاص للطالب، ويُستخدم في حساب رسومه. صفر يلغي الخصم.</small></section>`;
 }
 function studentFeeLabel(student,group) {
  const fee=Object.hasOwn(student,'fee_override')?student.fee_override:student.feeOverride;
- if(student.exempt)return '<span class="badge badge-success">معفي</span>';
- if(fee==null)return '<span>السعر الأساسي</span>';
+ if(student.exempt)return markup('<span class="badge badge-success">معفي</span>');
+ if(fee==null)return markup('<span>السعر الأساسي</span>');
  const discount=group?.price!=null?Number(group.price)-Number(fee):0;
- return `<strong>${escapeHtml(fee)} ج.م / حصة</strong>${discount>0?`<small>خصم ${Math.round(discount*100)/100} ج.م</small>`:'<small>سعر خاص</small>'}`;
+ return html`<strong>${escapeHtml(fee)} ج.م / حصة</strong>${discount>0?html`<small>خصم ${Math.round(discount*100)/100} ج.م</small>`:markup('<small>سعر خاص</small>')}`;
 }
 
 export function registerStudentsActions(app) {
@@ -446,7 +448,7 @@ export function registerStudentsActions(app) {
   };
   app.openStudentDetails=function(id) {
     const student=(this.students || []).find(s=>s.id===id);if(!student)return;
-    this.showModal('تفاصيل الطالب',renderStudentDetails(student,this.groups || [],this),'<button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>','720px');
+    this.showModal(uiText('تفاصيل الطالب'),renderStudentDetails(student,this.groups || [],this),markup('<button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إغلاق</button>'),'720px');
     const dialog=document.querySelector('#centrlyCustomModal .modal-dialog');if(dialog){dialog.dataset.studentId=id;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','تفاصيل الطالب');const close=dialog.querySelector('button');close?.setAttribute('aria-label','إغلاق تفاصيل الطالب');close?.focus();}
     const parentField=dialog?.querySelector('.parent-password');
     if(parentField){
@@ -533,7 +535,7 @@ export function registerStudentsActions(app) {
     }
 
     const groupOptions = this.renderGroupOptionsForImport ? this.renderGroupOptionsForImport() : (this.groups || []).map(g => `<option value="${g.id}">${g.name} (${g.center_name || 'السنتر'})</option>`).join('');
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="addStudentModalForm" onsubmit="window.centrlyApp.handleCreateStudent(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">اسم الطالب *</label>
@@ -588,11 +590,11 @@ export function registerStudentsActions(app) {
                     <option value="1">حصة واحدة</option><option value="2">حصتان</option>
                   </select>
                 </label>
-                ${[1, 2].map(slot => `
+                ${[1, 2].map(slot => html`
                   <div data-quick-group-slot="${slot}" ${slot === 2 ? 'hidden' : ''} style="flex-wrap:wrap;gap:.5rem;margin-top:.5rem">
                     <label>اليوم ${slot}
                       <select class="form-input" data-quick-group-day>
-                        ${slot === 2 ? '<option value="">اختر اليوم</option>' : ''}
+                        ${slot === 2 ? markup('<option value="">اختر اليوم</option>') : ''}
                         ${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(day => `<option>${day}</option>`).join('')}
                       </select>
                     </label>
@@ -615,13 +617,13 @@ export function registerStudentsActions(app) {
         <div id="addStudentFeedback" style="display: none; padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.85rem; margin-top: 0.5rem; line-height: 1.4;"></div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="addStudentModalForm" id="btnSaveStudent" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('add', 16)} <span>إضافة الطالب</span>
       </button>
     `;
-    this.showModal('إضافة طالب جديد', bodyHtml, footerHtml);
+    this.showModal(uiText('إضافة طالب جديد'), bodyHtml, footerHtml);
     this.updateStudentDiscount('newStudent');
   }
 
@@ -691,7 +693,7 @@ export function registerStudentsActions(app) {
           body: { student_id: studentId },
         });
       } catch {
-        this.showModal('الطالب محفوظ ولم يتأكد ربطه بالمجموعة', `
+        this.showModal(uiText('الطالب محفوظ ولم يتأكد ربطه بالمجموعة'), html`
           <p>تم حفظ سجل الطالب. يمكنك إعادة محاولة ربطه بالمجموعة من نفس السجل.</p>
           <button type="button" class="btn btn-primary" onclick="window.centrlyApp.enrollExistingPhoneStudent('${escapeHtml(studentId)}','${escapeHtml(groupId)}')">إعادة محاولة الربط</button>
         `);
@@ -717,7 +719,7 @@ export function registerStudentsActions(app) {
         feedback.style.backgroundColor='var(--centrly-danger-light)';
         feedback.style.color='var(--centrly-danger)';
         feedback.setAttribute('role','alert');
-        feedback.innerHTML=`<p>${escapeHtml(existing.name)} ${same?'موجود بالفعل في المجموعة المحددة.':'مسجل بالفعل'+(names.length?' في '+escapeHtml(names.join('، ')):'.')}</p>${existing.archived_at?'<p>استعد سجله من الأرشيف أولًا.</p>':!same && existing.group_id?'<button type="button" class="btn btn-secondary" data-transfer-existing>نقل الطالب للمجموعة المحددة</button>':''}<button type="button" class="btn btn-secondary" data-return-student>العودة لتعديل البيانات</button>`;
+        feedback.innerHTML=html`<p>${escapeHtml(existing.name)} ${same?'موجود بالفعل في المجموعة المحددة.':'مسجل بالفعل'+(names.length?' في '+escapeHtml(names.join('، ')):'.')}</p>${existing.archived_at?markup('<p>استعد سجله من الأرشيف أولًا.</p>'):!same && existing.group_id?markup('<button type="button" class="btn btn-secondary" data-transfer-existing>نقل الطالب للمجموعة المحددة</button>'):''}<button type="button" class="btn btn-secondary" data-return-student>العودة لتعديل البيانات</button>`;
         feedback.querySelector('[data-return-student]').addEventListener('click',()=>{feedback.style.display='none';document.getElementById('newStudentName')?.focus();});
         feedback.querySelector('[data-transfer-existing]')?.addEventListener('click',async event=>{
           const button=event.currentTarget;
@@ -725,7 +727,7 @@ export function registerStudentsActions(app) {
           try{
             await request('/students/'+encodeURIComponent(existing.id)+'/transfer',{method:'POST',body:{from_group_id:existing.group_id,group_id:groupId}});
             this.closeModal();
-            this.showToast('تم نقل الطالب مع حفظ تاريخه','success');
+            this.showToast(uiText('تم نقل الطالب مع حفظ تاريخه'),'success');
             await this.loadRouteData(this.currentRoute);
           }catch(error){this.showToast(error.message || 'تعذر نقل الطالب','error');if(button.isConnected)button.disabled=false;}
         });
@@ -748,7 +750,7 @@ export function registerStudentsActions(app) {
   }
 
   app.enrollExistingPhoneStudent=async function(studentId,groupId){
-    try{await request(`/groups/${encodeURIComponent(groupId)}/students`,{method:'POST',body:{student_id:studentId}});this.closeModal();this.showToast('تمت إضافة الطالب الموجود إلى المجموعة','success');await this.loadRouteData(this.currentRoute);}catch(error){this.showToast(error.message,'error');}
+    try{await request(`/groups/${encodeURIComponent(groupId)}/students`,{method:'POST',body:{student_id:studentId}});this.closeModal();this.showToast(uiText('تمت إضافة الطالب الموجود إلى المجموعة'),'success');await this.loadRouteData(this.currentRoute);}catch(error){this.showToast(error.message,'error');}
   };
   app.handleStudentModalGroupChange = function(selectEl) {
     if (selectEl.value === '__NEW_GROUP__') {
@@ -793,7 +795,7 @@ export function registerStudentsActions(app) {
 
     const name = nameInput?.value?.trim();
     if (!name) {
-      this.showToast('يرجى كتابة اسم المجموعة أولاً', 'warning');
+      this.showToast(uiText('يرجى كتابة اسم المجموعة أولاً'), 'warning');
       nameInput?.focus();
       return;
     }
@@ -805,16 +807,16 @@ export function registerStudentsActions(app) {
       .slice(0, Number(document.getElementById('quickGroupFrequency').value))
       .map((day, index) => ({ day: day.value, time: times[index] }));
     if (slots.some(slot => !slot.day)) {
-      this.showToast('اختر يوم كل حصة', 'warning');
+      this.showToast(uiText('اختر يوم كل حصة'), 'warning');
       return;
     }
     if (new Set(slots.map(slot => slot.day)).size !== slots.length) {
-      this.showToast('اختر يومين مختلفين للحصتين', 'warning');
+      this.showToast(uiText('اختر يومين مختلفين للحصتين'), 'warning');
       return;
     }
     const missingTime = slots.find(slot => !slot.time.value);
     if (missingTime) {
-      this.showToast('حدد ميعاد كل حصة', 'warning');
+      this.showToast(uiText('حدد ميعاد كل حصة'), 'warning');
       missingTime.time.focus();
       return;
     }
@@ -878,7 +880,7 @@ export function registerStudentsActions(app) {
   app.editStudent = function(studentId) {
     const student = (this.students || []).find(s => s.id === studentId);
     if (!student) {
-      this.showToast('لم يتم العثور على بيانات الطالب المحدد', 'danger');
+      this.showToast(uiText('لم يتم العثور على بيانات الطالب المحدد'), 'danger');
       return;
     }
 
@@ -891,7 +893,7 @@ export function registerStudentsActions(app) {
     const currentStudentPhone = student.student_phone || student.studentPhone || '';
     const currentParentPhone = student.parent_phone || student.parentPhone || '';
 
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="editStudentModalForm" onsubmit="window.centrlyApp.saveStudentEdit(event, '${escapeHtml(studentId)}')">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">اسم الطالب *</label>
@@ -919,7 +921,7 @@ export function registerStudentsActions(app) {
       </form>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="editStudentModalForm" id="btnUpdateStudent" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('check', 16)} <span>حفظ التعديلات</span>

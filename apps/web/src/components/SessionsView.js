@@ -1,12 +1,14 @@
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.40';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.40';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.40';
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.40";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.40";
-import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.40";
-import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.40";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.41';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.41';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.41";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
+import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.41";
+import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.41";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Sessions & Assistant Board Component (DEV-89)
@@ -23,7 +25,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
     const arabicDayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const now = new Date();
     const todayArabic = arabicDayNames[new Date(portalCairoClock().date+'T12:00:00Z').getUTCDay()];
-    const todayFormatted = now.toLocaleDateString('ar-EG', { timeZone:'Africa/Cairo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const todayFormatted = now.toLocaleDateString(formatLocale(), { timeZone:'Africa/Cairo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const today=portalCairoClock().date,records=sessionState.scheduleRecords || [];
     const excluded=new Set(records.filter(row=>row.session_date===today && !row.is_extra && (row.status==='cancelled' || row.status==='rescheduled' && row.rescheduled_to_date!==today)).map(row=>row.group_id));
     const availableGroups = (groups || []).map(group=>({...group,unavailable_today:excluded.has(group.id),saved_session_id:records.find(row=>row.group_id===group.id && !row.is_extra && row.session_date===today && row.status==='scheduled')?.id || null}));
@@ -42,11 +44,11 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
       }
     });
 
-    return `
+    return html`
       <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         
         <!-- Cross-Device Ongoing Session Detected Alert -->
-        ${(sessionState.ongoingServerSessions && sessionState.ongoingServerSessions.length > 0) ? `
+        ${(sessionState.ongoingServerSessions && sessionState.ongoingServerSessions.length > 0) ? html`
           <div class="card" style="margin: 0; border: 2px solid #ef4444; background: #fef2f2; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.12);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -103,10 +105,10 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
           </div>
         </div>
 
-        ${exceptions.length?`<section class="card" style="margin:0;display:grid;gap:.75rem"><h3 style="font-size:1.1rem">تعديلات الجدول والحصص الإضافية</h3>${exceptions.map(row=>{const group=groups.find(g=>g.id===row.group_id);const date=row.rescheduled_to_date || row.session_date;return `<article style="border:1px solid var(--centrly-line);border-radius:12px;padding:.8rem;display:grid;gap:.6rem"><strong>${escapeHtml(group?.name || row.group_name || 'الحصة')}</strong><span>${row.status==='cancelled'?'ملغاة':row.status==='rescheduled'?'موعد بديل':'حصة إضافية'} · <bdi>${escapeHtml(date)} ${escapeHtml(row.rescheduled_to_time || row.session_time || '')}</bdi></span><div style="display:flex;gap:.5rem;flex-wrap:wrap">${row.status!=='cancelled' && date===today?`<button class="btn btn-primary" style="min-height:44px" onclick="window.centrlyApp.startSessionForGroup('${escapeHtml(row.group_id)}',null,'${escapeHtml(row.id)}')">بدء هذه الحصة</button>`:''}${renderSourceAnnouncementButton('session',row.id)}${row.status!=='cancelled'?`<button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openRescheduleModal('${escapeHtml(row.id)}')">تعديل الموعد</button><button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openCancelSessionModal('${escapeHtml(row.id)}')">إلغاء الحصة</button>`:''}</div></article>`;}).join('')}</section>`:''}
+        ${exceptions.length?html`<section class="card" style="margin:0;display:grid;gap:.75rem"><h3 style="font-size:1.1rem">تعديلات الجدول والحصص الإضافية</h3>${exceptions.map(row=>{const group=groups.find(g=>g.id===row.group_id);const date=row.rescheduled_to_date || row.session_date;return `<article style="border:1px solid var(--centrly-line);border-radius:12px;padding:.8rem;display:grid;gap:.6rem"><strong>${escapeHtml(group?.name || row.group_name || 'الحصة')}</strong><span>${row.status==='cancelled'?'ملغاة':row.status==='rescheduled'?'موعد بديل':'حصة إضافية'} · <bdi>${escapeHtml(date)} ${escapeHtml(row.rescheduled_to_time || row.session_time || '')}</bdi></span><div style="display:flex;gap:.5rem;flex-wrap:wrap">${row.status!=='cancelled' && date===today?html`<button class="btn btn-primary" style="min-height:44px" onclick="window.centrlyApp.startSessionForGroup('${escapeHtml(row.group_id)}',null,'${escapeHtml(row.id)}')">بدء هذه الحصة</button>`:''}${renderSourceAnnouncementButton('session',row.id)}${row.status!=='cancelled'?html`<button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openRescheduleModal('${escapeHtml(row.id)}')">تعديل الموعد</button><button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openCancelSessionModal('${escapeHtml(row.id)}')">إلغاء الحصة</button>`:''}</div></article>`;}).join('')}</section>`:''}
 
         <!-- Overdue Sessions Alert if any group had an elapsed scheduled time -->
-        ${overdueGroup ? `
+        ${overdueGroup ? html`
           <div class="card" style="margin: 0; border: 1px solid #f59e0b; background: #fffbeb;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -143,7 +145,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
             <div>
               <h3 class="card-title" style="font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--centrly-ink);">
                 <span>${getIcon('calendar', 20, 'var(--centrly-blue-700)')}</span>
-                <span>حصص ومجموعات اليوم (${todayArabic})</span>
+                <span>حصص ومجموعات اليوم (${t(todayArabic)})</span>
               </h3>
               <p style="font-size: 0.8rem; color: var(--centrly-text); margin-top: 0.25rem;">
                 لم يتم تسجيل أي حضور حتى الآن. الحصص المجدولة وفق الجدول الأسبوعي لهذا اليوم. اضغط على بدء الحضور للبدء الفوري برصد الطلاب
@@ -161,7 +163,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
 
           ${todayGroups.length > 0 ? `
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-              ${todayGroups.map(g => `
+              ${todayGroups.map(g => html`
                 <div style="border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.1rem; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
@@ -169,8 +171,8 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                       <span class="badge" style="background: #e0f2fe; color: #0284c7; font-size: 0.75rem; font-weight: 700;">${escapeHtml(g.session_time || g.schedule || 'اليوم')}</span>
                     </div>
                     <div style="font-size: 0.8rem; color: var(--centrly-text); margin-top: 0.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                      <span>السنتر: <b style="color: var(--centrly-ink);">${escapeHtml(g.center_name || g.centerName || 'السنتر')}</b></span>
-                      ${g.room_name || g.room ? `<span>القاعة: <b style="color: var(--centrly-blue-800);">${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
+                      <span>السنتر: <b style="color: var(--centrly-ink);">${escapeHtml(g.center_name || g.centerName || t('السنتر'))}</b></span>
+                      ${g.room_name || g.room ? html`<span>القاعة: <b style="color: var(--centrly-blue-800);">${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
                       <span>الطلاب: <b style="color: var(--centrly-ink);">${escapeHtml(g.studentCount || g.students_count || (typeof window !== 'undefined' && Array.isArray(window.centrlyApp?.students) ? window.centrlyApp.students.filter(s => s.group_id === g.id || (Array.isArray(s.group_ids) && s.group_ids.includes(g.id))).length : 0) || 0)} طالب</b></span>
                       <span>سعر الحصة: <b style="color: var(--centrly-ink);">${escapeHtml(g.price || 0)} ج.م</b></span>
                     </div>
@@ -183,10 +185,10 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                 </div>
               `).join('')}
             </div>
-          ` : `
+          ` : html`
             <div style="text-align: center; padding: 2rem 1rem; background: #f8fafc; border-radius: 8px; margin-top: 1rem; border: 1px dashed var(--centrly-line);">
               <div style="color: var(--centrly-ink); font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem;">
-                لا توجد حصص مجدولة لليوم (${todayArabic})
+                لا توجد حصص مجدولة لليوم (${t(todayArabic)})
               </div>
               <p style="font-size: 0.825rem; color: var(--centrly-text); margin-bottom: 1rem;">
                 يمكنك الاختيار من المجموعات الأخرى بالأسفل أو الضغط على زر <b>حصص أخرى</b> لبدء أي مجموعة مسجلة.
@@ -200,7 +202,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
         </div>
 
         <!-- 2. Other Sessions & Groups Section -->
-        ${otherGroups.length > 0 ? `
+        ${otherGroups.length > 0 ? html`
           <div class="card" style="margin: 0; border: 1px solid var(--centrly-line);">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--centrly-line); padding-bottom: 0.75rem;">
               <div>
@@ -221,8 +223,8 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
               ${otherGroups.map(g => {
                 const scheduleDisplay = g.day_of_week && g.session_time 
                   ? `${g.day_of_week} • ${g.session_time}` 
-                  : (g.schedule || 'موعد غير محدد');
-                return `
+                  : (g.schedule || t('موعد غير محدد'));
+                return html`
                   <div style="border: 1px solid var(--centrly-line); border-radius: 10px; padding: 1rem; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
                     <div>
                       <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
@@ -230,8 +232,8 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                         <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.75rem;">${escapeHtml(scheduleDisplay)}</span>
                       </div>
                       <div style="font-size: 0.8rem; color: var(--centrly-text); margin-top: 0.4rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                        <span>السنتر: <b style="color: var(--centrly-ink);">${escapeHtml(g.center_name || g.centerName || 'السنتر')}</b></span>
-                        ${g.room_name || g.room ? `<span>القاعة: <b style="color: var(--centrly-blue-800);">${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
+                        <span>السنتر: <b style="color: var(--centrly-ink);">${escapeHtml(g.center_name || g.centerName || t('السنتر'))}</b></span>
+                        ${g.room_name || g.room ? html`<span>القاعة: <b style="color: var(--centrly-blue-800);">${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
                         <span>الطلاب: <b style="color: var(--centrly-ink);">${escapeHtml(g.studentCount || g.students_count || (typeof window !== 'undefined' && Array.isArray(window.centrlyApp?.students) ? window.centrlyApp.students.filter(s => s.group_id === g.id || (Array.isArray(s.group_ids) && s.group_ids.includes(g.id))).length : 0) || 0)} طالب</b></span>
                       </div>
                     </div>
@@ -247,7 +249,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
           </div>
         ` : ''}
 
-        ${availableGroups.length === 0 ? `
+        ${availableGroups.length === 0 ? html`
           <div class="card" style="margin: 0; text-align: center; padding: 2.5rem 1rem;">
             <p style="font-size: 0.9rem; color: var(--centrly-text); margin-bottom: 1rem;">لا توجد مجموعات دراسية مسجلة حتى الآن.</p>
             <button class="btn btn-primary" onclick="window.centrlyApp.openCreateGroupModal()" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700;">
@@ -267,10 +269,10 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
   const isRescheduled = sessionState.status === 'rescheduled';
   const isExtra = Boolean(sessionState.is_extra);
 
-  let statusBadge = '<span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.35rem;">' + getIcon('dotSuccess', 8) + '<span>الحصة جارية</span></span>';
-  if (isSessionEnded) statusBadge = '<span class="badge badge-secondary">الحصة منتهية</span>';
-  else if (isCancelled) statusBadge = '<span class="badge badge-danger">حصة ملغاة</span>';
-  else if (isRescheduled) statusBadge = '<span class="badge badge-warning">حصة مؤجلة</span>';
+  let statusBadge = '<span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.35rem;">' + getIcon('dotSuccess', 8) + markup('<span>الحصة جارية</span></span>');
+  if (isSessionEnded) statusBadge = markup('<span class="badge badge-secondary">الحصة منتهية</span>');
+  else if (isCancelled) statusBadge = markup('<span class="badge badge-danger">حصة ملغاة</span>');
+  else if (isRescheduled) statusBadge = markup('<span class="badge badge-warning">حصة مؤجلة</span>');
 
   const group = sessionState.group || { id: '', name: 'حصة دراسية', price: 0 };
   const attendanceList = sessionState.attendanceList || [];
@@ -288,9 +290,9 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
   const pendingOfflineCount = (window.centrlyApp?.getOfflineAttendanceQueue?.() || [])
     .filter(q => q.session_id === sessionState.id).length;
 
-  return `
+  return html`
     <div class="sessions-container" style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
-      ${isBrowserOffline ? `
+      ${isBrowserOffline ? html`
         <div class="card" style="margin: 0; background: #fffbeb; border: 1.5px solid #fcd34d; padding: 0.75rem 1rem; border-radius: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; color: #92400e; font-weight: 700; font-size: 0.88rem;">
@@ -302,7 +304,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
         </div>
       ` : ''}
 
-      ${(!isBrowserOffline && pendingOfflineCount > 0) ? `
+      ${(!isBrowserOffline && pendingOfflineCount > 0) ? html`
         <div class="card" style="margin: 0; background: #eff6ff; border: 1.5px solid #93c5fd; padding: 0.65rem 1rem; border-radius: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; color: #1e40af; font-weight: 700; font-size: 0.88rem;">
@@ -327,13 +329,13 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
             <div style="color: var(--centrly-text); font-size: 0.85rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
               <span><strong>حصة رقم:</strong> ${sessionState.session_number || 1}</span>
               <span><strong>التاريخ:</strong> ${sessionState.session_date || new Date().toISOString().split('T')[0]}</span>
-              ${sessionState.room ? `<span><strong>القاعة:</strong> ${escapeHtml(sessionState.room)}</span>` : ''}
-              ${sessionState.group?.center_name ? `<span><strong>السنتر:</strong> ${escapeHtml(sessionState.group.center_name)}</span>` : ''}
+              ${sessionState.room ? html`<span><strong>القاعة:</strong> ${escapeHtml(sessionState.room)}</span>` : ''}
+              ${sessionState.group?.center_name ? html`<span><strong>السنتر:</strong> ${escapeHtml(sessionState.group.center_name)}</span>` : ''}
             </div>
           </div>
           
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            ${!isSessionEnded && !isCancelled ? `
+            ${!isSessionEnded && !isCancelled ? html`
               <button class="btn btn-danger" onclick="window.centrlyApp.endActiveSession()" style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700;">
                 ${getIcon('close', 16, '#ffffff')}
                 <span>إنهاء الحصة ورصد الحضور</span>
@@ -351,7 +353,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                 <span>إلغاء الحصة</span>
               </button>
             ` : ''}
-            ${(isRescheduled || isCancelled) ? `
+            ${(isRescheduled || isCancelled) ? html`
               <button class="btn btn-primary" onclick="window.centrlyApp.resumeSessionNow()" style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700; background: var(--centrly-blue-700);">
                 ${getIcon('sessions', 16)}
                 <span>بدء تشغيل الحصة الآن</span>
@@ -365,7 +367,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                 <span>العودة للمجموعات</span>
               </button>
             ` : ''}
-            ${isSessionEnded ? `
+            ${isSessionEnded ? html`
               <button class="btn btn-secondary" onclick="window.centrlyApp.openReceiptModal()" style="display: flex; align-items: center; gap: 0.4rem;">
                 ${getIcon('print', 16)}
                 <span>إيصال التصفية</span>
@@ -382,7 +384,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
       <!-- Main Scanning & Attendance Workspace -->
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.5rem;">
         
-        ${!isSessionEnded ? `
+        ${!isSessionEnded ? html`
         <!-- Barcode / Student Check-in Scanner -->
         <div class="card" style="margin: 0;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
@@ -457,7 +459,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
             </div>
           </div>
         </div>
-        ` : `
+        ` : html`
         <!-- Ended Session Final Summary Card -->
         <div class="card" style="margin: 0; background: #fff; border-top: 4px solid var(--centrly-blue-700); display: flex; flex-direction: column; justify-content: space-between;">
           <div>
@@ -505,7 +507,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
           <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--centrly-text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <span>نسبة الحضور: <b>${attendanceList.length > 0 ? Math.round((attendanceList.filter(a => a.attended).length / attendanceList.length) * 100) : 0}%</b></span>
             <span>لم يسلموا الواجب: <b style="color: var(--centrly-danger);">${attendanceList.filter(a => a.homework === 'missing').length}</b> طالب</span>
-            ${isAssistant ? '<span class="badge badge-secondary" style="font-size: 0.75rem; font-weight: 700;">الإيرادات المالية مقفلة</span>' : ''}
+            ${isAssistant ? markup('<span class="badge badge-secondary" style="font-size: 0.75rem; font-weight: 700;">الإيرادات المالية مقفلة</span>') : ''}
           </div>
         </div>
 
@@ -535,27 +537,27 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
             </thead>
             <tbody>
               ${attendanceList.length > 0 ? attendanceList.map(a => {
-                let deliveryBadge = '<span class="badge badge-secondary">في الانتظار</span>';
+                let deliveryBadge = markup('<span class="badge badge-secondary">في الانتظار</span>');
                 const isFailed = !a.is_makeup && (a.deliveryStatus === 'failed' || a.wa_status === 'failed' || a.deliveryStatus === 'not_delivered');
                 if (a.is_makeup) {
-                  deliveryBadge = '<span class="badge badge-secondary" style="font-size: 0.72rem; color: #64748b;" title="حصة تعويضية - لا يتم إرسال إشعار لولي الأمر">معفى (تعويضي)</span>';
+                  deliveryBadge = markup('<span class="badge badge-secondary" style="font-size: 0.72rem; color: #64748b;" title="حصة تعويضية - لا يتم إرسال إشعار لولي الأمر">معفى (تعويضي)</span>');
                 } else if (isFailed) {
                   const errorTooltip = a.deliveryError ? ` title="${escapeHtml(a.deliveryError)}"` : ' title="تعذر إرسال الإشعار لولي الأمر عبر واتساب"';
-                  deliveryBadge = `<span class="badge badge-danger" style="display: inline-flex; align-items: center; gap: 0.25rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-weight: 700;"${errorTooltip}>${getIcon('close', 12, '#b91c1c')}<span>لم يتم التسليم</span></span>`;
+                  deliveryBadge = html`<span class="badge badge-danger" style="display: inline-flex; align-items: center; gap: 0.25rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-weight: 700;"${errorTooltip}>${getIcon('close', 12, '#b91c1c')}<span>لم يتم التسليم</span></span>`;
                 } else if (a.deliveryStatus === 'manual_opened') {
-                  deliveryBadge='<span class="badge badge-secondary">تم فتح واتساب</span>';
+                  deliveryBadge=markup('<span class="badge badge-secondary">تم فتح واتساب</span>');
                 } else if (a.deliveryStatus === 'delivered' || (a.sent && a.deliveryStatus !== 'failed' && a.wa_status !== 'failed')) {
-                  deliveryBadge = '<span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.25rem;">' + getIcon('check', 12) + '<span>مسجل كمرسل سابقًا</span></span>';
+                  deliveryBadge = '<span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 0.25rem;">' + getIcon('check', 12) + markup('<span>مسجل كمرسل سابقًا</span></span>');
                 } else if (a.deliveryStatus === 'sending') {
-                  deliveryBadge = '<span class="badge badge-warning" style="display: inline-flex; align-items: center; gap: 0.25rem;">' + getIcon('clock', 12) + '<span>قيد الإرسال</span></span>';
+                  deliveryBadge = '<span class="badge badge-warning" style="display: inline-flex; align-items: center; gap: 0.25rem;">' + getIcon('clock', 12) + markup('<span>قيد الإرسال</span></span>');
                 }
 
-                return `
+                return html`
                 <tr>
                   <td style="font-family: monospace; font-weight: 700;">${escapeHtml(a.code)}</td>
                   <td style="font-weight: 700;">
                     ${escapeHtml(a.name)}
-                    ${a.is_makeup ? '<span class="badge badge-warning" style="font-size: 0.65rem; margin-right: 0.35rem;">تعويضي</span>' : ''}
+                    ${a.is_makeup ? markup('<span class="badge badge-warning" style="font-size: 0.65rem; margin-right: 0.35rem;">تعويضي</span>') : ''}
                   </td>
                   <td>
                     <button 
@@ -569,7 +571,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                     </button>
                   </td>
                   <td style="color: var(--centrly-text); font-size: 0.85rem;">
-                    ${(a.comment && a.comment !== 'حصة تعويضية' && !a.comment.startsWith('حصة تعويضية')) ? `<span style="background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; color: var(--centrly-ink);">${escapeHtml(a.comment)}</span>` : '<span style="color: #94a3b8;">لا توجد</span>'}
+                    ${(a.comment && a.comment !== 'حصة تعويضية' && !a.comment.startsWith('حصة تعويضية')) ? `<span style="background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; color: var(--centrly-ink);">${escapeHtml(a.comment)}</span>` : markup('<span style="color: #94a3b8;">لا توجد</span>')}
                   </td>
                   <td style="font-size: 0.8rem; color: var(--centrly-text); font-family: monospace;">${escapeHtml(a.time || '—')}</td>
                   <td>${deliveryBadge}</td>
@@ -587,7 +589,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
                   </td>
                 </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لم يتم تسجيل أي حضور حتى الآن. استخدم نموذج المسح أعلاه لبدء رصد الحضور.
@@ -786,7 +788,7 @@ export function registerSessionsActions(app) {
 
     if (matches.length === 0) {
       suggestionsBox.style.display = 'block';
-      suggestionsBox.innerHTML = `
+      suggestionsBox.innerHTML = html`
         <div style="padding: 0.75rem 1rem; color: var(--centrly-text); font-size: 0.85rem; text-align: center;">
           لا يوجد طالب مطابق لهذا الاسم أو الكود
         </div>
@@ -908,7 +910,7 @@ export function registerSessionsActions(app) {
         feedback.style.backgroundColor = '#fef2f2';
         feedback.style.color = '#b91c1c';
         feedback.style.border = '1px solid #fecaca';
-        feedback.innerHTML = `
+        feedback.innerHTML = html`
           <strong>الطالب غير مسجل في المنظومة:</strong> لم يتم العثور على طالب يطابق "${escapeHtml(query)}". يمكنك تسجيله وإضافته فوراً إلى الحصة بالأسفل.
         `;
       }
@@ -953,7 +955,7 @@ export function registerSessionsActions(app) {
       }
       const elapsedDays = (Date.now() - Number(reachedTimestamp)) / (1000 * 60 * 60 * 24);
       if (elapsedDays > 3) {
-        this.showToast('تم استنفاد سعة الطلاب بالكامل وتجاوزت مهلة السماح. يرجى ترقية الباقة لإضافة طلاب جدد.', 'danger');
+        this.showToast(uiText('تم استنفاد سعة الطلاب بالكامل وتجاوزت مهلة السماح. يرجى ترقية الباقة لإضافة طلاب جدد.'), 'danger');
         this.showQuotaBlockedModal(currentCount, studentLimit);
         return;
       }
@@ -964,11 +966,11 @@ export function registerSessionsActions(app) {
     const studentPhone = document.getElementById('inlineNewStudentPhone')?.value.trim();
 
     if (!name) {
-      this.showToast('يرجى إدخال اسم الطالب بالكامل', 'error');
+      this.showToast(uiText('يرجى إدخال اسم الطالب بالكامل'), 'error');
       return;
     }
     if (!parentPhone || parentPhone.length < 11) {
-      this.showToast('يرجى إدخال رقم هاتف ولي أمر صحيح (11 رقماً)', 'error');
+      this.showToast(uiText('يرجى إدخال رقم هاتف ولي أمر صحيح (11 رقماً)'), 'error');
       return;
     }
 
@@ -1179,7 +1181,7 @@ export function registerSessionsActions(app) {
     if (item) {
       item.homework = newStatus;
       this.persistSessionState();
-      this.showToast('تم تحديث حالة الواجب', 'info');
+      this.showToast(uiText('تم تحديث حالة الواجب'), 'info');
       const sid = this.sessionState?.id;
       if (sid && item.student_id) {
         this.enqueueOfflineAttendance(sid, {
@@ -1531,7 +1533,7 @@ export function registerSessionsActions(app) {
           homework: (att.homework_status && att.homework_status !== 'none') ? att.homework_status : (existing?.homework || 'none'),
           quiz_score: (att.quiz_score !== undefined && att.quiz_score !== null) ? Number(att.quiz_score) : (existing?.quiz_score ?? null),
           comment: att.comment || existing?.comment || '',
-          time: att.time || (att.created_at ? new Date(att.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : (existing?.time || '')),
+          time: att.time || (att.created_at ? new Date(att.created_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : (existing?.time || '')),
           deliveryStatus: delivery,
           wa_status: att.wa_status || existing?.wa_status || null,
           sent: Boolean(att.sent || att.wa_status === 'sent' || existing?.sent),
@@ -1690,7 +1692,7 @@ export function registerSessionsActions(app) {
         if (local) {
           if (!local.attended && sAtt.attended) {
             local.attended = true;
-            local.time = sAtt.time || (sAtt.created_at ? new Date(sAtt.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : local.time);
+            local.time = sAtt.time || (sAtt.created_at ? new Date(sAtt.created_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : local.time);
             local.is_makeup = Boolean(sAtt.is_makeup);
             if (sAtt.homework_status) local.homework = sAtt.homework_status;
             if (sAtt.quiz_score !== null && sAtt.quiz_score !== undefined) local.quiz_score = sAtt.quiz_score;
@@ -1720,7 +1722,7 @@ export function registerSessionsActions(app) {
             homework: sAtt.homework_status || 'none',
             quiz_score: sAtt.quiz_score ?? null,
             comment: sAtt.comment || '',
-            time: sAtt.time || (sAtt.created_at ? new Date(sAtt.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : ''),
+            time: sAtt.time || (sAtt.created_at ? new Date(sAtt.created_at).toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' }) : ''),
             deliveryStatus: (sAtt.wa_status === 'sent' || sAtt.sent) ? 'delivered' : 'pending',
             wa_status: sAtt.wa_status || null,
             sent: Boolean(sAtt.sent || sAtt.wa_status === 'sent'),
@@ -1765,10 +1767,10 @@ export function registerSessionsActions(app) {
 
   app.openEndSessionConfirmModal = function openEndSessionConfirmModal() {
     if (!this.sessionState.id) {
-      this.showToast('لا توجد حصة نشطة لإنهائها.', 'info');
+      this.showToast(uiText('لا توجد حصة نشطة لإنهائها.'), 'info');
       return;
     }
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 0.5rem 0;">
         <div style="margin-bottom: 0.75rem; display: flex; justify-content: center; color: #dc2626;">
           ${getIcon('close', 42, '#dc2626')}
@@ -1781,7 +1783,7 @@ export function registerSessionsActions(app) {
         </p>
       </div>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">
         إلغاء
       </button>
@@ -1793,7 +1795,7 @@ export function registerSessionsActions(app) {
         نعم، إنهاء الحصة وتثبيت الكشف
       </button>
     `;
-    this.showModal('تأكيد إنهاء الحصة الدراسية', bodyHtml, footerHtml);
+    this.showModal(uiText('تأكيد إنهاء الحصة الدراسية'), bodyHtml, footerHtml);
   }
 
   app.finalizeEndSession = async function finalizeEndSession() {
@@ -1855,7 +1857,7 @@ export function registerSessionsActions(app) {
       this.persistSessionState();
       this.stopLiveSessionSync();
       this.updateNavbarBadge();
-      this.showToast('تم إنهاء الحصة وتثبيت كشف الحضور بنجاح.', 'success');
+      this.showToast(uiText('تم إنهاء الحصة وتثبيت كشف الحضور بنجاح.'), 'success');
       this.renderMainContent();
     } catch (err) {
       // If server returns NOT_FOUND / Session not found, finish locally to never trap the user
@@ -1864,7 +1866,7 @@ export function registerSessionsActions(app) {
         this.persistSessionState();
         this.stopLiveSessionSync();
         this.updateNavbarBadge();
-        this.showToast('تم إنهاء الحصة وتثبيت كشف الحضور بنجاح.', 'success');
+        this.showToast(uiText('تم إنهاء الحصة وتثبيت كشف الحضور بنجاح.'), 'success');
         this.renderMainContent();
         return;
       }
@@ -1890,20 +1892,20 @@ export function registerSessionsActions(app) {
     localStorage.removeItem(this.getStorageKey?.('centrly_active_session_id') || 'centrly_active_session_id');
     this.stopLiveSessionSync();
     this.updateNavbarBadge();
-    this.showToast('تم إغلاق الحصة بنجاح، يمكنك الآن بدء حصة جديدة.', 'info');
+    this.showToast(uiText('تم إغلاق الحصة بنجاح، يمكنك الآن بدء حصة جديدة.'), 'info');
     this.renderMainContent();
   }
 
   app.resumeSessionNow = function resumeSessionNow() {
     if (!this.sessionState || !this.sessionState.id) {
-      this.showToast('لا توجد حصة قيد التشغيل للتفعيل', 'warning');
+      this.showToast(uiText('لا توجد حصة قيد التشغيل للتفعيل'), 'warning');
       return;
     }
     this.sessionState.status = 'in_progress';
     this.persistSessionState();
     this.startLiveSessionSync();
     this.updateNavbarBadge();
-    this.showToast('تم تفعيل الحصة بنجاح! رصد الحضور متاح الآن.', 'success');
+    this.showToast(uiText('تم تفعيل الحصة بنجاح! رصد الحضور متاح الآن.'), 'success');
     this.renderMainContent();
     this.focusScanInput();
   }
@@ -1911,7 +1913,7 @@ export function registerSessionsActions(app) {
   // Single Student Note Modal
   app.openStudentNoteModal = function openStudentNoteModal(studentCodeOrId, studentName, currentNote = '') {
     const cleanNote = (currentNote === 'حصة تعويضية' || (typeof currentNote === 'string' && currentNote.startsWith('حصة تعويضية'))) ? '' : currentNote;
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="studentNoteForm" onsubmit="window.centrlyApp.handleSaveStudentNote(event, '${escapeHtml(studentCodeOrId)}')">
         <div class="form-group" style="margin-bottom: 1rem;">
           <label class="form-label" style="font-weight: 700;">اسم الطالب:</label>
@@ -1923,7 +1925,7 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="studentNoteForm" class="btn btn-primary" style="font-weight: 700;">حفظ الملاحظة</button>
     `;
@@ -1959,16 +1961,16 @@ export function registerSessionsActions(app) {
   app.openBatchNotesModal = function openBatchNotesModal() {
     const list = this.sessionState.attendanceList || [];
     if (list.length === 0) {
-      this.showToast('لم يتم تسجيل أي حضور حتى الآن لإضافة ملاحظات.', 'info');
+      this.showToast(uiText('لم يتم تسجيل أي حضور حتى الآن لإضافة ملاحظات.'), 'info');
       return;
     }
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="batchNotesForm" onsubmit="window.centrlyApp.handleSaveBatchNotes(event)">
         <p style="font-size: 0.85rem; color: var(--centrly-text); margin-bottom: 1rem;">
           أضف أو عدّل ملاحظات الطلاب الحاضرين دفعة واحدة. هذه الملاحظات ستُرفق مع تقارير الواتساب:
         </p>
         <div style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-left: 0.25rem;">
-          ${list.map((a, idx) => `
+          ${list.map((a, idx) => html`
             <div style="border: 1px solid var(--centrly-line); border-radius: 8px; padding: 0.6rem 0.75rem; background: #fafbfc;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
                 <span style="font-weight: 700; font-size: 0.9rem; color: var(--centrly-ink);">${idx + 1}. ${escapeHtml(a.name)} (${escapeHtml(a.code)})</span>
@@ -1980,11 +1982,11 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="batchNotesForm" class="btn btn-primary" style="font-weight: 700;">حفظ جميع الملاحظات</button>
     `;
-    this.showModal('إضافة ومراجعة ملاحظات الطلاب', bodyHtml, footerHtml);
+    this.showModal(uiText('إضافة ومراجعة ملاحظات الطلاب'), bodyHtml, footerHtml);
   }
 
   app.handleSaveBatchNotes = async function handleSaveBatchNotes(e) {
@@ -2029,10 +2031,10 @@ export function registerSessionsActions(app) {
       const res = await request('/groups').catch(() => []);
       this.groups = Array.isArray(res) ? res : (res.groups || []);
     }
-    const groupOptions = (this.groups || []).map(g => `<option value="${g.id}">${escapeHtml(g.name)} (${escapeHtml(g.center_name || 'السنتر')})</option>`).join('');
+    const groupOptions = (this.groups || []).map(g => `<option value="${g.id}">${escapeHtml(g.name)} (${escapeHtml(g.center_name || t('السنتر'))})</option>`).join('');
     const defaultGroup = (this.groups && this.groups.length > 0) ? this.groups[0] : null;
     const defaultRoom = defaultGroup ? (defaultGroup.room || defaultGroup.room_name || '') : '';
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="startNewSessionForm" onsubmit="window.centrlyApp.handleStartSessionSubmit(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">اختر المجموعة لبدء الحصة *</label>
@@ -2046,13 +2048,13 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="startNewSessionForm" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('sessions', 16)} <span>بدء الحصة الآن</span>
       </button>
     `;
-    this.showModal('بدء حصة جديدة', bodyHtml, footerHtml);
+    this.showModal(uiText('بدء حصة جديدة'), bodyHtml, footerHtml);
   }
 
   app.onStartSessionGroupChange = function onStartSessionGroupChange(groupId) {
@@ -2090,7 +2092,7 @@ export function registerSessionsActions(app) {
 
     const displayGroups = otherGroups.length > 0 ? otherGroups : allGroups;
 
-    const listHtml = displayGroups.length > 0 ? `
+    const listHtml = displayGroups.length > 0 ? html`
       <div style="margin-bottom: 1rem;">
         <input type="text" id="otherSessionsSearchInput" class="form-input" placeholder="ابحث باسم المجموعة أو السنتر..." oninput="window.centrlyApp.filterOtherSessionsList(this.value)" style="width: 100%;">
       </div>
@@ -2098,15 +2100,15 @@ export function registerSessionsActions(app) {
         ${displayGroups.map(g => {
           const scheduleDisplay = g.day_of_week && g.session_time 
             ? `${g.day_of_week} • ${g.session_time}` 
-            : (g.schedule || 'موعد غير محدد');
-          return `
+            : (g.schedule || t('موعد غير محدد'));
+          return html`
             <div class="other-session-item" data-search="${escapeHtml((g.name + ' ' + (g.center_name || g.centerName || '') + ' ' + scheduleDisplay).toLowerCase())}" style="border: 1px solid var(--centrly-line); border-radius: 10px; padding: 0.85rem 1rem; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
               <div>
                 <div style="font-weight: 800; font-size: 0.95rem; color: var(--centrly-ink);">${escapeHtml(g.name)}</div>
                 <div style="font-size: 0.8rem; color: var(--centrly-text); margin-top: 0.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
                   <span>${getIcon('calendar', 14)} <b>${escapeHtml(scheduleDisplay)}</b></span>
-                  <span>${getIcon('center', 14)} <b>${escapeHtml(g.center_name || g.centerName || 'السنتر')}</b></span>
-                  ${g.room_name || g.room ? `<span>القاعة: <b>${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
+                  <span>${getIcon('center', 14)} <b>${escapeHtml(g.center_name || g.centerName || t('السنتر'))}</b></span>
+                  ${g.room_name || g.room ? html`<span>القاعة: <b>${escapeHtml(g.room_name || g.room)}</b></span>` : ''}
                   <span>${escapeHtml(g.studentCount || g.students_count || 0)} طالب</span>
                 </div>
               </div>
@@ -2118,20 +2120,20 @@ export function registerSessionsActions(app) {
           `;
         }).join('')}
       </div>
-    ` : `
+    ` : html`
       <div style="text-align: center; padding: 2rem 1rem; color: var(--centrly-text);">
         لا توجد أي مجموعات مسجلة حتى الآن.
       </div>
     `;
 
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="button" class="btn btn-primary" onclick="window.centrlyApp.closeModal(); window.centrlyApp.openCreateGroupModal();" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700;">
         ${getIcon('add', 16)} <span>إنشاء مجموعة جديدة</span>
       </button>
     `;
 
-    this.showModal('اختيار حصة من الحصص والمجموعات الأخرى', listHtml, footerHtml);
+    this.showModal(uiText('اختيار حصة من الحصص والمجموعات الأخرى'), listHtml, footerHtml);
   }
 
   app.filterOtherSessionsList = function filterOtherSessionsList(query) {
@@ -2144,7 +2146,7 @@ export function registerSessionsActions(app) {
   }
 
   app.promptEndSessionFlow = function promptEndSessionFlow() {
-    const bodyHtml = `
+    const bodyHtml = html`
       <div style="text-align: center; padding: 0.5rem 0;">
         <div style="margin-bottom: 0.75rem; color: var(--centrly-blue-700); display: flex; justify-content: center;">
           ${getIcon('sessions', 42)}
@@ -2165,7 +2167,7 @@ export function registerSessionsActions(app) {
         </div>
       </div>
     `;
-    this.showModal('تأكيد إنهاء الحصة', bodyHtml, '');
+    this.showModal(uiText('تأكيد إنهاء الحصة'), bodyHtml, '');
   }
 
   app.confirmEndSessionDirect = async function confirmEndSessionDirect() {
@@ -2173,7 +2175,7 @@ export function registerSessionsActions(app) {
   }
 
   app.openCancelSessionModal = function openCancelSessionModal(idOrGroupId) {
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="cancelSessionForm" onsubmit="window.centrlyApp.handleCancelSessionSubmit(event, '${escapeHtml(idOrGroupId)}')"><label class="form-label">تاريخ الحصة<input type="date" id="scheduleOriginalDate" class="form-input" value="${escapeHtml(this.sessionState?.id===idOrGroupId?String(this.sessionState.session_date || portalCairoClock().date).slice(0,10):portalCairoClock().date)}" required></label>
         <div class="form-group">
           <label class="form-label" style="font-weight: 700;">سبب الإلغاء (ملاحظة داخلية)</label>
@@ -2181,21 +2183,21 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">تراجع</button>
       <button type="submit" form="cancelSessionForm" class="btn btn-primary" style="background: var(--centrly-danger); border-color: var(--centrly-danger); font-weight: 700;">تأكيد إلغاء الحصة</button>
     `;
-    this.showModal('إلغاء الحصة', bodyHtml, footerHtml);
+    this.showModal(uiText('إلغاء الحصة'), bodyHtml, footerHtml);
   }
 
   app.showSavedScheduleNotice = function(result){
     const session=result.session;
-    this.showModal('تم حفظ الحصة',`<div style="display:grid;gap:1rem"><p>التغيير محفوظ في الجدول. لم تُرسل أي رسالة تلقائيًا.</p>${renderSourceAnnouncementButton('session',session.id,this)}<p style="font-size:.85rem">راجع المسودة واختر الطلاب أو أولياء الأمور قبل النشر أو الإرسال.</p></div>`,'<button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.closeModal()">متابعة الجدول</button>');
+    this.showModal(uiText('تم حفظ الحصة'),html`<div style="display:grid;gap:1rem"><p>التغيير محفوظ في الجدول. لم تُرسل أي رسالة تلقائيًا.</p>${renderSourceAnnouncementButton('session',session.id,this)}<p style="font-size:.85rem">راجع المسودة واختر الطلاب أو أولياء الأمور قبل النشر أو الإرسال.</p></div>`,markup('<button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.closeModal()">متابعة الجدول</button>'));
   };
   app.saveSessionScheduleChange = async function(event,id,action){
     event.preventDefault();const control=event.submitter;if(control?.disabled)return;
     const clean=String(id).replace(/^(?:rec-|sess-|group-)/,'');
-    if(this.sessionState?.id===clean && ((this.sessionState.attendanceList || []).some(row=>row.attended || row.comment || row.quiz_score!=null) || (this.getOfflineAttendanceQueue?.() || []).some(row=>row.session_id===clean))){this.showToast('فيه رصد حضور محفوظ أو منتظر المزامنة؛ زامنه واحتفظ بسجل الحصة','warning');return;}
+    if(this.sessionState?.id===clean && ((this.sessionState.attendanceList || []).some(row=>row.attended || row.comment || row.quiz_score!=null) || (this.getOfflineAttendanceQueue?.() || []).some(row=>row.session_id===clean))){this.showToast(uiText('فيه رصد حضور محفوظ أو منتظر المزامنة؛ زامنه واحتفظ بسجل الحصة'),'warning');return;}
     const identity=[this.user?.id,this.user?.tenant_id,this.delegation?.actor?.id || ''].join(':');
     const body={action,id:clean,is_group:(this.groups || []).some(group=>group.id===clean),session_date:document.getElementById('scheduleOriginalDate')?.value || portalCairoClock().date,
       ...(action==='cancel'?{reason:document.getElementById('cancelReasonInput')?.value || ''}:{new_date:document.getElementById('rescheduleNewDate')?.value,new_time:document.getElementById('rescheduleNewTime')?.value,reason:document.getElementById('rescheduleReason')?.value || ''})};
@@ -2212,7 +2214,7 @@ export function registerSessionsActions(app) {
   app.handleCancelSessionSubmit = function(event,id){return this.saveSessionScheduleChange(event,id,'cancel');};
 
   app.openRescheduleModal = function openRescheduleModal(idOrGroupId) {
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="rescheduleSessionForm" onsubmit="window.centrlyApp.handleRescheduleSessionSubmit(event, '${escapeHtml(idOrGroupId)}')"><label class="form-label">تاريخ الحصة الأصلي<input type="date" id="scheduleOriginalDate" class="form-input" value="${escapeHtml(this.sessionState?.id===idOrGroupId?String(this.sessionState.session_date || portalCairoClock().date).slice(0,10):portalCairoClock().date)}" required></label>
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">الموعد البديل الجديد *</label>
@@ -2228,17 +2230,17 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">تراجع</button>
       <button type="submit" form="rescheduleSessionForm" class="btn btn-primary" style="font-weight: 700;">تأكيد التأجيل</button>
     `;
-    this.showModal('تأجيل موعد الحصة', bodyHtml, footerHtml);
+    this.showModal(uiText('تأجيل موعد الحصة'), bodyHtml, footerHtml);
   }
 
   app.handleRescheduleSessionSubmit = function(event,id){return this.saveSessionScheduleChange(event,id,'reschedule');};
 
   app.openParentNoteModal = function openParentNoteModal(studentId, studentName = 'الطالب') {
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="parentNoteForm" onsubmit="window.centrlyApp.handleSendParentNote(event, '${escapeHtml(studentId)}')">
         <div class="form-group">
           <label class="form-label" style="font-weight: 700;">الملاحظة الموجهة لولي أمر (${escapeHtml(studentName)}) *</label>
@@ -2247,7 +2249,7 @@ export function registerSessionsActions(app) {
         <div id="parentNoteFeedback" style="display: none; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; margin-top: 0.5rem;"></div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="parentNoteForm" id="btnSendParentNote" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
         ${getIcon('whatsapp', 16)} <span>إرسال لولي الأمر</span>
@@ -2301,7 +2303,7 @@ export function registerSessionsActions(app) {
     if (!this.sessionState.id) return;
     const currentPrice = this.sessionState.group?.price ?? 100;
     const currentRoom = this.sessionState.room || this.sessionState.group?.room || this.sessionState.group?.room_name || '';
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="editSessionModalForm" onsubmit="window.centrlyApp.handleSaveSessionEdit(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">موضوع / عنوان الحصة</label>
@@ -2321,11 +2323,11 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="editSessionModalForm" class="btn btn-primary" style="font-weight: 700;">حفظ التعديلات</button>
     `;
-    this.showModal('تعديل بيانات الحصة الحالية', bodyHtml, footerHtml);
+    this.showModal(uiText('تعديل بيانات الحصة الحالية'), bodyHtml, footerHtml);
   }
 
   app.handleSaveSessionEdit = function handleSaveSessionEdit(e) {
@@ -2345,7 +2347,7 @@ export function registerSessionsActions(app) {
       }
       this.persistSessionState();
       this.closeModal();
-      this.showToast('تم تحديث بيانات الحصة بنجاح', 'success');
+      this.showToast(uiText('تم تحديث بيانات الحصة بنجاح'), 'success');
       this.renderMainContent();
     }
   }
@@ -2356,7 +2358,7 @@ export function registerSessionsActions(app) {
     const cleanDefaultId = defaultGroupId ? String(defaultGroupId).replace(/^rec-/, '') : null;
     const groupOptions = (this.groups || []).map(g => `<option value="${escapeHtml(g.id)}" ${cleanDefaultId === g.id ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('');
     const todayIso = portalCairoClock().date;
-    const bodyHtml = `
+    const bodyHtml = html`
       <form id="scheduleSessionForm" onsubmit="window.centrlyApp.handleCreateExtraSession(event)">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label class="form-label" style="font-weight: 700;">المجموعة *</label>
@@ -2378,11 +2380,11 @@ export function registerSessionsActions(app) {
         </div>
       </form>
     `;
-    const footerHtml = `
+    const footerHtml = html`
       <button type="button" class="btn btn-secondary" onclick="window.centrlyApp.closeModal()">إلغاء</button>
       <button type="submit" form="scheduleSessionForm" class="btn btn-primary" style="font-weight: 700;">جدولة الحصة الإضافية</button>
     `;
-    this.showModal('إضافة حصة إضافية في الجدول', bodyHtml, footerHtml);
+    this.showModal(uiText('إضافة حصة إضافية في الجدول'), bodyHtml, footerHtml);
   }
 
   app.handleCreateExtraSession = async function handleCreateExtraSession(e) {
@@ -2426,7 +2428,7 @@ export function registerSessionsActions(app) {
   }
 
   app.dispatchSessionWhatsAppMessages = function(){
-    if(this.delegation && !(this.delegation.permissions?.['reports.view'] && this.delegation.permissions?.['reports.send'])){this.showToast('تحتاج صلاحية عرض تقارير الطلاب وإرسالها لفتح رسائل المتابعة','warning');return;}
+    if(this.delegation && !(this.delegation.permissions?.['reports.view'] && this.delegation.permissions?.['reports.send'])){this.showToast(uiText('تحتاج صلاحية عرض تقارير الطلاب وإرسالها لفتح رسائل المتابعة'),'warning');return;}
     const date=String(this.sessionState.session_date || portalCairoClock().date).slice(0,10);
     this.openFollowupReports({group_id:this.sessionState.group?.id || this.sessionState.group_id || '',from:date,to:date});
   };
@@ -2434,7 +2436,7 @@ export function registerSessionsActions(app) {
   app.downloadBarcodeSheet = async function downloadBarcodeSheet(groupId) {
     const targetGroupId = groupId || (this.groups && this.groups[0]?.id);
     if (!targetGroupId) {
-      this.showToast('يرجى إنشاء مجموعة دراسية أولاً لطباعة كروت الباركود لطلابها.', 'info');
+      this.showToast(uiText('يرجى إنشاء مجموعة دراسية أولاً لطباعة كروت الباركود لطلابها.'), 'info');
       return;
     }
     try {
@@ -2476,7 +2478,7 @@ export function registerSessionsActions(app) {
     const assignedRoom = (customRoom !== null && customRoom !== undefined && customRoom !== '')
       ? customRoom
       : (grp?.room || grp?.room_name || '');
-    this.showToast('جاري بدء وتجهيز الحصة...', 'info');
+    this.showToast(uiText('جاري بدء وتجهيز الحصة...'), 'info');
 
     let serverSession=null;
     const todayStr=portalCairoClock().date;

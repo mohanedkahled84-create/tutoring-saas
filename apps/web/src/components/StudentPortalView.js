@@ -1,12 +1,13 @@
-import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.40';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.40';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.40';
-import { getIcon } from "../utils/icons.js?v=9.99.40";
-import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.40";
-import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.40";
-import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.40";
-import { request } from "../services/api.js?v=9.99.40";
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.41';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.41';
+import { getIcon } from "../utils/icons.js?v=9.99.41";
+import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.41";
+import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.41";
+import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.41";
+import { request } from "../services/api.js?v=9.99.41";
 
 /**
  * Centrly Student Web Portal Component
@@ -73,7 +74,7 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
 
   // 1. Gated and Locked State
   if (isGatedByHw && !isUnlocked) {
-    return `
+    return html`
       <div style="padding: 1rem; border-radius: 0.75rem; background: #fffbeb; border: 1.5px dashed #f59e0b; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
         <div style="flex: 1; min-width: 180px;">
           <div style="margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem;">
@@ -88,9 +89,9 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
           <div style="font-size: 0.8rem; color: #92400e; display: flex; align-items: center; gap: 0.35rem; line-height: 1.4;">
             ${getIcon('info', 14, '#b45309')}
             <span>
-              ${isSubmittedPending 
-                ? `تم تسليم الواجب (<strong>${escapeHtml(reqHwTitle)}</strong>) وهو قيد مراجعة واعتماد المعلم لفتح الفيديو تلقائياً فور الاعتماد.` 
-                : `يتطلب فتح ومشاهدة الفيديو <strong>اعتماد تسليم واجب: "${escapeHtml(reqHwTitle)}"</strong> أولاً من المعلم.`}
+              ${isSubmittedPending
+                ? html`تم تسليم الواجب (<strong>${escapeHtml(reqHwTitle)}</strong>) وهو قيد مراجعة واعتماد المعلم لفتح الفيديو تلقائياً فور الاعتماد.`
+                : html`يتطلب فتح ومشاهدة الفيديو <strong>اعتماد تسليم واجب: "${escapeHtml(reqHwTitle)}"</strong> أولاً من المعلم.`}
             </span>
           </div>
         </div>
@@ -101,12 +102,12 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
             ${getIcon('video', 13, '#ffffff')}
             <span>مشاهدة الفيديو</span>
           </button>
-          ${isSubmittedPending ? `
+          ${isSubmittedPending ? html`
             <span style="display: inline-flex; align-items: center; gap: 0.35rem; background: #fef3c7; color: #b45309; padding: 0.45rem 0.75rem; border-radius: 0.5rem; font-size: 0.76rem; font-weight: 800; border: 1px solid #fde68a;">
               ${getIcon('clock', 13, '#b45309')}
               <span>الواجب قيد الاعتماد</span>
             </span>
-          ` : `
+          ` : html`
             <button type="button" onclick="window.scrollToHomework && window.scrollToHomework('${escapeHtml(m.pages || '')}')"
               style="display: inline-flex; align-items: center; gap: 0.35rem; background: #f59e0b; color: #ffffff; padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: none; font-size: 0.76rem; font-weight: 800; cursor: pointer;">
               ${getIcon('homework', 13, '#ffffff')}
@@ -119,9 +120,9 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
   }
 
   // 2. Unlocked State (either open or requirements met)
-  const typeBadge = isPdf 
-    ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('file', 12, '#1d4ed8')} PDF</span>` 
-    : (isVideo ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('video', 12, '#1d4ed8')} فيديو شرح</span>` : `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('link', 12, '#1d4ed8')} رابط</span>`);
+  const typeBadge = isPdf
+    ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('file', 12, '#1d4ed8')} PDF</span>`
+    : (isVideo ? html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('video', 12, '#1d4ed8')} فيديو شرح</span>` : html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('link', 12, '#1d4ed8')} رابط</span>`);
 
   return `
     <div style="padding: 0.9rem 1rem; border-radius: 0.75rem; background: ${isGatedByHw ? '#f0fdf4' : '#f8fafc'}; border: 1px solid ${isGatedByHw ? '#bbf7d0' : '#e2e8f0'}; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -130,7 +131,7 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
           <span style="font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 0.3rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
             ${typeBadge}
           </span>
-          ${isGatedByHw ? `
+          ${isGatedByHw ? html`
             <span style="font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 0.3rem; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 0.2rem;">
               ${getIcon('check', 11, '#047857')}
               <span>تم فتح الفيديو (الواجب معتمد)</span>
@@ -150,7 +151,7 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
       ${(() => {
         if (!resolvedMatUrl || resolvedMatUrl === '#') return '';
         if (isVideo) {
-          return `
+          return html`
             <div>
               <button type="button" onclick="window.centrlyPlayVideoWithWatermark ? window.centrlyPlayVideoWithWatermark('${escapeHtml(resolvedMatUrl)}', '${escapeHtml(m.title)}', '${escapeHtml(studentWatermark)}') : window.open('${escapeHtml(resolvedMatUrl)}', '_blank')"
                 style="display: inline-flex; align-items: center; gap: 0.35rem; background: #2563eb; color: #ffffff; padding: 0.45rem 0.85rem; border-radius: 0.5rem; border: none; font-size: 0.8rem; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(37,99,235,0.25);">
@@ -176,7 +177,7 @@ export function renderStudentStudyMaterialCard(m, student = {}, homeworkMaterial
 
 export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard') {
   if (portalData.error || !portalData.student) {
-    return `
+    return html`
       <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f8fafc; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; direction: rtl;">
         <div style="max-width: 480px; width: 100%; background: #fff; border-radius: 1rem; padding: 2.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; text-align: center;">
           <div style="display: flex; justify-content: center; margin-bottom: 0.75rem;">${getIcon('lock', 48, '#ef4444')}</div>
@@ -294,7 +295,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
     return dateB.localeCompare(dateA);
   });
 
-  return `
+  return html`
     <div style="box-sizing: border-box; min-height: 100dvh; background-color: #f6f8fb; color: #0f172a; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); font: 16px/1.7 system-ui, -apple-system, sans-serif; direction: rtl;">
       <div style="max-width: 780px; margin: auto; display: flex; flex-direction: column; gap: 18px;">
 
@@ -334,13 +335,13 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
           </p>
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
             <span style="color: #475569; font-size: 15px;">${escapeHtml(student.group_name || '')}</span>
-            ${student.student_code ? `<small style="color: #475569; font-size: 13px;">كود الطالب <b style="direction: ltr; unicode-bidi: isolate; color: #0f172a;">${escapeHtml(student.student_code)}</b></small>` : ''}
+            ${student.student_code ? html`<small style="color: #475569; font-size: 13px;">كود الطالب <b style="direction: ltr; unicode-bidi: isolate; color: #0f172a;">${escapeHtml(student.student_code)}</b></small>` : ''}
           </div>
         </section>
 
         ${renderPortalHomeSummary(portalData)}
         <!-- Teacher Direct WhatsApp Contact Card -->
-        ${teacherWaUrl ? `
+        ${teacherWaUrl ? html`
           <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 12px;">
               <div style="width: 40px; height: 40px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -404,7 +405,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
         <!-- ================= TAB 1: DASHBOARD (الرئيسية والمهام) ================= -->
         <div id="student-tab-content-dashboard" style="display: ${activeTab === 'dashboard' ? 'flex' : 'none'}; flex-direction: column; gap: 1rem;">
-          
+
           <!-- 3 Summary KPIs -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
             <div style="background: #ffffff; padding: 18px; border-radius: 18px; border: 1px solid #e2e8f0; display: grid; gap: 6px; text-align: start;">
@@ -451,12 +452,12 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-              ${activeHomeworks.length > 0 ? `
+              ${activeHomeworks.length > 0 ? html`
                 <div style="padding: 0.85rem 1rem; border-radius: 0.75rem; background: #fffbeb; border: 1px solid #fef3c7; border-right: 4px solid #f59e0b; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                   <div>
                     <span style="font-size: 0.7rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 0.15rem 0.45rem; border-radius: 0.3rem;">واجب مطلوب للتسليم</span>
                     <h4 style="font-size: 0.92rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0 0 0;">${escapeHtml(activeHomeworks[0].title)}</h4>
-                    ${activeHomeworks[0].due_date ? `<div style="font-size: 0.75rem; color: #92400e; margin-top: 0.15rem;">ينتهي: ${escapeHtml(activeHomeworks[0].due_date)}</div>` : ''}
+                    ${activeHomeworks[0].due_date ? html`<div style="font-size: 0.75rem; color: #92400e; margin-top: 0.15rem;">ينتهي: ${escapeHtml(activeHomeworks[0].due_date)}</div>` : ''}
                   </div>
                   <button type="button" onclick="window.switchStudentPortalTab('materials')" class="btn btn-sm btn-primary" style="font-weight: 800; font-size: 0.8rem; padding: 0.45rem 0.9rem; border-radius: 0.5rem;">
                     تسليم الواجب الآن
@@ -464,7 +465,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                 </div>
               ` : ''}
 
-              ${onlineQuizzes.length > 0 ? `
+              ${onlineQuizzes.length > 0 ? html`
                 <div style="padding: 0.85rem 1rem; border-radius: 0.75rem; background: #eff6ff; border: 1px solid #dbeafe; border-right: 4px solid #2563eb; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                   <div>
                     <span style="font-size: 0.7rem; font-weight: 800; color: #1d4ed8; background: #dbeafe; padding: 0.15rem 0.45rem; border-radius: 0.3rem;">امتحان أونلاين متاح</span>
@@ -477,7 +478,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                 </div>
               ` : ''}
 
-              ${videoMaterials.length > 0 ? `
+              ${videoMaterials.length > 0 ? html`
                 <div style="padding: 0.85rem 1rem; border-radius: 0.75rem; background: #f5f3ff; border: 1px solid #ede9fe; border-right: 4px solid #7c3aed; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                   <div>
                     <span style="font-size: 0.7rem; font-weight: 800; color: #6d28d9; background: #ede9fe; padding: 0.15rem 0.45rem; border-radius: 0.3rem;">فيديو شرح متاح</span>
@@ -512,7 +513,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
         <!-- ================= TAB 1: MATERIALS & HOMEWORK (TOP OF PAGE) ================= -->
         <div id="student-tab-content-materials" style="display: ${activeTab === 'materials' ? 'flex' : 'none'}; flex-direction: column; gap: 1rem;">
-          
+
           <!-- Homework & Materials KPI Summary -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
             <div style="background: #fff; padding: 1rem 0.85rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
@@ -551,7 +552,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
           <!-- Free PDF Helper & Conversion Guide Accordion (Collapsible) -->
           <div id="student-pdf-helper-card" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.85rem; overflow: hidden; box-shadow: 0 1px 4px rgba(16, 185, 129, 0.05);">
-            <button type="button" onclick="window.togglePdfHelper ? window.togglePdfHelper() : null" 
+            <button type="button" onclick="window.togglePdfHelper ? window.togglePdfHelper() : null"
               style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.1rem; background: #f0fdf4; border: none; cursor: pointer; text-align: right; transition: background 0.2s;"
               onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'">
               <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
@@ -576,7 +577,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                 إذا قمت بتصوير صفحات حلك بكاميرا الهاتف، يمكنك دمجها في ملف PDF واحد مجاناً وبدون أي برامج مدفوعة:
               </p>
               <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 0.6rem; padding: 0.65rem 0.85rem; font-size: 0.8rem; color: #1e293b; line-height: 1.8;">
-                <b>1.</b> افتح أداة: 
+                <b>1.</b> افتح أداة:
                 <a href="https://www.ilovepdf.com/jpg_to_pdf" target="_blank" rel="noopener noreferrer"
                   style="color: #1d4ed8; font-weight: 800; text-decoration: underline; margin: 0 0.25rem;">
                   موقع iLovePDF المجاني (تحويل صور JPG إلى PDF)
@@ -610,10 +611,10 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
               ${sortedActiveHomeworks.length > 0 ? sortedActiveHomeworks.map(m => {
                 const isPdf = m.type === 'pdf';
                 const isVideo = m.type === 'video';
-                const typeBadge = isPdf 
-                  ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('file', 12, '#1d4ed8')} PDF</span>` 
-                  : (isVideo ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('video', 12, '#1d4ed8')} فيديو</span>` : `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('link', 12, '#1d4ed8')} رابط</span>`);
-                
+                const typeBadge = isPdf
+                  ? `<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('file', 12, '#1d4ed8')} PDF</span>`
+                  : (isVideo ? html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('video', 12, '#1d4ed8')} فيديو</span>` : html`<span style="display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('link', 12, '#1d4ed8')} رابط</span>`);
+
                 const status = m.submission_status || 'unsubmitted';
                 const isPending = status === 'pending';
                 const isRejected = status === 'rejected';
@@ -621,15 +622,15 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                 const cardBg = isRejected ? '#fffafa' : '#f8fafc';
                 const cardBorder = isRejected ? '#fca5a5' : '#e2e8f0';
 
-                const hwTag = isRejected 
-                  ? `<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('alertTriangle', 12, '#dc2626')} <span>مطلوب إعادة التسليم</span></span>`
-                  : (isPending 
-                    ? `<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('clock', 12, '#d97706')} <span>تم الرفع (قيد مراجعة المعلم)</span></span>`
-                    : `<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('homework', 12, '#b45309')} <span>واجب منزلي مطلوب</span></span>`);
+                const hwTag = isRejected
+                  ? html`<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('alertTriangle', 12, '#dc2626')} <span>مطلوب إعادة التسليم</span></span>`
+                  : (isPending
+                    ? html`<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('clock', 12, '#d97706')} <span>تم الرفع (قيد مراجعة المعلم)</span></span>`
+                    : html`<span style="font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 0.35rem; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">${getIcon('homework', 12, '#b45309')} <span>واجب منزلي مطلوب</span></span>`);
 
-                return `
+                return html`
                   <div id="hw-card-${escapeHtml(m.id)}" style="padding: 1.1rem; border-radius: 0.85rem; background: ${cardBg}; border: 1px solid ${cardBorder}; display: flex; flex-direction: column; gap: 0.65rem;">
-                    
+
                     <!-- Top row: Title and Tags -->
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
                       <div style="flex: 1;">
@@ -643,7 +644,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                           ${escapeHtml(m.title)}
                         </h3>
 
-                        ${(m.book_name || m.pages || m.questions) ? `
+                        ${(m.book_name || m.pages || m.questions) ? html`
                           <!-- Prominent Textbook Questions Box -->
                           <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.65rem; padding: 0.75rem 0.85rem; margin-top: 0.5rem;">
                             <div style="display: flex; align-items: center; gap: 0.35rem; font-weight: 800; color: #1e40af; font-size: 0.85rem; margin-bottom: 0.45rem;">
@@ -667,7 +668,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                           </div>
                         ` : ''}
 
-                        ${m.description ? `
+                        ${m.description ? html`
                           <div style="font-size: 0.85rem; color: #1e293b; margin: 0.5rem 0 0 0; line-height: 1.6; background: #f8fafc; padding: 0.65rem 0.85rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; border-right: 3px solid #2563eb;">
                             <div style="font-weight: 800; color: #1e40af; font-size: 0.825rem; margin-bottom: 0.25rem;">وصف الواجب والمطلوب حله:</div>
                             <div style="white-space: pre-wrap; color: #334155;">${escapeHtml(m.description)}</div>
@@ -676,7 +677,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
                         ${(() => {
                           const resolvedHwUrl = resolveSafeMaterialUrl(m.url);
-                          return (resolvedHwUrl && resolvedHwUrl !== '#') ? `
+                          return (resolvedHwUrl && resolvedHwUrl !== '#') ? html`
                             <div style="margin-top: 0.6rem;">
                               <a href="${escapeHtml(resolvedHwUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm"
                                 style="display: inline-flex; align-items: center; gap: 0.4rem; background: #2563eb; color: #ffffff; font-weight: 800; text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 0.5rem; font-size: 0.825rem; box-shadow: 0 2px 4px rgba(37,99,235,0.2);">
@@ -690,7 +691,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                     </div>
 
                     <!-- Due date if homework -->
-                    ${m.due_date ? `
+                    ${m.due_date ? html`
                       <div style="font-size: 0.775rem; color: #b45309; background: #fffbeb; padding: 0.4rem 0.7rem; border-radius: 0.4rem; border: 1px solid #fef3c7; display: flex; align-items: center; gap: 0.4rem;">
                         ${getIcon('clock', 13, '#b45309')}
                         <span>آخر موعد لتسليم الواجب: <b>${escapeHtml(m.due_date)}</b></span>
@@ -704,19 +705,19 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                           ${getIcon('upload', 14, '#0f172a')}
                           <span>حالة تسليمك للواجب:</span>
                         </div>
-                        
+
                         <div>
-                          ${isPending ? `
+                          ${isPending ? html`
                             <span style="font-size: 0.75rem; font-weight: 800; background: #fffbeb; color: #d97706; border: 1px solid #fde68a; padding: 0.25rem 0.65rem; border-radius: 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                               ${getIcon('clock', 13, '#d97706')}
                               <span>تم الرفع (قيد مراجعة المعلم)</span>
                             </span>
-                          ` : (isRejected ? `
+                          ` : (isRejected ? html`
                             <span style="font-size: 0.75rem; font-weight: 800; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; padding: 0.25rem 0.65rem; border-radius: 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                               ${getIcon('alertTriangle', 13, '#dc2626')}
                               <span>المعلم طلب إعادة التسليم</span>
                             </span>
-                          ` : `
+                          ` : html`
                             <span style="font-size: 0.75rem; font-weight: 800; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; padding: 0.25rem 0.65rem; border-radius: 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                               <span>لم يُسلّم بعد</span>
                             </span>
@@ -724,7 +725,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                         </div>
                       </div>
 
-                      ${isRejected ? `
+                      ${isRejected ? html`
                         <div style="font-size: 0.825rem; background: #fff7ed; border-right: 3px solid #ea580c; border: 1px solid #fed7aa; padding: 0.55rem 0.75rem; border-radius: 0.4rem; color: #9a3412; margin-bottom: 0.65rem;">
                           <div style="font-weight: 800; display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.2rem;">
                             ${getIcon('alertTriangle', 14, '#ea580c')}
@@ -732,7 +733,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                           </div>
                           <div>${escapeHtml(m.teacher_feedback || 'يرجى إعادة حل الواجب وتصحيحه ورفع الحل من جديد.')}</div>
                         </div>
-                      ` : (m.teacher_feedback ? `
+                      ` : (m.teacher_feedback ? html`
                         <div style="font-size: 0.8rem; background: #fff7ed; border-right: 3px solid #ea580c; padding: 0.45rem 0.65rem; border-radius: 0.35rem; color: #9a3412; margin-bottom: 0.6rem;">
                           <b>ملاحظة المعلم:</b> ${escapeHtml(m.teacher_feedback)}
                         </div>
@@ -741,7 +742,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem;">
                         ${m.submission_url ? `
                           <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                            ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(m.submission_url) ? `
+                            ${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(m.submission_url) ? html`
                               <a href="${escapeHtml(m.submission_url)}" target="_blank" rel="noopener noreferrer" title="اضغط لتكبير صورة الواجب">
                                 <img src="${escapeHtml(m.submission_url)}" alt="صورة الواجب" style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                               </a>
@@ -752,15 +753,15 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                               <span>${/\.(jpg|jpeg|png|webp|heic|bmp)($|\?)/i.test(m.submission_url) ? 'معاينة صورة الواجب' : 'معاينة ملفك المرفوع'} (${escapeHtml(m.submitted_at ? m.submitted_at.slice(0, 10) : 'مرفوع')}) ↗</span>
                             </a>
                           </div>
-                        ` : `
+                        ` : html`
                           <span style="font-size: 0.75rem; color: #94a3b8;">ارفع الحل بصيغة PDF أو صورة واضحة (الحد الأقصى 25MB)</span>
                         `}
 
                         <!-- File Upload Trigger (PDF or Images) -->
-                        ${m.can_submit===false?'<p role="status">هذا التكليف لا يستقبل رفع ملفات جديدة. تسليمك السابق محفوظ.</p>':`<div>
+                        ${m.can_submit===false?markup('<p role="status">هذا التكليف لا يستقبل رفع ملفات جديدة. تسليمك السابق محفوظ.</p>'):`<div>
                           <input type="file" id="hw-file-input-${escapeHtml(m.id)}" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic" style="display: none;"
                             onchange="window.centrlyApp && window.centrlyApp.handleStudentHomeworkUpload ? window.centrlyApp.handleStudentHomeworkUpload('${escapeHtml(m.id)}', this.files[0]) : null">
-                          
+
                           <button type="button" onclick="document.getElementById('hw-file-input-${escapeHtml(m.id)}').click()" id="hw-upload-btn-${escapeHtml(m.id)}"
                             style="background: ${isRejected ? '#dc2626' : '#059669'}; color: #ffffff; border: 1px solid ${isRejected ? '#b91c1c' : '#059669'}; padding: 0.45rem 0.95rem; border-radius: 0.5rem; font-size: 0.825rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s; box-shadow: 0 2px 6px ${isRejected ? 'rgba(220,38,38,0.3)' : 'rgba(5,150,105,0.25)'};">
                             ${getIcon('upload', 14, '#ffffff')}
@@ -779,7 +780,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
                   </div>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <div style="text-align: center; padding: 1.75rem 1rem; color: #166534; font-size: 0.88rem; background: #f0fdf4; border-radius: 0.75rem; border: 1px dashed #86efac;">
                   <div style="display: flex; justify-content: center; margin-bottom: 0.4rem; color: #166534;">${getIcon('check', 32, '#166534')}</div>
                   <b>رائع جداً! لا توجد واجبات مطلوبة منك حالياً.</b><br>
@@ -789,7 +790,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             </div>
           </div>
 
-          ${studyMaterials.length > 0 ? `
+          ${studyMaterials.length > 0 ? html`
             <!-- Study Materials & Lecture Notes Section -->
             <div id="student-study-materials-section" style="background: #fff; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
@@ -831,9 +832,9 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
               ${sortedFinishedHomeworks.length > 0 ? sortedFinishedHomeworks.map(m => {
                 const isApproved = m.submission_status === 'approved';
-                return `
+                return html`
                   <div style="background: ${isApproved ? '#fbfdfc' : '#fefefe'}; border: 1px solid ${isApproved ? '#bbf7d0' : '#fecaca'}; border-radius: 0.6rem; padding: 0.55rem 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    
+
                     <!-- Homework Title & Date (Single Row) -->
                     <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 170px;">
                       <span style="color: ${isApproved ? '#10b981' : '#ef4444'}; display: flex; align-items: center;">
@@ -851,19 +852,19 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
                     <!-- Compact Status Badge: تم تسليمه / لم يتم تسليمه -->
                     <div style="display: flex; align-items: center; gap: 0.45rem;">
-                      ${isApproved ? `
+                      ${isApproved ? html`
                         <span style="font-size: 0.75rem; font-weight: 800; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                           ${getIcon('check', 12, '#059669')}
                           <span>تم تسليمه</span>
                         </span>
-                        ${m.submission_url ? `
+                        ${m.submission_url ? html`
                           <a href="${escapeHtml(m.submission_url)}" target="_blank" rel="noopener noreferrer"
                             style="font-size: 0.75rem; color: #2563eb; font-weight: 700; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.35rem;">
                             ${getIcon('file', 12, '#2563eb')}
                             <span>معاينة حلك</span>
                           </a>
                         ` : ''}
-                      ` : `
+                      ` : html`
                         <span style="font-size: 0.75rem; font-weight: 800; color: #dc2626; background: #fef2f2; border: 1px solid #fca5a5; padding: 0.2rem 0.55rem; border-radius: 0.4rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                           ${getIcon('close', 12, '#dc2626')}
                           <span>لم يتم تسليمه</span>
@@ -873,7 +874,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
                   </div>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <div style="text-align: center; padding: 1rem; color: #94a3b8; font-size: 0.8rem; background: #f8fafc; border-radius: 0.5rem; border: 1px dashed #e2e8f0;">
                   لا توجد واجبات سابقة مسجلة حتى الآن.
                 </div>
@@ -885,7 +886,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
         <!-- ================= TAB 3: EXAMS (الامتحانات) ================= -->
         <div id="student-tab-content-exams" style="display: ${activeTab === 'exams' ? 'flex' : 'none'}; flex-direction: column; gap: 1rem;">
-          
+
           <!-- Quiz KPI Summary -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
             <div style="background: #fff; padding: 1.1rem 0.85rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
@@ -910,7 +911,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
           </div>
 
           <!-- Active Online Quizzes Section -->
-          ${onlineQuizzes.length > 0 ? `
+          ${onlineQuizzes.length > 0 ? html`
             <div style="background: #ffffff; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 2px solid #3b82f6;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.65rem;">
                 <div>
@@ -957,7 +958,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                     availabilityMsg = 'انتهى وقت الامتحان';
                   }
 
-                  return `
+                  return html`
                     <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 0.75rem; padding: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                       <div>
                         <div style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">${escapeHtml(oq.title)}</div>
@@ -967,17 +968,17 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                           <span>${qCount} أسئلة</span>
                           <span>•</span>
                           <span>المدة: ${timeLimit} دقيقة</span>
-                          ${parsedQ.start_time && parsedQ.end_time ? `<span>• (من ${parsedQ.start_time} إلى ${parsedQ.end_time})</span>` : ''}
+                          ${parsedQ.start_time && parsedQ.end_time ? html`<span>• (من ${parsedQ.start_time} إلى ${parsedQ.end_time})</span>` : ''}
                         </div>
                       </div>
 
                       <div>
-                        ${oq.submission_status === 'approved' ? `
+                        ${oq.submission_status === 'approved' ? html`
                           <span style="background: #ecfdf5; color: #059669; font-weight: 800; font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 0.5rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 0.25rem;">
                             ${getIcon('check', 14, '#059669')}
                             <span>تم الحل والتصحيح بنجاح</span>
                           </span>
-                        ` : (oq.submission_status === 'needs_grading' ? `
+                        ` : (oq.submission_status === 'needs_grading' ? html`
                           <span style="background: #fffbeb; color: #d97706; font-weight: 800; font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 0.5rem; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 0.25rem;">
                             ${getIcon('clock', 14, '#d97706')}
                             <span>تم التسليم (قيد تصحيح المقالي بالعين)</span>
@@ -987,10 +988,10 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                             ${getIcon('clock', 14, '#b91c1c')}
                             <span>${escapeHtml(availabilityMsg)}</span>
                           </span>
-                        ` : `
-                          <button 
-                            type="button" 
-                            class="btn btn-primary" 
+                        ` : html`
+                          <button
+                            type="button"
+                            class="btn btn-primary"
                             style="font-weight: 800; font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 0.6rem; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 8px rgba(37,99,235,0.25);"
                             onclick="window.startStudentOnlineExam('${escapeHtml(oq.id)}')"
                           >
@@ -1025,9 +1026,9 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                       <div>
                         <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a;">${escapeHtml(q.title)}</div>
-                        ${q.date ? `<div style="font-size: 0.75rem; color: #64748b; margin-top: 0.15rem;">تاريخ الكويز: ${escapeHtml(q.date)}</div>` : ''}
+                        ${q.date ? html`<div style="font-size: 0.75rem; color: #64748b; margin-top: 0.15rem;">تاريخ الكويز: ${escapeHtml(q.date)}</div>` : ''}
                       </div>
-                      
+
                       <div style="display: flex; align-items: center; gap: 0.5rem;">
                         <span style="font-size: 0.75rem; font-weight: 800; color: ${tierColor}; background: ${tierBg}; padding: 0.2rem 0.55rem; border-radius: 0.4rem;">
                           ${escapeHtml(q.tier)}
@@ -1043,14 +1044,14 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                       <div style="width: ${Math.min(100, Math.max(0, q.percentage))}%; height: 100%; background: ${tierColor}; border-radius: 9999px;"></div>
                     </div>
 
-                    ${q.note ? `
+                    ${q.note ? html`
                       <div style="font-size: 0.8rem; background: #fff; padding: 0.4rem 0.65rem; border-radius: 0.4rem; border-right: 3px solid #1d4ed8; color: #334155; margin-top: 0.25rem;">
                         <b>ملاحظة المعلم:</b> ${escapeHtml(q.note)}
                       </div>
                     ` : ''}
                   </div>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <div style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1;">
                   لم يتم رصد درجات كويزات حتى الآن. ستظهر نتائجك هنا فور تصحيح المعلم للكويز مباشرة.
                 </div>
@@ -1062,7 +1063,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
         <!-- ================= TAB 4: VIDEOS (فيديوهات الشرح) ================= -->
         <div id="student-tab-content-videos" style="display: ${activeTab === 'videos' ? 'flex' : 'none'}; flex-direction: column; gap: 1rem;">
-          
+
           <div style="background: #fff; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
               <div>
@@ -1080,7 +1081,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-              ${videoMaterials.length > 0 ? videoMaterials.map(m => renderStudentStudyMaterialCard(m, student, homeworkMaterials, approvedHomeworks)).join('') : `
+              ${videoMaterials.length > 0 ? videoMaterials.map(m => renderStudentStudyMaterialCard(m, student, homeworkMaterials, approvedHomeworks)).join('') : html`
                 <div style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1;">
                   لا توجد فيديوهات شرح منشورة لمجموعتك حالياً.
                 </div>
@@ -1092,7 +1093,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
 
         <!-- ================= TAB 5: ATTENDANCE HISTORY (الحضور والغياب) ================= -->
         <div id="student-tab-content-attendance" style="display: ${activeTab === 'attendance' ? 'flex' : 'none'}; flex-direction: column; gap: 1rem;">
-          
+
           <!-- Attendance KPI Summary -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
             <div style="background: #fff; padding: 1.1rem 0.85rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
@@ -1127,7 +1128,7 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-              ${sessions.length > 0 ? sessions.map(s => `
+              ${sessions.length > 0 ? sessions.map(s => html`
                 <div style="padding: 0.85rem; border-radius: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 0.4rem;">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="font-weight: 700; font-size: 0.9rem; color: #0f172a;">
@@ -1138,13 +1139,13 @@ export function renderStudentPortalView(portalData = {}, activeTab = 'dashboard'
                     </span>
                   </div>
 
-                  ${s.comment ? `
+                  ${s.comment ? html`
                     <div style="font-size: 0.8rem; background: #fff; padding: 0.4rem 0.65rem; border-radius: 0.4rem; border-right: 3px solid #1d4ed8; color: #0f172a; margin-top: 0.25rem;">
                       <span><b>ملاحظة المعلم:</b> ${escapeHtml(s.comment)}</span>
                     </div>
                   ` : ''}
                 </div>
-              `).join('') : `
+              `).join('') : html`
                 <div style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem; background: #f8fafc; border-radius: 0.75rem; border: 1px dashed #cbd5e1;">
                   لا توجد حصص مسجلة حتى الآن.
                 </div>
@@ -1301,11 +1302,11 @@ if (typeof window !== 'undefined') {
     const secs = exam.timeRemaining % 60;
     const formattedTimer = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 
-    modalEl.innerHTML = `
+    modalEl.innerHTML = html`
       <div style="display:grid;gap:.75rem;width:100%;max-width:680px;margin:auto">
-      ${exam.submissionFailed?'<div dir="rtl" role="alert" style="background:#fff7ed;color:#9a3412;padding:1rem;border-radius:12px">لم يتأكد التسليم. إجاباتك باقية ومثبتة هنا.<button class="btn btn-primary" style="min-height:44px;margin:.5rem" onclick="window.submitStudentOnlineExam(true)">إعادة محاولة التسليم</button></div>':''}
+      ${exam.submissionFailed?markup('<div dir="rtl" role="alert" style="background:#fff7ed;color:#9a3412;padding:1rem;border-radius:12px">لم يتأكد التسليم. إجاباتك باقية ومثبتة هنا.<button class="btn btn-primary" style="min-height:44px;margin:.5rem" onclick="window.submitStudentOnlineExam(true)">إعادة محاولة التسليم</button></div>'):''}
       <div dir="rtl" style="background: #ffffff; border-radius: 16px; max-width: 680px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.3); overflow: hidden; border: 1px solid #e2e8f0; margin: auto; display: flex; flex-direction: column;">
-        
+
         <!-- Header Strip -->
         <div style="background: #1e3a8a; color: #ffffff; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
           <div>
@@ -1325,7 +1326,7 @@ if (typeof window !== 'undefined') {
         <p id="examSaveStatus" role="status" style="margin:.5rem 1.25rem;font-size:.8rem">إجاباتك تتحفظ أثناء الحل. حافظ على اتصال الإنترنت.</p>
         <!-- Question Body Card -->
         <div style="padding: 1.5rem; flex: 1;">
-          
+
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; gap: 0.5rem;">
             <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a; line-height: 1.6;">
               <span style="color: #2563eb; font-weight: 900;">(${exam.currentIndex + 1})</span>
@@ -1336,7 +1337,7 @@ if (typeof window !== 'undefined') {
             </span>
           </div>
 
-          ${q.image_url ? `
+          ${q.image_url ? html`
             <div style="text-align: center; margin: 1rem 0;">
               <img src="${escapeHtml(q.image_url)}" alt="صورة المسألة" style="max-height: 220px; max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.08);" />
             </div>
@@ -1349,7 +1350,7 @@ if (typeof window !== 'undefined') {
                 const isSelected = Number(selectedAns) === optIdx;
                 const optText = q.choices?.[optIdx] || '';
                 return `
-                  <div 
+                  <div
                     onclick="window.selectExamChoice(${optIdx})"
                     style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: 10px; border: 2px solid ${isSelected ? '#2563eb' : '#e2e8f0'}; background: ${isSelected ? '#eff6ff' : '#ffffff'}; cursor: pointer; transition: all 0.15s ease;"
                   >
@@ -1363,14 +1364,14 @@ if (typeof window !== 'undefined') {
                 `;
               }).join('')}
             </div>
-          ` : `
+          ` : html`
             <div style="margin-top: 1rem;">
               <label style="font-weight: 800; font-size: 0.85rem; color: #1e293b; margin-bottom: 0.35rem; display: block;">
                 اكتب إجابتك المقالية بالتفصيل هنا:
               </label>
-              <textarea 
-                rows="4" 
-                class="form-input" 
+              <textarea
+                rows="4"
+                class="form-input"
                 placeholder="اكتب خطوات الحل أو الإجابة النموذجية الخاصة بك..."
                 style="width: 100%; font-size: 0.95rem; line-height: 1.6; border: 2px solid #cbd5e1; border-radius: 8px; padding: 0.75rem;"
                 oninput="window.setExamEssayAnswer(this.value)"
@@ -1382,14 +1383,14 @@ if (typeof window !== 'undefined') {
 
         <!-- Question Navigation Dots Strip -->
         <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-          
+
           <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
             ${exam.questions.map((item, idx) => {
               const isCurrent = idx === exam.currentIndex;
               const hasAnswered = exam.answers[item.id] !== undefined && exam.answers[item.id] !== '';
               return `
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onclick="window.goToExamQuestion(${idx})"
                   style="width: 28px; height: 28px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; border: 1.5px solid ${isCurrent ? '#1e3a8a' : (hasAnswered ? '#10b981' : '#cbd5e1')}; background: ${isCurrent ? '#1e3a8a' : (hasAnswered ? '#dcfce7' : '#ffffff')}; color: ${isCurrent ? '#ffffff' : (hasAnswered ? '#15803d' : '#64748b')}; cursor: pointer;"
                 >
@@ -1400,9 +1401,9 @@ if (typeof window !== 'undefined') {
           </div>
 
           <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <button 
-              type="button" 
-              class="btn btn-secondary" 
+            <button
+              type="button"
+              class="btn btn-secondary"
               style="padding: 0.45rem 0.85rem; font-size: 0.85rem; font-weight: 700;"
               onclick="window.prevExamQuestion()"
               ${exam.currentIndex === 0 ? 'disabled style="opacity: 0.5;"' : ''}
@@ -1410,19 +1411,19 @@ if (typeof window !== 'undefined') {
               السابق
             </button>
 
-            ${exam.currentIndex < totalQ - 1 ? `
-              <button 
-                type="button" 
-                class="btn btn-primary" 
+            ${exam.currentIndex < totalQ - 1 ? html`
+              <button
+                type="button"
+                class="btn btn-primary"
                 style="padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 800;"
                 onclick="window.nextExamQuestion()"
               >
                 التالي
               </button>
-            ` : `
-              <button 
-                type="button" 
-                class="btn" 
+            ` : html`
+              <button
+                type="button"
+                class="btn"
                 style="background: #059669; color: #fff; border: none; padding: 0.45rem 1.25rem; font-size: 0.88rem; font-weight: 900; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(5,150,105,0.3);"
                 onclick="window.submitStudentOnlineExam(false)"
               >
@@ -1503,7 +1504,7 @@ if (typeof window !== 'undefined') {
 
       if (data?.success) {
         if (modalEl) {
-          modalEl.innerHTML = `
+          modalEl.innerHTML = html`
             <div dir="rtl" style="background: #ffffff; border-radius: 16px; max-width: 480px; width: 100%; padding: 2rem; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3); border: 1px solid #e2e8f0; margin: auto;">
               <div style="display: flex; justify-content: center; margin-bottom: 0.75rem; color: #059669;">
                 <div style="background: #ecfdf5; border: 2px solid #a7f3d0; border-radius: 50%; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
@@ -1516,15 +1517,15 @@ if (typeof window !== 'undefined') {
               <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 1.25rem;">
                 ${escapeHtml(data.message || 'أحسنت صنعاً')}
               </p>
-              ${data.is_graded ? `
+              ${data.is_graded ? html`
                 <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
                   <span style="font-size: 0.85rem; font-weight: 800; color: #166534; display: block;">درجتك المحققة</span>
                   <span style="font-size: 2rem; font-weight: 900; color: #166534;">${data.score} / ${data.max_score}</span>
                 </div>
               ` : ''}
-              <button 
-                type="button" 
-                class="btn btn-primary" 
+              <button
+                type="button"
+                class="btn btn-primary"
                 style="font-weight: 800; padding: 0.6rem 1.8rem; border-radius: 8px;"
                 onclick="window.location.reload()"
               >

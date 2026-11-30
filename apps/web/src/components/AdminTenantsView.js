@@ -1,5 +1,6 @@
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
+import {html} from '../i18n/index.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
 
 /**
  * Centrly Superadmin - Tenants Management View
@@ -57,7 +58,7 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
     return true;
   });
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Cairo', sans-serif;" dir="rtl">
       
       <!-- Top Action Bar -->
@@ -159,7 +160,7 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
             ${filter === 'archived' ? 'لا توجد أي حسابات معلمين مؤرشفة أو مستبعدة حالياً.' : 'جرب كتابة اسم مختلف أو تغيير الفلتر المحدد أعلاه.'}
           </p>
         </div>
-      ` : `
+      ` : html`
         <div class="card" style="margin: 0; padding: 0; overflow: hidden; border-radius: 14px;">
           <div style="overflow-x: auto;">
             <table class="table" style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.85rem;">
@@ -182,18 +183,18 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
 
                   let statusBadge = '';
                   if (isArchived) {
-                    statusBadge = `<span class="badge" style="background: #f1f5f9; color: #475569; font-weight: 800; border: 1px solid #cbd5e1;">📦 مؤرشف (خارج الحسبة)</span>`;
+                    statusBadge = html`<span class="badge" style="background: #f1f5f9; color: #475569; font-weight: 800; border: 1px solid #cbd5e1;">📦 مؤرشف (خارج الحسبة)</span>`;
                   } else if (status === 'active') {
-                    statusBadge = `<span class="badge" style="background: #dcfce7; color: #166534; font-weight: 800; border: 1px solid #bbf7d0;">نشط (Active)</span>`;
+                    statusBadge = html`<span class="badge" style="background: #dcfce7; color: #166534; font-weight: 800; border: 1px solid #bbf7d0;">نشط (Active)</span>`;
                   } else if (status === 'trial') {
-                    statusBadge = `<span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 800; border: 1px solid #bae6fd;">فترة تجريبية</span>`;
+                    statusBadge = html`<span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 800; border: 1px solid #bae6fd;">فترة تجريبية</span>`;
                   } else if (status === 'pending_verification' || status === 'pending') {
-                    statusBadge = `<span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 800; border: 1px solid #fde68a;">بانتظار التأكيد</span>`;
+                    statusBadge = html`<span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 800; border: 1px solid #fde68a;">بانتظار التأكيد</span>`;
                   } else {
-                    statusBadge = `<span class="badge" style="background: #fee2e2; color: #991b1b; font-weight: 800; border: 1px solid #fecaca;">منتهي / متوقف</span>`;
+                    statusBadge = html`<span class="badge" style="background: #fee2e2; color: #991b1b; font-weight: 800; border: 1px solid #fecaca;">منتهي / متوقف</span>`;
                   }
 
-                  return `
+                  return html`
                     <tr style="border-bottom: 1px solid #f1f5f9; ${isArchived ? 'background: #f8fafc; opacity: 0.85;' : (idx % 2 === 1 ? 'background: #fdfdfd;' : '')}">
                       
                       <!-- Name and Contact -->
@@ -237,7 +238,7 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
                       <!-- Actions -->
                       <td style="padding: 0.85rem 1rem; text-align: left;">
                         <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
-                          ${!isArchived ? `
+                          ${!isArchived ? html`
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.centrlyApp.openTenantOverrideModal('${t.id}', '${escapeHtml(t.name)}', '${status}', '${t.subscription_tier || 'growth'}')" style="font-weight: 800; font-size: 0.775rem; display: inline-flex; align-items: center; gap: 0.3rem;" title="تعديل الباقة والاشتراك">
                               ${getIcon('gear', 12)}
                               <span>تعديل</span>
@@ -247,7 +248,7 @@ export function renderAdminTenantsView(data = {}, currentFilter = 'all', searchQ
                               ${getIcon('archive', 12, '#d97706')}
                               <span>أرشفة</span>
                             </button>
-                          ` : `
+                          ` : html`
                             <button type="button" class="btn btn-sm" onclick="window.centrlyApp.handleRestoreTenant('${t.id}', '${escapeHtml(t.name)}')" style="font-weight: 800; font-size: 0.775rem; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; display: inline-flex; align-items: center; gap: 0.3rem;" title="استعادة المعلم وإعادته للحسابات النشطة">
                               ${getIcon('check', 12, '#166534')}
                               <span>استعادة</span>

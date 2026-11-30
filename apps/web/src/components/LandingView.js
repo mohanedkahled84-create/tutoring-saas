@@ -1,13 +1,14 @@
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.40';
-import {renderApprovedLandingView as renderLandingView} from './ApprovedLandingView.js?v=9.99.40';
-import {mountApprovedLandingView} from './ApprovedLandingActions.js?v=9.99.40';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
+import {renderApprovedLandingView as renderLandingView} from './ApprovedLandingView.js?v=9.99.41';
+import {mountApprovedLandingView} from './ApprovedLandingActions.js?v=9.99.41';
 export {renderLandingView};
 
 export function registerLandingActions(app) {
   app.loadProductWalkthrough=async function(){
     const target=document.getElementById('product-walkthrough');if(!target)return;
-    try{const module=await import('./ProductWalkthrough.js?v=9.99.40');if(!target.isConnected)return;module.registerWalkthroughActions(this);target.innerHTML=module.renderProductWalkthrough(this.landingDemoState);}
-    catch{if(target.isConnected)target.innerHTML='<p style="padding:1rem">تعذر تحميل المثال. <button class="btn btn-secondary" onclick="window.centrlyApp.loadProductWalkthrough()">إعادة المحاولة</button></p>';}
+    try{const module=await import('./ProductWalkthrough.js?v=9.99.41');if(!target.isConnected)return;module.registerWalkthroughActions(this);target.innerHTML=module.renderProductWalkthrough(this.landingDemoState);}
+    catch{if(target.isConnected)target.innerHTML=markup('<p style="padding:1rem">تعذر تحميل المثال. <button class="btn btn-secondary" onclick="window.centrlyApp.loadProductWalkthrough()">إعادة المحاولة</button></p>');}
   };
   // Official Landing / Welcome Page
   app.renderLanding = function renderLanding() {
@@ -31,7 +32,7 @@ export function registerLandingActions(app) {
   app.openPolicyModal = function openPolicyModal(type) {
     // Auth screens can replace the landing markup; their legal links still need a dialog.
     if(!document.getElementById('policyModalOverlay')){
-      document.body.insertAdjacentHTML('beforeend',`<div id="policyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" style="display:none;position:fixed;inset:0;background:#172d70b3;z-index:2000;align-items:center;justify-content:center;padding:20px"><section style="background:#fff;width:100%;max-width:680px;max-height:85vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #e5e9f2"><h2 id="policyModalTitle" style="font-size:1.1rem;margin:0"></h2><button type="button" class="btn btn-secondary" style="min-width:44px;min-height:44px" onclick="window.centrlyApp.closePolicyModal()" aria-label="إغلاق المستند">×</button></header><div id="policyModalBody" style="overflow:auto;padding:20px;font-size:.9rem;line-height:1.9"></div></section></div>`);
+      document.body.insertAdjacentHTML('beforeend',html`<div id="policyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" style="display:none;position:fixed;inset:0;background:#172d70b3;z-index:2000;align-items:center;justify-content:center;padding:20px"><section style="background:#fff;width:100%;max-width:680px;max-height:85vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #e5e9f2"><h2 id="policyModalTitle" style="font-size:1.1rem;margin:0"></h2><button type="button" class="btn btn-secondary" style="min-width:44px;min-height:44px" onclick="window.centrlyApp.closePolicyModal()" aria-label="إغلاق المستند">×</button></header><div id="policyModalBody" style="overflow:auto;padding:20px;font-size:.9rem;line-height:1.9"></div></section></div>`);
     }
     const overlay = document.getElementById('policyModalOverlay');
     const titleEl = document.getElementById('policyModalTitle');
@@ -40,7 +41,7 @@ export function registerLandingActions(app) {
 
     if (type === 'terms') {
       titleEl.innerText = 'شروط وأحكام الاستخدام (Terms of Service)';
-      bodyEl.innerHTML = `
+      bodyEl.innerHTML = html`
         <h4 style="color: #1e3a8a; margin-top: 0; font-weight: 800;">1. مقدمة وقبول الشروط</h4>
         <p>مرحباً بك في منصة <b>سنترلي (Centrly)</b>. باستخدامك لخدماتنا عبر هذا الموقع أو الاشتراك في باقاتنا، فإنك توافق على الالتزام الكامل بهذه الشروط والأحكام. إذا كنت لا توافق على أي بند، يرجى التوقف عن استخدام المنصة.</p>
         
@@ -63,7 +64,7 @@ export function registerLandingActions(app) {
       `;
     } else if (type === 'privacy') {
       titleEl.innerText = 'سياسة الخصوصية وحماية البيانات (Privacy Policy)';
-      bodyEl.innerHTML = `
+      bodyEl.innerHTML = html`
         <h4 style="color: #1e3a8a; margin-top: 0; font-weight: 800;">1. جمع واستخدام البيانات</h4>
         <p>نحن نحترم خصوصيتك وخصوصية بيانات طلابك بأعلى المعايير. نجمع فقط البيانات الضرورية لتشغيل الخدمة بكفاءة (مثل: اسم المعلم، أرقام هواتف الطلاب وأولياء الأمور، وسجلات الحضور والدرجات).</p>
 
@@ -78,7 +79,7 @@ export function registerLandingActions(app) {
       `;
     } else if (type === 'refund') {
       titleEl.innerText = 'سياسة الاسترجاع واسترداد الأموال (Refund & Cancellation Policy)';
-      bodyEl.innerHTML = `
+      bodyEl.innerHTML = html`
         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; color: #065f46; font-weight: 700;">
           ضمان استرداد الأموال بنسبة 100% وفقاً لأحكام الاسترجاع (Money-Back Guarantee)
         </div>
@@ -98,7 +99,7 @@ export function registerLandingActions(app) {
       `;
     } else if (type === 'contact') {
       titleEl.innerText = 'بيانات التواصل الرسمية والدعم الفني المباشر';
-      bodyEl.innerHTML = `
+      bodyEl.innerHTML = html`
         <h4 style="color: #1e3a8a; margin-top: 0; font-weight: 800;">بيانات التواصل المعتمدة لدى سنترلي:</h4>
         <p>يسعدنا تقديم الدعم الفني والإجابة على أي استفسارات للمعلمين وأصحاب السناتر في مصر:</p>
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; line-height: 2.3; margin-top: 1rem;">

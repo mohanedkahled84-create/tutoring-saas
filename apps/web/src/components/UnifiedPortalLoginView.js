@@ -1,14 +1,16 @@
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.40';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.40';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.40';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.40';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.40';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.40';
-import { getIcon } from '../utils/icons.js?v=9.99.40';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.40';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.40';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.40';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.40';
+import {t as uiText} from '../i18n/index.js?v=9.99.41';
+import {html,markup} from '../i18n/index.js?v=9.99.41';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.41';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.41';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.41';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.41';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.41';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.41';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.41';
 
 function showPortalPending(app) {
   const root = app.getAppEl();
@@ -27,7 +29,7 @@ function showPortalCacheStatus(app, savedAt, failed) {
     status.setAttribute('role', 'status');
     status.className = 'portal-sync';
     status.style.cssText = 'justify-content:flex-end;padding:8px 20px';
-    status.innerHTML = '<span aria-live="polite"></span><button type="button" aria-label="تحديث بياناتك"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6.1A8 8 0 0 1 19.6 10M4.4 14A8 8 0 0 0 17.9 17.9"/></svg></button>';
+    status.innerHTML = markup('<span aria-live="polite"></span><button type="button" aria-label="تحديث بياناتك"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6.1A8 8 0 0 1 19.6 10M4.4 14A8 8 0 0 0 17.9 17.9"/></svg></button>');
     status.querySelector('button').addEventListener('click', async event => {
       event.currentTarget.disabled = true;
       try { await app.reloadStudentPortal(); }
@@ -73,7 +75,7 @@ export function renderUnifiedPortalLoginView(errorMessage = '', initialIdentifie
        </div>`
     : `<div id="portalLoginAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 0.65rem; margin-bottom: 1.25rem; font-size: 0.85rem; font-weight: 600; background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;"></div>`;
 
-  return `
+  return html`
     <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f8fafc; padding: 1.5rem; font-family: 'Cairo', system-ui, -apple-system, sans-serif; direction: rtl;">
       <div style="max-width: 440px; width: 100%; background: #ffffff; border-radius: 1.25rem; padding: 2.25rem 2rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03); border: 1px solid #e2e8f0; position: relative;">
         
@@ -270,6 +272,7 @@ export function registerUnifiedPortalActions(app) {
         const savedTab = (typeof localStorage !== 'undefined' && localStorage.getItem('centrly_portal_student_tab')) ||
                          (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('centrly_portal_student_tab')) || 'dashboard';
         appEl.innerHTML = basic ? renderBasicStudentPortal(data, savedTab) : renderStudentPortalView(data, savedTab);
+        this._renderLocale=()=>{const currentTab=localStorage.getItem('centrly_portal_student_tab') || savedTab;appEl.innerHTML=basic?renderBasicStudentPortal(data,currentTab):renderStudentPortalView(data,currentTab);};
         const studentKey = (data && data.student && (data.student.id || data.student.student_code || data.student.code || data.student.student_phone)) ? String(data.student.id || data.student.student_code || data.student.code || data.student.student_phone).trim() : '';
         if (typeof window !== 'undefined' && studentKey) {
           window._centrlyCurrentStudentId = studentKey;
@@ -346,7 +349,7 @@ export function registerUnifiedPortalActions(app) {
   app.reloadStudentPortal = async function reloadStudentPortal() {
     if (this._studentPortalToken) {
       const refreshed = await this.loadStudentPortal(this._studentPortalToken, {force:true});
-      if (refreshed) this.showToast('تم تحديث بيانات الطالب بنجاح!', 'success');
+      if (refreshed) this.showToast(uiText('تم تحديث بيانات الطالب بنجاح!'), 'success');
     } else {
       window.location.reload();
     }
@@ -354,6 +357,7 @@ export function registerUnifiedPortalActions(app) {
 
   // DEV-PORTAL: Unified Student & Parent Portal Login & Session Handlers
   app.renderPortalLogin = function renderPortalLogin(errorMessage = '') {
+    this._renderLocale=null;
     window.__centrlyLoaded = true;
     this.currentRoute = 'portal';
     const appEl = this.getAppEl();
@@ -427,7 +431,7 @@ export function registerUnifiedPortalActions(app) {
           }
         } catch (_) {}
 
-        this.showToast('مرحباً بك! تم تسجيل الدخول بنجاح', 'success');
+        this.showToast(uiText('مرحباً بك! تم تسجيل الدخول بنجاح'), 'success');
 
         try {
           if (window.history && window.history.replaceState) {
@@ -477,7 +481,7 @@ export function registerUnifiedPortalActions(app) {
     this._parentPortalToken = null;
     this._parentPortalRenderedToken = null;
     this._studentPortalToken = null;
-    this.showToast('تم تسجيل الخروج بنجاح', 'info');
+    this.showToast(uiText('تم تسجيل الخروج بنجاح'), 'info');
     this.renderPortalLogin();
   }
 
@@ -574,13 +578,13 @@ export function registerUnifiedPortalActions(app) {
 
     if (!isPdf && !isImage) {
       resetFileInput();
-      this.showToast('يرجى رفع ملف الواجب بصيغة PDF أو صورة واضحة (JPG / PNG / WEBP).', 'warning');
+      this.showToast(uiText('يرجى رفع ملف الواجب بصيغة PDF أو صورة واضحة (JPG / PNG / WEBP).'), 'warning');
       return;
     }
 
     if (file.size > 25 * 1024 * 1024) {
       resetFileInput();
-      this.showToast('حجم الملف يتجاوز الحد الأقصى المسموح به (25 ميجابايت). يرجى ضغط الملف أو تقليل دقة الصور.', 'warning');
+      this.showToast(uiText('حجم الملف يتجاوز الحد الأقصى المسموح به (25 ميجابايت). يرجى ضغط الملف أو تقليل دقة الصور.'), 'warning');
       return;
     }
 
@@ -594,7 +598,7 @@ export function registerUnifiedPortalActions(app) {
 
     if (!token) {
       resetFileInput();
-      this.showToast('تعذر التحقق من رمز الطالب أو ولي الأمر. يرجى إعادة فتح الرابط والمحاولة مرة أخرى.', 'danger');
+      this.showToast(uiText('تعذر التحقق من رمز الطالب أو ولي الأمر. يرجى إعادة فتح الرابط والمحاولة مرة أخرى.'), 'danger');
       return;
     }
 
@@ -602,7 +606,7 @@ export function registerUnifiedPortalActions(app) {
     const originalText = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span>جارٍ معالجة الملف...</span>';
+      btn.innerHTML = markup('<span>جارٍ معالجة الملف...</span>');
     }
 
     try {
@@ -611,7 +615,7 @@ export function registerUnifiedPortalActions(app) {
       let uploadFileSize = file.size;
 
       if (isImage) {
-        if (btn) btn.innerHTML = '<span>جارٍ تجهيز وضغط الصورة للرفع السريع...</span>';
+        if (btn) btn.innerHTML = markup('<span>جارٍ تجهيز وضغط الصورة للرفع السريع...</span>');
         const compressed = await this.compressImageFile(file, 1280, 0.68);
         if (compressed && compressed.data) {
           uploadBase64 = compressed.data;
@@ -621,7 +625,7 @@ export function registerUnifiedPortalActions(app) {
       }
 
       if (!uploadBase64) {
-        if (btn) btn.innerHTML = '<span>جارٍ قراءة الملف...</span>';
+        if (btn) btn.innerHTML = markup('<span>جارٍ قراءة الملف...</span>');
         uploadBase64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => resolve(e.target.result);
@@ -630,7 +634,7 @@ export function registerUnifiedPortalActions(app) {
         });
       }
 
-      if (btn) btn.innerHTML = '<span>جارٍ بدء الرفع (0%)...</span>';
+      if (btn) btn.innerHTML = markup('<span>جارٍ بدء الرفع (0%)...</span>');
 
       // Upload with real-time percentage progress tracking
       await new Promise((resolve, reject) => {
@@ -644,16 +648,16 @@ export function registerUnifiedPortalActions(app) {
           if (evt.lengthComputable && btn) {
             const percent = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
             const loadedMb = (evt.loaded / (1024 * 1024)).toFixed(1);
-            btn.innerHTML = `<span>جارٍ الرفع (${percent}% • ${loadedMb}/${totalMb} ميجا)...</span>`;
+            btn.innerHTML = html`<span>جارٍ الرفع (${percent}% • ${loadedMb}/${totalMb} ميجا)...</span>`;
           }
         };
 
         xhr.upload.onload = () => {
-          if (btn) btn.innerHTML = '<span>تم الرفع 100%! جارٍ حفظ وتأكيد الواجب في السحابة...</span>';
+          if (btn) btn.innerHTML = markup('<span>تم الرفع 100%! جارٍ حفظ وتأكيد الواجب في السحابة...</span>');
         };
 
         xhr.onload = () => {
-          if (btn) btn.innerHTML = '<span>جارٍ معالجة وحفظ الواجب في السحابة...</span>';
+          if (btn) btn.innerHTML = markup('<span>جارٍ معالجة وحفظ الواجب في السحابة...</span>');
           let respData = {};
           try {
             respData = JSON.parse(xhr.responseText);
@@ -682,7 +686,7 @@ export function registerUnifiedPortalActions(app) {
         }));
       });
 
-      this.showToast('تم رفع حل الواجب بنجاح وإرساله لمعلمك للمراجعة.', 'success');
+      this.showToast(uiText('تم رفع حل الواجب بنجاح وإرساله لمعلمك للمراجعة.'), 'success');
       resetFileInput();
 
       const portalRole = (typeof localStorage !== 'undefined' ? localStorage.getItem('centrly_portal_role') : null)

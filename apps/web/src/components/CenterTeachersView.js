@@ -1,5 +1,6 @@
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.40";
-import { getIcon } from "../utils/icons.js?v=9.99.40";
+import {html} from '../i18n/index.js?v=9.99.41';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
+import { getIcon } from "../utils/icons.js?v=9.99.41";
 
 /**
  * Centrly Center Teachers Management Component
@@ -10,7 +11,7 @@ import { getIcon } from "../utils/icons.js?v=9.99.40";
 export function renderCenterTeachersView(teachers = [], groups = []) {
   const teacherList = teachers || [];
 
-  return `
+  return html`
     <div style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       
       <!-- Top Title & Action -->
@@ -102,7 +103,7 @@ export function renderCenterTeachersView(teachers = [], groups = []) {
                   billingText = `نسبة سنتر (${t.default_percentage}%)`;
                 }
 
-                return `
+                return html`
                   <tr>
                     <td style="font-weight: 700; color: var(--centrly-ink); font-size: 0.95rem;">${escapeHtml(t.name)}</td>
                     <td><span class="badge badge-blue">${escapeHtml(t.subject || 'عامة')}</span></td>
@@ -122,7 +123,7 @@ export function renderCenterTeachersView(teachers = [], groups = []) {
                     </td>
                   </tr>
                 `;
-              }).join('') : `
+              }).join('') : html`
                 <tr>
                   <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--centrly-text);">
                     لا يوجد مدرسون مضافون بعد. اضغط على "إضافة مدرس جديد" لإضافة أول معلم في السنتر.

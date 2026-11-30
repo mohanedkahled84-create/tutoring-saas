@@ -1,7 +1,8 @@
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.40';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.40';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.40';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.40';
+import {html,markup} from './i18n/index.js?v=9.99.41';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.41';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.41';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.41';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.41';
 
 const TOKEN='centrly_family_token_v2',CACHE='centrly_family_snapshot_v2',SELECTED='centrly_family_selected_v2';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});
@@ -28,8 +29,8 @@ export function familyGroups(students=[]){
 export function renderFamilySelectors(students,selectedId){
  const groups=familyGroups(students),selected=groups.find(group=>group.records.some(student=>student.id===selectedId));
  if(groups.length!==1 || !selected)return '';
- if(groups.length===1 && students.length===1)return `<section class="pp-card pp-family" aria-label="المدرس الحالي"><strong>المدرس الحالي</strong><span>${esc(selected.name)}</span></section>`;
- return `<section class="pp-card pp-family" aria-label="اختيار المتابعة"><style>.pp-family{gap:16px}.pp-family label{display:grid;gap:8px;font-weight:700}.pp-family select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font:inherit}.pp-family select:focus-visible{outline:3px solid #2563eb;outline-offset:3px}</style><strong>المدرس الحالي: ${esc(selected.name)}</strong>${selected.records.length>1?`<label for="family-child">تبديل الابن<select id="family-child" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${selected.records.map(student=>`<option value="${esc(student.id)}" ${student.id===selectedId?'selected':''}>${esc(student.name || 'الطالب')}${student.student_code?' · '+esc(student.student_code):''}</option>`).join('')}</select></label>`:''}${groups.length===1 && selected.records.length===1?'<p class="pp-subtitle">متابعة الأبناء</p>':''}</section>`;
+ if(groups.length===1 && students.length===1)return html`<section class="pp-card pp-family" aria-label="المدرس الحالي"><strong>المدرس الحالي</strong><span>${esc(selected.name)}</span></section>`;
+ return html`<section class="pp-card pp-family" aria-label="اختيار المتابعة"><style>.pp-family{gap:16px}.pp-family label{display:grid;gap:8px;font-weight:700}.pp-family select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font:inherit}.pp-family select:focus-visible{outline:3px solid #2563eb;outline-offset:3px}</style><strong>المدرس الحالي: ${esc(selected.name)}</strong>${selected.records.length>1?html`<label for="family-child">تبديل الابن<select id="family-child" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${selected.records.map(student=>`<option value="${esc(student.id)}" ${student.id===selectedId?'selected':''}>${esc(student.name || 'الطالب')}${student.student_code?' · '+esc(student.student_code):''}</option>`).join('')}</select></label>`:''}${groups.length===1 && selected.records.length===1?markup('<p class="pp-subtitle">متابعة الأبناء</p>'):''}</section>`;
 }
 function snapshot(data){return {tenant_id:data.tenant_id,students:(data.students || []).map(s=>({id:s.id,tenant_id:s.tenant_id,name:s.name,teacher_name:s.teacher_name,student_code:s.student_code})),selected_id:data.selected_id,initial_data:data.initial_data?parentPortalSnapshot(data.initial_data):null,presentation:data.presentation,expires_at:data.expires_at};}
 export function registerFamilyActions(app){
@@ -37,11 +38,12 @@ export function registerFamilyActions(app){
  const active=(token,version)=>savedFamilyToken()===token && revision===version;
  const paint=data=>{
   if(!data.initial_data?.student){
-   app.getAppEl().innerHTML='<main dir="rtl" style="min-height:100dvh;padding:32px 16px;background:#f6f8fb;color:#0f172a;font:16px/1.8 system-ui"><section style="max-width:440px;margin:10vh auto;padding:24px;border:1px solid #e2e8f0;border-radius:24px;background:white"><h1>متابعة ولي الأمر</h1><p>لا توجد متابعات مرتبطة برقمك حاليًا. تواصل مع المعلم لمراجعة الرقم المسجل.</p><button type="button" style="min-height:48px;min-width:80px;font:inherit;border:1px solid #cbd5e1;border-radius:12px;background:white" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></section></main>';return;
+   app.getAppEl().innerHTML=markup('<main dir="rtl" style="min-height:100dvh;padding:32px 16px;background:#f6f8fb;color:#0f172a;font:16px/1.8 system-ui"><section style="max-width:440px;margin:10vh auto;padding:24px;border:1px solid #e2e8f0;border-radius:24px;background:white"><h1>متابعة ولي الأمر</h1><p>لا توجد متابعات مرتبطة برقمك حاليًا. تواصل مع المعلم لمراجعة الرقم المسجل.</p><button type="button" style="min-height:48px;min-width:80px;font:inherit;border:1px solid #cbd5e1;border-radius:12px;background:white" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></section></main>');return;
   }
   app._portalPresentation=null;app._familyData=data;
   const focused=document.activeElement?.id;
   app.getAppEl().innerHTML=renderParentPortalView({...data.initial_data,portal_presentation:data.presentation},localStorage.getItem('centrly_portal_parent_tab') || 'attendance');
+  app._renderLocale=()=>paint(data);
   const hero=app.getAppEl().querySelector('.pp-hero');hero?.insertAdjacentHTML('beforebegin',renderFamilySelectors(data.students,data.selected_id));
   if(focused)document.getElementById(focused)?.focus({preventScroll:true});
  };
@@ -63,7 +65,7 @@ export function registerFamilyActions(app){
     const wrap=this.getAppEl().querySelector('.pp-wrap'),chosen=previous.students.find(s=>s.id===studentId);
     for(const child of [...wrap.children])if(!child.matches('.pp-top,.pp-family'))child.remove();
     for(const select of wrap.querySelectorAll('.pp-family select'))select.disabled=true;
-    wrap.insertAdjacentHTML('beforeend',`<section class="pp-card" data-parent-switch-pending role="status" aria-busy="true"><strong>جارٍ فتح متابعة ${esc(chosen?.name || 'الابن')}…</strong><div aria-hidden="true" style="display:grid;gap:16px;padding:16px 0"><div style="height:24px;width:65%;background:#e2e8f0;border-radius:6px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div></div></section>`);
+    wrap.insertAdjacentHTML('beforeend',html`<section class="pp-card" data-parent-switch-pending role="status" aria-busy="true"><strong>جارٍ فتح متابعة ${esc(chosen?.name || 'الابن')}…</strong><div aria-hidden="true" style="display:grid;gap:16px;padding:16px 0"><div style="height:24px;width:65%;background:#e2e8f0;border-radius:6px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div></div></section>`);
    }else window.renderPortalOpening(this.getAppEl());
    // Paint saved data first, then validate membership and refresh quietly.
    const data=arrival || await request('account',{family_token:token,...(selectedId?{student_id:selectedId}:{}),...(scope?{tenant_id:scope}:{})});
