@@ -2,7 +2,7 @@
 // Localized copy comes from the shared i18n module, without guessing saved language.
 (function(){
  let openingTimer,localeApi;
- const localeReady=import('./i18n/core.js?v=9.99.54').then(api=>{localeApi=api;return api;}).catch(()=>null);
+ const localeReady=import('./i18n/core.js?v=9.99.55').then(api=>{localeApi=api;return api;}).catch(()=>null);
  window.showPortalOpeningFailure=function(){const root=document.getElementById('app');if(!root?.querySelector('.portal-opening[aria-busy="true"]'))return;clearTimeout(openingTimer);const en=localeApi?.getLocale()==='en';root.innerHTML='<main role="alert" style="padding:3rem 1rem;text-align:center"><p></p><button type="button" class="btn btn-primary" style="min-height:44px"></button></main>';root.firstElementChild.dir=en?'ltr':'rtl';root.querySelector('p').textContent=en?'Could not open this page. Try reloading.':'تعذر فتح الصفحة. جرّب إعادة التحميل.';root.querySelector('button').textContent=en?'Retry':'إعادة المحاولة';root.querySelector('button').onclick=()=>location.reload();};
  window.renderPortalOpening=function(root){if(!root)return;
  const bars=(count=2)=>Array.from({length:count},(_,index)=>'<span class="po-line" style="width:'+([72,48,85][index%3])+'%"></span>').join('');

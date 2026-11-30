@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.54';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.54';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.54';
-import { isUserPro } from "../utils/proGating.js?v=9.99.54";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.54";
-import { getIcon } from "../utils/icons.js?v=9.99.54";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.54";
+import {t as uiText} from '../i18n/index.js?v=9.99.55';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.55';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.55';
+import { isUserPro } from "../utils/proGating.js?v=9.99.55";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.55";
+import { getIcon } from "../utils/icons.js?v=9.99.55";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.55";
 
 /**
  * Centrly Video Lessons Management View
@@ -313,7 +313,7 @@ export function renderVideoLessonsView(
               <h2 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">
                 فيديوهات الشرح والحل
               </h2>
-              <span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 4px;">PRO</span>
+              ${!isPro ? '<span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 4px;">PRO</span>' : ''}
             </div>
             <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: #64748b;">
               مشاركة فيديوهات يوتيوب غير مدرجة مع تقييد الفتح فقط للطلاب الذين تم اعتماد واجبهم

@@ -1,10 +1,23 @@
-import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.54';
-import { getIcon } from '../utils/icons.js?v=9.99.54';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.54';
-import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.54';
+import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.55';
+import { getIcon } from '../utils/icons.js?v=9.99.55';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.55';
+import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.55';
+import {isUserPro} from '../utils/proGating.js?v=9.99.55';
 
-export function renderSidebar(currentRoute = 'sessions', user = {}, securityState = { hasPin: false, isUnlocked: true }, accessState = null) {
+export function syncSidebarPlanBadges(user,billing){
+  if(typeof document==='undefined' || !document.querySelectorAll)return;
+  const included=isUserPro(user,billing),locale=getLocale();
+  for(const route of document.querySelectorAll('.app-sidebar [data-pro-feature="true"]')){
+    const badge=route.querySelector('.nav-pro-badge');
+    if(included)badge?.remove();
+    else if(!badge){const label=document.createElement('span');label.className='nav-pro-badge';label.textContent='PRO';route.querySelector('.nav-title')?.append(label);}
+  }
+  for(const label of document.querySelectorAll('.app-sidebar [data-pro-section="section.platform"],.app-sidebar [data-pro-section="section.smart"]'))label.textContent=translate(included?'section.platformIncluded':label.dataset.proSection,locale);
+}
+
+export function renderSidebar(currentRoute = 'sessions', user = {}, securityState = { hasPin: false, isUnlocked: true }, accessState = null, billing = null) {
   const locale=getLocale(), t=key=>translate(key,locale);
+  const proIncluded=isUserPro(user,billing);
   const sectionKeys={'إدارة المنظومة (Centrly HQ)':'section.admin','منصتي والتعليم الذكي (تجربة المعلم PRO)':'section.smart','الرقابة والأمان العام':'section.security','تشغيل السنتر والقاعات':'section.centerOps','المدرسين وفريق العمل والطلاب':'section.centerTeam','الإدارة والماليات':'section.centerAdmin','العمليات اليومية للحصة':'section.daily','منظومة الكويزات والامتحانات':'section.quizzes','منصتي والتعليم الذكي (PRO)':'section.platform','إدارة الطلاب والمجاميع وفريق العمل':'section.roster','الأرباح والتقارير الأكاديمية':'section.reports','الإعدادات والاشتراك':'section.settings','متابعة الطلاب والتحصيل':'section.followup'};
   const compactTitles = {groups:'المجموعات',students:'الطلاب',sessions:'الحضور',homework:'الواجبات',materials:'المذكرات',quizzes:'درجات الكويزات','online-quizzes':'الكويزات الإلكترونية','paper-exams':'الامتحانات الورقية','platform-builder':'منصتي','video-lessons':'الفيديوهات',assistants:'المساعدون',dashboard:'لوحة المدرس'};
   const compactEnglishTitles = {
@@ -182,7 +195,7 @@ export function renderSidebar(currentRoute = 'sessions', user = {}, securityStat
         ${sections.map((sec, secIdx) => `
           <div class="sidebar-section" style="${secIdx > 0 ? 'margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid #f1f5f9;' : ''}">
             <div style="font-size: 0.68rem; font-weight: 800; color: #94a3b8; padding: 0.3rem 0.6rem; display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.02em;">
-              <span>${escapeHtml(sectionKeys[sec.category] ? t(sectionKeys[sec.category]) : sec.category)}</span>
+              <span data-pro-section="${sectionKeys[sec.category] || ''}">${escapeHtml(proIncluded && ['section.platform','section.smart'].includes(sectionKeys[sec.category]) ? t('section.platformIncluded') : sectionKeys[sec.category] ? t(sectionKeys[sec.category]) : sec.category)}</span>
             </div>
             
             <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 2px;">
@@ -190,7 +203,7 @@ export function renderSidebar(currentRoute = 'sessions', user = {}, securityStat
                 const isLocked = accessState?.canNavigate ? !accessState.canNavigate(r.id) : false;
                 const isActive = !isLocked && currentRoute === r.id;
                 return `
-                  <button type="button" data-route="${r.id}" aria-label="${escapeHtml(translateSidebarRoute(r.id,r.title,locale))}" class="nav-link ${isActive ? 'active' : ''} ${isLocked?'nav-locked':''}" ${isLocked?`disabled aria-disabled="true" title="${escapeHtml(t('nav.locked'))}"`:`onclick="window.centrlyApp.navigate('${r.id}')"`} ${isActive?'aria-current="page"':''}
+                  <button type="button" data-route="${r.id}" data-pro-feature="${Boolean(r.isPro)}" aria-label="${escapeHtml(translateSidebarRoute(r.id,r.title,locale))}" class="nav-link ${isActive ? 'active' : ''} ${isLocked?'nav-locked':''}" ${isLocked?`disabled aria-disabled="true" title="${escapeHtml(t('nav.locked'))}"`:`onclick="window.centrlyApp.navigate('${r.id}')"`} ${isActive?'aria-current="page"':''}
                     style="position: relative; display: flex; align-items: center; gap: 0.65rem; border-radius: 6px; padding: 0.48rem 0.7rem; border: none; width: 100%; cursor: pointer; text-align: start; transition: all 0.12s ease;">
                     <span class="nav-icon" style="display: inline-flex; align-items: center; justify-content: center;">
                       ${getIcon(r.icon, 16, 'currentColor')}
@@ -198,7 +211,7 @@ export function renderSidebar(currentRoute = 'sessions', user = {}, securityStat
                     <span class="nav-title" style="font-size: 0.82rem; flex: 1; display: flex; align-items: center; justify-content: space-between;">
                       <span>${escapeHtml(locale==='en' ? (compactEnglishTitles[r.id] || translateSidebarRoute(r.id,r.title,locale)) : (compactTitles[r.id] || r.title))}</span>
                       ${isLocked?`<span class="nav-lock" aria-label="${escapeHtml(t('nav.lockedBadge'))}">${getIcon('lock',14)}</span>`:''}
-                      ${r.isPro ? '<span class="nav-pro-badge">PRO</span>' : ''}
+                      ${r.isPro && !proIncluded ? '<span class="nav-pro-badge">PRO</span>' : ''}
                       ${r.badge ? `<span style="background: ${isActive ? '#1e293b' : '#f1f5f9'}; color: ${isActive ? '#f8fafc' : '#64748b'}; border: 1px solid ${isActive ? '#334155' : '#e2e8f0'}; font-size: 0.62rem; font-weight: 700; padding: 1px 6px; border-radius: 4px;">${escapeHtml(locale==='en' && r.badge==='قريباً'?'Coming soon':r.badge)}</span>` : ''}
                     </span>
                   </button>

@@ -1,8 +1,9 @@
-import { getLocale, applyLocale, setLocale } from "./core.js?v=9.99.54";
+import { getLocale, applyLocale, setLocale } from "./core.js?v=9.99.55";
 export { getLocale, applyLocale, setLocale };
 
 export const localeMessages = {
   ar: {
+    "section.platformIncluded": "منصتي والتعليم الذكي",
     "language.ar": "العربية",
     "language.en": "English",
     "brand.admin": "لوحة الإدارة المركزية",
@@ -26,6 +27,7 @@ export const localeMessages = {
     "section.followup": "متابعة الطلاب والتحصيل",
   },
   en: {
+    "section.platformIncluded": "My platform & smart learning",
     "language.ar": "Arabic",
     "language.en": "English",
     "brand.admin": "Platform administration",
