@@ -17,7 +17,7 @@ test('cold HTML installs the opening renderer before the independent portal entr
  const button={addEventListener(){}},paragraph={};const root={innerHTML:'',firstElementChild:{},querySelector(selector){return selector==='button'?button:selector==='p'?paragraph:this.innerHTML.includes('aria-busy="true"');}},window={};
  vm.runInNewContext(opening,{window,setTimeout:fn=>{timeout=fn;},clearTimeout(){},document:{getElementById:id=>id==='app'?root:null}});
  assert.equal(typeof window.renderPortalOpening,'function');assert.match(root.innerHTML,/role="status"/);assert.match(root.innerHTML,/prefers-reduced-motion/);
- root.innerHTML='';window.renderPortalOpening(root);assert.match(root.innerHTML,/class="po-line"/);assert.match(root.innerHTML,/data-opening-title/);
+ root.innerHTML='';window.renderPortalOpening(root);assert.equal((root.innerHTML.match(/class="brand-book"/g)||[]).length,3);assert.match(root.innerHTML,/fill="#F59E0B"/);assert.match(root.innerHTML,/fill="#FFFFFF"/);
  assert.doesNotMatch(root.innerHTML,/<img|favicon|data:image/);
  timeout();
  assert.equal(button.textContent,'إعادة المحاولة');assert.match(paragraph.textContent,/تعذر فتح الصفحة/);

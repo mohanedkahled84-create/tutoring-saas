@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.55';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.55';
-import { request } from "../services/api.js?v=9.99.55";
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.55';
-import { getIcon } from '../utils/icons.js?v=9.99.55';
+import {t as uiText} from '../i18n/index.js?v=9.99.56';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.56';
+import { request } from "../services/api.js?v=9.99.56";
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.56';
+import { getIcon } from '../utils/icons.js?v=9.99.56';
 
 /**
  * Centrly WhatsApp Settings & Templates Workspace (DEV-65)

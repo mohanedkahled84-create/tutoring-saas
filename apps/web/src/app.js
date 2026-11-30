@@ -1,26 +1,26 @@
-import {renderOnlineQuizPreview} from './components/OnlineQuizPreview.js?v=9.99.55';
-import {t as uiText,html,markup,renderSystemText} from './i18n/index.js?v=9.99.55';
-import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.55';
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.55';
-import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.55';
-import {applyLocale,getLocale} from './utils/locale.js?v=9.99.55';
-import {portalCairoClock} from './utils/portalClock.js?v=9.99.55';
-import { assistantPay } from "./utils/assistantPay.js?v=9.99.55";
-import { authService } from './services/auth.js?v=9.99.55';
-import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.55';
-import { renderSidebar, syncSidebarPlanBadges } from './components/Sidebar.js?v=9.99.55';
-import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.55';
-import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.55';
-import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.55';
-import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.55';
-import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.55';
-import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.55';
-import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.55';
-import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.55';
-import { getIcon } from './utils/icons.js?v=9.99.55';
-import { escapeHtml } from './utils/escapeHtml.js?v=9.99.55';
-import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.55';
-import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.55';
+import {renderOnlineQuizPreview} from './components/OnlineQuizPreview.js?v=9.99.56';
+import {t as uiText,html,markup,renderSystemText} from './i18n/index.js?v=9.99.56';
+import {renderAdminShell,renderAdminPage,registerAdminWorkspaceActions,adminRoutePath,adminPathRoute,ADMIN_ROUTES} from './components/AdminWorkspace.js?v=9.99.56';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.56';
+import {renderSubscriptionExpiredView} from './components/SubscriptionExpiredView.js?v=9.99.56';
+import {applyLocale,getLocale} from './utils/locale.js?v=9.99.56';
+import {portalCairoClock} from './utils/portalClock.js?v=9.99.56';
+import { assistantPay } from "./utils/assistantPay.js?v=9.99.56";
+import { authService } from './services/auth.js?v=9.99.56';
+import { request, API_BASE_URL, isJwtExpired } from './services/api.js?v=9.99.56';
+import { renderSidebar, syncSidebarPlanBadges } from './components/Sidebar.js?v=9.99.56';
+import { renderNavbar, renderNavLiveBadgeHtml } from './components/Navbar.js?v=9.99.56';
+import { renderAuthScreens, renderEmailVerificationScreen, registerAuthActions } from './components/AuthScreens.js?v=9.99.56';
+import { renderOnboardingWizard, registerOnboardingActions } from './components/OnboardingWizard.js?v=9.99.56';
+import { renderUnifiedPortalLoginView, registerUnifiedPortalActions } from './components/UnifiedPortalLoginView.js?v=9.99.56';
+import { renderLandingView, registerLandingActions } from './components/LandingView.js?v=9.99.56';
+import { mountPhoneVerification } from './components/PhoneVerification.js?v=9.99.56';
+import { renderTeacherPlatformPreview, initTeacherPlatformPreviewCarousel } from './components/TeacherPlatformPreview.js?v=9.99.56';
+import { renderVideoLessonsPreview } from './components/VideoLessonsPreview.js?v=9.99.56';
+import { getIcon } from './utils/icons.js?v=9.99.56';
+import { escapeHtml } from './utils/escapeHtml.js?v=9.99.56';
+import { playBeep, unlockAudio } from './utils/beepAudio.js?v=9.99.56';
+import { normalizeDigits } from './utils/normalizeDigits.js?v=9.99.56';
 
 let renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView;
 
@@ -157,7 +157,7 @@ export class CentrlyApp {
   async ensureWorkspaceModules() {
     if (this.workspaceReady) return;
     if (!this.workspaceModulesPromise) {
-      this.workspaceModulesPromise = import('./workspace.js?v=9.99.55').then(module => {
+      this.workspaceModulesPromise = import('./workspace.js?v=9.99.56').then(module => {
         ({ renderTeacherDashboard, renderTeacherCalendar, renderSessionsView, renderStudentsView, renderGroupsView, renderMessageLogsView, renderHomeworkReviewView, renderCenterOwnerDashboard, renderStudentReportsView, renderRiskWatchlistView, renderBillingView, renderWhatsAppSettingsView, renderStudentCardsView, renderTeacherQuizzesView, renderCenterSessionsView, renderCenterTeachersView, renderCenterAssistantsView, renderCenterRoomsView, renderCenterSettlementsView, renderMaterialsView, renderTeacherAssistantsView, renderBusinessOwnerDashboard, renderAdminPaymentProofsView, renderAdminTenantsView, renderAdminOutreachView, renderTeacherSettingsView, renderCouponsView, renderWhatsAppCenterView, renderVideoLessonsView, renderTeacherPlatformBuilderView,renderSupportView,renderAnnouncementsView,renderAnnouncementAdminView } = module);
         module.registerWorkspaceActions(this);
         registerAdminWorkspaceActions(this);

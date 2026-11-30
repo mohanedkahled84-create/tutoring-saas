@@ -1,3 +1,5 @@
+// Keep the synchronous brand loader in sync with its shared route component.
+require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'build-portal-opening.cjs'),...process.argv.slice(2)],{stdio:'inherit'});
 const fs=require('node:fs'),path=require('node:path');
 const {build}=require('../apps/tutoring/node_modules/esbuild');
 const root=path.resolve(__dirname,'..'),output=path.join(root,'apps/web/src/parentPortalEntry.js');

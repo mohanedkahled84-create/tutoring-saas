@@ -1,7 +1,7 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.55';
-import {html,markup} from '../i18n/index.js?v=9.99.55';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.55';
-import {request} from '../services/api.js?v=9.99.55';
+import {t as uiText} from '../i18n/index.js?v=9.99.56';
+import {html,markup} from '../i18n/index.js?v=9.99.56';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.56';
+import {request} from '../services/api.js?v=9.99.56';
 
 const dateLabel=value=>value?new Date(value+'T12:00:00').toLocaleDateString('ar-EG'):'';
 const button=(text,action)=>`<button type="button" class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.${action}">${text}</button>`;
