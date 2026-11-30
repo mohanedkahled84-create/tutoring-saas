@@ -1,4 +1,4 @@
-import { request, API_BASE_URL, performSilentRefresh, isJwtExpired } from './api.js?v=9.99.47';
+import { request, API_BASE_URL, performSilentRefresh, isJwtExpired } from './api.js?v=9.99.48';
 
 export const authService = {
   getUser() {

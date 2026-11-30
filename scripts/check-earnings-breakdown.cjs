@@ -105,6 +105,12 @@ const root = path.resolve(__dirname, "../apps/web");
             ));
           draw();
         });
+        const monthly = page.locator('.monthly-earnings-card .financial-details-trigger');
+        await monthly.hover();
+        assert.equal(await monthly.evaluate(button => getComputedStyle(button).backgroundColor), 'rgba(0, 0, 0, 0.12)');
+        assert.equal(await page.locator('.actual-month-net').evaluate(value => getComputedStyle(value).color), 'rgb(255, 255, 255)');
+        await monthly.focus();
+        assert.equal(await monthly.evaluate(button => getComputedStyle(button).outlineColor), 'rgb(255, 255, 255)');
         const summary = page.locator(".earnings-summary"),
           card = page.locator(".earnings-summary").locator(".."),
           height = (await card.boundingBox()).height;

@@ -1,5 +1,5 @@
-import { getLocale, t } from "./core.js?v=9.99.47";
-import { englishMessages } from "./messages.en.js?v=9.99.47";
+import { getLocale, t } from "./core.js?v=9.99.48";
+import { englishMessages } from "./messages.en.js?v=9.99.48";
 const registry = (globalThis.__centrlyUiMessages ||= {
   next: 0,
   records: new Map(),

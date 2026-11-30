@@ -1,5 +1,5 @@
-import {html} from '../i18n/index.js?v=9.99.47';
-import {getIcon} from '../utils/icons.js?v=9.99.47';
+import {html} from '../i18n/index.js?v=9.99.48';
+import {getIcon} from '../utils/icons.js?v=9.99.48';
 const roles=[['teacher','المدرس'],['assistant','المساعد'],['parent','ولي الأمر']];
 export function renderProductWalkthrough(state={}){
  const active=roles.some(([key])=>key===state.role)?state.role:'teacher',attended=!!state.attended;
