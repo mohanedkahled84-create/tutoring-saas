@@ -1,14 +1,15 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.41';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.41';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.41';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.41';
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.41';
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.41";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.41";
-import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.41";
-import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.41";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.41";
-import { getIcon } from "../utils/icons.js?v=9.99.41";
+import {recordedGroupsToday,registerSessionHistoryActions} from './SessionHistory.js?v=9.99.42';
+import {t as uiText} from '../i18n/index.js?v=9.99.42';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.42';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.42';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.42';
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.42';
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.42";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.42";
+import { renderNavLiveBadgeHtml } from "./Navbar.js?v=9.99.42";
+import { generateBarcode128Svg } from "../utils/studentBarcodeCard.js?v=9.99.42";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.42";
+import { getIcon } from "../utils/icons.js?v=9.99.42";
 
 /**
  * Centrly Sessions & Assistant Board Component (DEV-89)
@@ -17,6 +18,7 @@ import { getIcon } from "../utils/icons.js?v=9.99.41";
  */
 
 export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
+  const archiveButton=html`<div style="display:flex;justify-content:flex-end"><button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.openSessionArchive()">أرشيف الحصص</button></div>`;
   const isAssistant = user?.role === 'assistant';
   const hasActiveSession = Boolean(sessionState && sessionState.id);
 
@@ -28,7 +30,8 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
     const todayFormatted = now.toLocaleDateString(formatLocale(), { timeZone:'Africa/Cairo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const today=portalCairoClock().date,records=sessionState.scheduleRecords || [];
     const excluded=new Set(records.filter(row=>row.session_date===today && !row.is_extra && (row.status==='cancelled' || row.status==='rescheduled' && row.rescheduled_to_date!==today)).map(row=>row.group_id));
-    const availableGroups = (groups || []).map(group=>({...group,unavailable_today:excluded.has(group.id),saved_session_id:records.find(row=>row.group_id===group.id && !row.is_extra && row.session_date===today && row.status==='scheduled')?.id || null}));
+    const alreadyRecorded=recordedGroupsToday(records,today);
+    const availableGroups = (groups || []).filter(group=>!alreadyRecorded.has(group.id)).map(group=>({...group,unavailable_today:excluded.has(group.id),saved_session_id:records.find(row=>row.group_id===group.id && !row.is_extra && row.session_date===today && row.status==='scheduled')?.id || null}));
     const exceptions=records.filter(row=>row.status!=='ended' && (row.is_extra || ['cancelled','rescheduled'].includes(row.status)));
     const overdueGroup=sessionState.overdueGroup && !excluded.has(sessionState.overdueGroup.id)?sessionState.overdueGroup:null;
 
@@ -45,6 +48,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
     });
 
     return html`
+      ${archiveButton}
       <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         
         <!-- Cross-Device Ongoing Session Detected Alert -->
@@ -291,6 +295,7 @@ export function renderSessionsView(sessionState = {}, user = {}, groups = []) {
     .filter(q => q.session_id === sessionState.id).length;
 
   return html`
+    ${archiveButton}
     <div class="sessions-container" style="display: flex; flex-direction: column; gap: 1.5rem;" dir="rtl">
       ${isBrowserOffline ? html`
         <div class="card" style="margin: 0; background: #fffbeb; border: 1.5px solid #fcd34d; padding: 0.75rem 1rem; border-radius: 10px;">
@@ -1875,7 +1880,8 @@ export function registerSessionsActions(app) {
   }
 
   app.resetActiveSession = function resetActiveSession() {
-    this.sessionState = {
+    const previous=this.sessionState || {},scheduleRecords=[...(previous.scheduleRecords || []).filter(row=>row.id!==previous.id),...(previous.id&&previous.status==='ended'?[{id:previous.id,group_id:previous.group?.id || previous.group_id,session_date:previous.session_date,status:'ended'}]:[])];
+    this.sessionState = {scheduleRecords,
       id: null,
       status: 'scheduled',
       group: null,
@@ -2462,12 +2468,7 @@ export function registerSessionsActions(app) {
     }
   }
 
-  app.openReceiptModal = function openReceiptModal() {
-    const rev = this.sessionState.financials.totalRevenue;
-    const att = this.sessionState.financials.attendeeCount;
-    const abs = this.sessionState.financials.absentCount;
-    this.showToast(`إيصال الحصة: إجمالي النقدية ${rev} ج.م | الحاضرون: ${att} | الغياب: ${abs}`, 'info');
-  }
+  registerSessionHistoryActions(app);
 
   app.startSessionForGroup = async function startSessionForGroup(gId, customRoom = null, savedSessionId = null) {
     if(this._startingSession)return;this._startingSession=true;
@@ -2531,6 +2532,7 @@ export function registerSessionsActions(app) {
     const sessionId = serverSession.id;
     if(serverSession?.id)trackProductEvent('session_started');
     this.sessionState = {
+      scheduleRecords:this.sessionState?.scheduleRecords || [],
       id: sessionId,
       status: 'in_progress',
       session_number: serverSession?.session_number || 1,

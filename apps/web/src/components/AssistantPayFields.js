@@ -1,5 +1,5 @@
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
-import { localize as t } from '../utils/language.js?v=9.99.41';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.42';
+import { localize as t } from '../utils/language.js?v=9.99.42';
 
 const getDays = () => [
   [6, t('السبت', 'Saturday')],

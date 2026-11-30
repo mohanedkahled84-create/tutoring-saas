@@ -1,4 +1,4 @@
-import { getIcon } from '../utils/icons.js?v=9.99.41';
+import { getIcon } from '../utils/icons.js?v=9.99.42';
 
 // Illustrative library only: no invented teacher records or simulated watch counts.
 export function renderVideoLessonsPreview(en = false) {

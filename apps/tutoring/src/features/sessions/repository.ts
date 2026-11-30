@@ -224,7 +224,7 @@ export class SupabaseSessionsRepository implements ISessionsRepository {
     const { data: session, error } = await this.supabase
       .from("sessions")
       .select(
-        "id, tenant_id, group_id, session_number, session_date, created_at, groups(id, name, center_name, price, billing_model, fixed_rent_amount)"
+        "id, tenant_id, group_id, session_number, session_date, created_at, groups(id, name, center_name, price, billing_model, fixed_rent_amount, center_cut_percentage, fixed_per_student_amount)"
       )
       .eq("id", sessionId)
       .single();

@@ -444,3 +444,9 @@ test("DEV-ACTUAL-EARNINGS: getMonthlyActualEarnings handles no_center and fixed_
   assert.equal(result.total_attended_students, 6);
 });
 
+
+test('settlement receipt uses the saved percentage, including zero, and fixed per student charges',async()=>{
+ for(const [model,pct,fixed,expected] of [['percentage',15,0,30],['percentage',0,0,0],['fixed_per_student',0,25,50]]){
+ const fakeRepo=new FakeSessionsRepository({sessions:[{id:'session',group_id:'group',session_date:'2026-11-30',session_number:1}],groups:[{id:'group',price:100,billing_model:model,center_cut_percentage:pct,fixed_per_student_amount:fixed}],attendees:[{session_id:'session',attended:true,students:{id:'s1'}},{session_id:'session',attended:true,students:{id:'s2'}}]});const result=await new SessionsService(fakeRepo).generateReceipt('tenant','session',{send_via_whatsapp:false});assert.equal(result.summary.total_revenue,200);assert.equal(result.summary.center_share,expected);assert.equal(result.summary.teacher_share,200-expected);assert.equal(fakeRepo.receiptLogs.length,0);
+ }
+});

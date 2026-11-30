@@ -1,7 +1,7 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.41';
-import {html,markup} from '../i18n/index.js?v=9.99.41';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.41';
-import {request} from '../services/api.js?v=9.99.41';
+import {t as uiText} from '../i18n/index.js?v=9.99.42';
+import {html,markup} from '../i18n/index.js?v=9.99.42';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.42';
+import {request} from '../services/api.js?v=9.99.42';
 
 const names={students:'الطلاب',groups:'المجموعات'};
 export function registerClassroomLifecycle(app){

@@ -403,8 +403,11 @@ export class SessionsService {
       centerShare = Math.min(Number(group.fixed_rent_amount), totalRevenue);
       teacherShare = totalRevenue - centerShare;
     } else if (group.billing_model === "percentage") {
-      centerShare = Math.round(totalRevenue * 0.2);
+      centerShare = Math.round(totalRevenue * (Number(group.center_cut_percentage ?? 20) / 100));
       teacherShare = totalRevenue - centerShare;
+    } else if (group.billing_model === "fixed_per_student") {
+      centerShare = Number(group.fixed_per_student_amount || 0) * presentCount;
+      teacherShare = Math.max(0, totalRevenue - centerShare);
     }
 
     const formattedReceipt = [

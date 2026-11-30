@@ -3864,5 +3864,6 @@ export const englishMessages = {
   "جار تنفيذ الطلب…":"Processing your request…",
   "إرسال كود جديد":"Send a new code",
   "الرسائل مفعّلة":"Messages enabled",
-  "الرسائل متوقفة":"Messages disabled"
+  "الرسائل متوقفة":"Messages disabled",
+"أرشيف الحصص":"Class archive"
 };

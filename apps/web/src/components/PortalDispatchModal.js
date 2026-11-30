@@ -1,9 +1,9 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.41';
-import {html} from '../i18n/index.js?v=9.99.41';
-import { request } from '../services/api.js?v=9.99.41';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.41';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.41';
-import { getIcon } from '../utils/icons.js?v=9.99.41';
+import {t as uiText} from '../i18n/index.js?v=9.99.42';
+import {html} from '../i18n/index.js?v=9.99.42';
+import { request } from '../services/api.js?v=9.99.42';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.42';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.42';
+import { getIcon } from '../utils/icons.js?v=9.99.42';
 
 /**
  * Centrly Portal Link Dispatch & Batch Sharing Module

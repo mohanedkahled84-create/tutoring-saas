@@ -64,6 +64,8 @@ export interface SessionActionResult {
 }
 
 export interface GroupFinancialData {
+  center_cut_percentage?: number | string;
+  fixed_per_student_amount?: number | string;
   id?: string;
   name?: string;
   center_name?: string;
