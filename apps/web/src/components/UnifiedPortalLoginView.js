@@ -1,17 +1,17 @@
-import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.49';
-import {t as uiText} from '../i18n/index.js?v=9.99.49';
-import {html,markup} from '../i18n/index.js?v=9.99.49';
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.49';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.49';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.49';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.49';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.49';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.49';
-import { getIcon } from '../utils/icons.js?v=9.99.49';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.49';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.49';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.49';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.49';
+import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.50';
+import {t as uiText} from '../i18n/index.js?v=9.99.50';
+import {html,markup} from '../i18n/index.js?v=9.99.50';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.50';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.50';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.50';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.50';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.50';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.50';
+import { getIcon } from '../utils/icons.js?v=9.99.50';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.50';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.50';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.50';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.50';
 
 function showPortalPending(app) {
   const root = app.getAppEl();

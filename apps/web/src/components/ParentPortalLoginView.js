@@ -1,5 +1,5 @@
-import {html} from '../i18n/index.js?v=9.99.49';
-import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.49';
+import {html} from '../i18n/index.js?v=9.99.50';
+import {escapeHtml as esc} from '../utils/escapeHtml.js?v=9.99.50';
 const BRAND_KEY='centrly_parent_public_brand_v1';
 export function getParentBranding() {
   try { const record=JSON.parse(localStorage.getItem(BRAND_KEY)),scope=new URLSearchParams(location.search).get('teacher') || null;return record?.origin===location.origin && (record.teacher || null)===scope ? record.presentation : null; } catch { return null; }

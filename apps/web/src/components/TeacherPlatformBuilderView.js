@@ -1,9 +1,9 @@
-import {html} from '../i18n/index.js?v=9.99.49';
-import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.49';
-import {localize as t} from '../utils/language.js?v=9.99.49';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.49";
-import { getIcon } from "../utils/icons.js?v=9.99.49";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.49";
+import {html} from '../i18n/index.js?v=9.99.50';
+import {prepareTeacherCutout,validateCutoutFile,readImageFileAsDataUrl,renderCutoutHelpBox,renderCutoutErrorHtml} from '../utils/teacherCutout.js?v=9.99.50';
+import {localize as t} from '../utils/language.js?v=9.99.50';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.50";
+import { getIcon } from "../utils/icons.js?v=9.99.50";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.50";
 
 /**
  * Centrly White-Label Platform Builder & Student Engagement Hub

@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.49';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.49';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.49';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.49";
-import { getIcon } from "../utils/icons.js?v=9.99.49";
-import { request } from "../services/api.js?v=9.99.49";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.49';
+import {t as uiText} from '../i18n/index.js?v=9.99.50';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.50';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.50';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.50";
+import { getIcon } from "../utils/icons.js?v=9.99.50";
+import { request } from "../services/api.js?v=9.99.50";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialInGroup,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.50';
 
 /** Study notes and external links. Homework and videos use their own pages. */
 
@@ -101,15 +101,7 @@ export function renderMaterialsView(materials = [], groups = [], selectedGroupId
       </div>
 
 
-      <details data-material-storage-help class="card" style="margin:0;padding:16px;line-height:1.9">
-        <summary style="cursor:pointer;min-height:44px;font-weight:800">المساحة بتتحسب إزاي؟</summary>
-        <ul style="padding-inline-start:24px">
-          <li>رفع ملف PDF من جهازك يستهلك حجمه مرة واحدة، مهما زاد عدد الطلاب أو المجموعات المسموح لها بفتحه.</li>
-          <li>إسناد نفس المذكرة لمجموعات أخرى أو إعادة استخدامها لا يرفع الملف من جديد. رفعه مرة ثانية من الجهاز ينشئ نسخة ملف إضافية.</li>
-          <li>روابط Google Drive ويوتيوب والمواقع الخارجية لا تستهلك مساحة ملفات سنترلي؛ الملف موجود عند الخدمة الخارجية.</li>
-        </ul>
-        <button class="btn btn-secondary" style="min-height:44px" onclick="window.centrlyApp.navigate('billing')">عرض المساحة المستخدمة والمتاحة</button>
-      </details>
+
 
       <!-- Filters & Materials Table -->
       <div class="card" style="margin: 0;">

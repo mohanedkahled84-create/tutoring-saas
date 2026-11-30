@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.49';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.49";
-import { getIcon } from "../utils/icons.js?v=9.99.49";
+import {html} from '../i18n/index.js?v=9.99.50';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.50";
+import { getIcon } from "../utils/icons.js?v=9.99.50";
 
 /**
  * Centrly Center Multi-Sessions & Smart Gate Component
