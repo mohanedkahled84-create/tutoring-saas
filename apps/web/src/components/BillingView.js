@@ -1,6 +1,6 @@
-import {localize} from '../utils/language.js?v=9.99.46';
-import {renderCommercialBillingView,registerCommercialBillingActions} from './CommercialBillingView.js?v=9.99.46';
-import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.46';
+import {localize} from '../utils/language.js?v=9.99.47';
+import {renderCommercialBillingView,registerCommercialBillingActions} from './CommercialBillingView.js?v=9.99.47';
+import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.47';
 export function renderBillingView(data={},user={}) { return renderCommercialBillingView(data,user); }
 export function registerBillingActions(app){
  registerCommercialBillingActions(app);

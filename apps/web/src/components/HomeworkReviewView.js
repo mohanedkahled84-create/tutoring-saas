@@ -1,9 +1,9 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.46';
-import {html,markup} from '../i18n/index.js?v=9.99.46';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.46";
-import { getIcon } from "../utils/icons.js?v=9.99.46";
-import { request } from "../services/api.js?v=9.99.46";
-import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.46';
+import {t as uiText} from '../i18n/index.js?v=9.99.47';
+import {html,markup} from '../i18n/index.js?v=9.99.47';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.47";
+import { getIcon } from "../utils/icons.js?v=9.99.47";
+import { request } from "../services/api.js?v=9.99.47";
+import {renderMaterialGroupPicker,readMaterialGroupPicker,registerMaterialGroupPicker,materialGroupLabel} from './MaterialGroupPicker.js?v=9.99.47';
 
 /**
  * Centrly Homework Review & Grading Component (DEV-HOMEWORK)

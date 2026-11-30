@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.46';
-import { getIcon } from '../utils/icons.js?v=9.99.46';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.46';
+import {html} from '../i18n/index.js?v=9.99.47';
+import { getIcon } from '../utils/icons.js?v=9.99.47';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.47';
 
 /**
  * Centrly Superadmin - Tenants Management View

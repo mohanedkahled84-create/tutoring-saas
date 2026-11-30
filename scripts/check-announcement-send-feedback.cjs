@@ -35,6 +35,19 @@ const root=path.resolve(__dirname,'../apps/web');
  assert.equal(await page.locator('[data-ann-confirm-send]').first().getAttribute('aria-busy'),'true');assert.equal(await page.evaluate(()=>posts),1);assert.equal(await page.locator('[data-ann-confirm-send]').nth(1).getAttribute('aria-busy'),null);
  await page.evaluate(()=>rejectSend());await page.getByText('Fixture send failure',{exact:true}).waitFor();
  assert.equal(await page.locator('[data-ann-confirm-send]').first().isEnabled(),true);
+ await page.evaluate(async()=>{
+  const app=centrlyApp;app.announcementsData={catalog:[{key:'class_cancelled',title:'Cancel a class',fields:[{key:'topic',label:'Class name',type:'text'},{key:'cancelled_time',label:'Cancelled class time',type:'datetime'}]}]};
+  const seed={source_event_id:'source',source_values:{topic:'Historic class',cancelled_time:'2026-12-04T16:00:00'},values:{topic:'Historic class',cancelled_time:'2026-12-04T16:00:00'},type_key:'class_cancelled',title:'Class alert',group_ids:['g'],recipient_roles:['parent'],publish_on_portal:true};
+  window.sourcePosts=[];window.__CENTRLY_DELEGATED_REQUEST__=async(url,options)=>{sourcePosts.push(options.body);throw Object.assign(Error('SOURCE_VALUES_CHANGED'),{code:'SOURCE_VALUES_CHANGED'});};
+  await app.openAnnouncement(null,seed);
+ });
+ await page.locator('#announcementForm button[value="draft"]').click();
+ await page.locator('[data-ann-form-error]').waitFor();
+ assert.equal(await page.evaluate(()=>sourcePosts[0].values.cancelled_time),'2026-12-04T16:00:00');
+ assert.equal(await page.locator('[data-ann-form-error] a').count(),2);
+ assert.equal(await page.locator('[data-ann-field="cancelled_time"]').getAttribute('aria-invalid'),'true');
+ assert.match(await page.locator('[data-ann-form-error]').innerText(),/الحصة أو المحتوى/);
+ assert.equal(await page.locator('button[value="draft"]').isEnabled(),true);
  assert.deepEqual(errors,[]);results.push({engine,passed:true});
  }finally{await browser.close();}
 }console.log(JSON.stringify(results));})().catch(e=>{console.error(e);process.exitCode=1;});

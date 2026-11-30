@@ -1,8 +1,8 @@
-import {markup} from '../i18n/index.js?v=9.99.46';
-import {localize} from '../utils/language.js?v=9.99.46';
-import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.46';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.46';
-import {request} from '../services/api.js?v=9.99.46';
+import {markup} from '../i18n/index.js?v=9.99.47';
+import {localize} from '../utils/language.js?v=9.99.47';
+import {renderCommercialWallet} from './CommercialBillingView.js?v=9.99.47';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.47';
+import {request} from '../services/api.js?v=9.99.47';
 const statuses=()=>({draft:localize("مسودة", "Draft"),published:localize("منشور", "Published"),archived:localize("مؤرشف", "Archived"),queued:localize("في الانتظار", "Queued"),sending:localize("جار الإرسال", "Sending"),sent:localize("تم الإرسال", "Sent"),delivered:localize("تم التسليم", "Delivered"),read:localize("تمت القراءة", "Read"),failed:localize("لم يصل", "Failed"),unknown:localize("نتيجة غير مؤكدة", "Unconfirmed"),skipped:localize("لم يُرسل", "Not sent")});
 const requestStates=()=>({submitted:localize("وصل طلبك", "Request received"),reviewing:localize("قيد المراجعة", "Under review"),meta_pending:localize("بانتظار اعتماد واتساب", "Awaiting WhatsApp approval"),available:localize("متاح", "Available"),rejected:localize("يحتاج تعديلًا", "Changes needed")});
 // Translate only the system's known catalog labels; preserve administrator-authored text.
@@ -76,6 +76,29 @@ export function announcementClasses(rows,groups,today){
  return [...saved,...scheduled].sort((a,b)=>a.datetime.localeCompare(b.datetime));
 }
 const automatic=new Set(['teacher','group','portal','contact']);
+// Native date controls normalize precision; immutable source values must retain
+// the server's exact representation, including fields absent from the catalog.
+export function announcementValues(inputs, sourceValues={}) {
+ return {...Object.fromEntries([...inputs].map(input=>[input.dataset.annField,input.value.trim()])),...sourceValues};
+}
+function showAnnouncementError(form,error,announcement){
+ let region=form.querySelector('[data-ann-form-error]');
+ if(!region){region=document.createElement('div');region.dataset.annFormError='';region.setAttribute('role','alert');region.tabIndex=-1;region.style.cssText='padding:1rem;border:1px solid var(--centrly-danger,#b91c1c);border-radius:8px;color:var(--centrly-danger,#b91c1c);overflow-wrap:anywhere';form.prepend(region);}
+ const sourceError=error.code==='SOURCE_VALUES_CHANGED' || /SOURCE_VALUES_CHANGED|تفاصيل التنبيه مرتبطة/.test(error.message || '');
+ const text=sourceError?localize('بيانات الحصة أو المحتوى في هذه المسودة لا تطابق المصدر المحفوظ. افتح الحصة أو المحتوى، راجع الموعد والعنوان والمجموعات، ثم اضغط «إبلاغ الطلاب وأولياء الأمور» لإنشاء مسودة محدثة.','This draft does not match the saved class or material. Open the source, check its date, title and groups, then choose Notify students and parents to create an updated draft.'):error.message;
+ region.replaceChildren();const description=document.createElement('p');description.textContent=text;region.append(description);
+ const invalid=[...form.querySelectorAll('[aria-invalid=true]')];
+ if(sourceError)for(const input of form.querySelectorAll('[data-ann-field]')){if(Object.hasOwn(announcement.source_values || {},input.dataset.annField)){input.setAttribute('aria-invalid','true');invalid.push(input);}}
+ for(const [index,input] of [...new Set(invalid)].entries()){
+  if(!input.id)input.id='annInvalidField'+index;
+  const label=input.closest('label')?.textContent.trim() || localize('المجموعات أو المستلمون','Groups or recipients');
+  const link=document.createElement('a');link.href='#'+input.id;link.style.cssText='display:block;color:inherit;text-decoration:underline';link.textContent=label;
+  link.addEventListener('click',event=>{event.preventDefault();input.focus();input.scrollIntoView({block:'center'});});region.append(link);
+  const hint=document.createElement('small');hint.id=input.id+'Error';hint.dataset.annFieldError='';hint.style.cssText='display:block;color:var(--centrly-danger,#b91c1c)';hint.textContent=sourceError?localize('راجع هذه القيمة في الحصة أو المحتوى الأصلي.','Check this value in the original class or material.'):localize('راجع هذا الحقل قبل الحفظ.','Check this field before saving.');
+  input.setAttribute('aria-describedby',hint.id);input.insertAdjacentElement('afterend',hint);
+ }
+ region.focus();region.scrollIntoView({block:'center'});
+}
 const actor=app=>[app.user?.id,app.delegation?.actor?.id || app.delegation?.assistant_id || '',app.user?.tenant_id].join(':');
 const can=(app,action)=>!app.delegation || app.delegation.permissions?.['announcements.'+action]===true;
 const button=(label,method,primary=false)=>`<button type="button" class="btn ${primary?'btn-primary':'btn-secondary'}" style="min-height:44px" onclick="window.centrlyApp.${method}">${label}</button>`;
@@ -251,7 +274,7 @@ export function registerAnnouncementsActions(app){
   control.innerHTML=localize('جارٍ الحفظ…','Saving…')+'<progress aria-label="'+localize('جارٍ الحفظ','Saving')+'" style="display:block;width:100%;height:4px"></progress>';
   try{
    const groups=[...document.querySelectorAll('[name=annGroup]:checked')].map(el=>el.value),roles=[...document.querySelectorAll('[name=annRole]:checked')].map(el=>el.value),expiry=document.getElementById('annExpiry').value;
-   form.querySelectorAll('[aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));
+   form.querySelector('[data-ann-form-error]')?.remove();form.querySelectorAll('[data-ann-field-error]').forEach(field=>field.remove());form.querySelectorAll('[aria-invalid]').forEach(field=>{field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');});
    const title=form.querySelector('#annTitle');
    const invalid=[];
    if(!title.value.trim())invalid.push(title);
@@ -271,7 +294,7 @@ export function registerAnnouncementsActions(app){
     first?.scrollIntoView({block:'center'});
     throw new Error(localize("راجع الحقول المحددة واختر مجموعة ومستلمين للإعلان","Check the highlighted fields and select a group and recipients."));
    }
-   const body={id:ann.id,...(ann.source_event_id?{source_event_id:ann.source_event_id}:{}),title:document.getElementById('annTitle').value.trim(),type_key:document.getElementById('annType').value || null,group_ids:groups,recipient_roles:roles,values:Object.fromEntries([...document.querySelectorAll('[data-ann-field]')].map(el=>[el.dataset.annField,el.value.trim()])),manual_body:document.getElementById('annType').value ? null : (ann.manual_body || null),publish_on_portal:channels.publish_on_portal,expires_at:expiry?cairoAnnouncementExpiry(expiry):null,...(ann.revision?{expected_revision:ann.revision}:{})};
+   const body={id:ann.id,...(ann.source_event_id?{source_event_id:ann.source_event_id}:{}),title:document.getElementById('annTitle').value.trim(),type_key:document.getElementById('annType').value || null,group_ids:groups,recipient_roles:roles,values:announcementValues(form.querySelectorAll('[data-ann-field]'),ann.source_event_id ? ann.source_values || {} : {}),manual_body:document.getElementById('annType').value ? null : (ann.manual_body || null),publish_on_portal:channels.publish_on_portal,expires_at:expiry?cairoAnnouncementExpiry(expiry):null,...(ann.revision?{expected_revision:ann.revision}:{})};
    await request('/announcements'+(ann.revision?'/'+ann.id:''),{method:ann.revision?'PUT':'POST',body});
    if(actor(this)!==identity)return;
    const saved=await request('/announcements/'+encodeURIComponent(ann.id));
@@ -282,7 +305,7 @@ export function registerAnnouncementsActions(app){
    if(reviewWhatsApp){await this.previewAnnouncement(ann.id);return;}
    if(publish)this.closeModal();else await this.openAnnouncement(ann.id);
    this.showToast(publish?localize('تم نشر الإعلان وحفظ القنوات المختارة.','Announcement published with the selected channels.'):localize("تم حفظ التعديلات","Changes saved"),'success');
-  }catch(error){if(actor(this)===identity)this.showToast(error.message,'error');}finally{this._announcementBusy=false;controls.forEach(button=>button.disabled=false);control.removeAttribute('aria-busy');control.innerHTML=originalLabel;}
+  }catch(error){if(actor(this)===identity){showAnnouncementError(form,error,ann);this.showToast(error.message,'error');}}finally{this._announcementBusy=false;controls.forEach(button=>button.disabled=false);control.removeAttribute('aria-busy');control.innerHTML=originalLabel;}
  };
  app.announcementAction=async function(action,body={}){const id=this._announcement?.id,identity=actor(this);if(this._announcementBusy)return;this._announcementBusy=true;try{await request('/announcements/'+id+'/'+action,{method:'POST',body});if(actor(this)!==identity)return;await this.loadRouteData('announcements');await this.openAnnouncement(id);this.showToast(action==='publish'?localize('تم نشر الإعلان','Announcement published'):(['enqueue','retry'].includes(action)?localize("الرسائل في انتظار الإرسال. تابع حالة التسليم من الإعلان.","Messages queued. Check the announcement for delivery status."):localize("تم حفظ الإجراء","Action saved")),'success');}catch(error){if(actor(this)===identity)this.showToast(error.message,'error');}finally{this._announcementBusy=false;}};
  app.previewAnnouncement=async function(id=this._announcement?.id){
