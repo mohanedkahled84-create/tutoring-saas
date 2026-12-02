@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.59';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.59';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.59";
-import { request } from "../services/api.js?v=9.99.59";
-import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.59";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.59";
-import { getIcon } from "../utils/icons.js?v=9.99.59";
+import {t as uiText} from '../i18n/index.js?v=9.99.60';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.60';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.60";
+import { request } from "../services/api.js?v=9.99.60";
+import { renderStudentSearchBar } from "./StudentSearchBar.js?v=9.99.60";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.60";
+import { getIcon } from "../utils/icons.js?v=9.99.60";
 
 /**
  * Centrly Teacher Reports & Monthly Performance View (DEV-89 & DEV-72)

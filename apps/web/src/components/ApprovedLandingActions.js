@@ -1,9 +1,10 @@
-import {html,markup} from '../i18n/index.js?v=9.99.59';
-import {request} from '../services/api.js?v=9.99.59';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.59';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.59';
+import {html,markup} from '../i18n/index.js?v=9.99.60';
+import {request} from '../services/api.js?v=9.99.60';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.60';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.60';
 
 const ASSETS='/assets/home/v1/';
+const PRODUCT_FILM=ASSETS+'product-film-720-v1.mp4';
 const features={
   parent:{title:'وليّ الأمر شايف الصورة كاملة.',description:'الحضور والغياب والدرجات وحالة تسليم الواجبات، في بوابة مخصصة لمتابعة ابنه.',more:'متابعة الحضور والدرجات والواجبات من مساحة وليّ الأمر، مع تفاصيل حالة التسليم ومواعيده.',caption:'بوابة وليّ الأمر · الحضور والنتائج',image:'parent.webp'},
   brand:{title:'منصتك، باسمك وطابعك.',description:'اسم المدرس وعنوان المنصة وألوان الهوية، في واجهة تخصّه وتستقبل طلابه.',more:'خصّص اسم المنصة وألوانها وصورة المدرس من إعدادات منصتك التعليمية.',caption:'واجهة منصة المدرس · صورة توضيحية',image:'brand.webp'},
@@ -94,11 +95,13 @@ export function mountApprovedLandingView(app,root){
   listen(q('#real-close'),'click',()=>imageDialog.close());
   listen(q('#real-play'),'click',()=>{
     mainVideo.pause();cinema.showModal();
-    if(!largeVideo.getAttribute('src'))largeVideo.src=ASSETS+'product-film.webm';
+    if(!largeVideo.getAttribute('src'))largeVideo.src=PRODUCT_FILM;
     largeVideo.currentTime=0;void largeVideo.play().catch(()=>{q('#real-video-error').classList.add('visible');});
   });
   q('#real-play').textContent='شوف سنترلي بتشتغل';q('#real-play').className='hero-video-link';
-  mainVideo.src=ASSETS+'product-film.webm';
+  // Warm the visible film without autoplay; data-saving devices fetch metadata only.
+  mainVideo.preload=navigator.connection?.saveData?'metadata':'auto';
+  mainVideo.src=PRODUCT_FILM;
   listen(q('#premium-close'),'click',()=>cinema.close());
   listen(cinema,'close',()=>largeVideo.pause());
   for(const video of [mainVideo,largeVideo]){

@@ -1,8 +1,8 @@
-import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.59';
-import { getIcon } from '../utils/icons.js?v=9.99.59';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.59';
-import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.59';
-import {isUserPro} from '../utils/proGating.js?v=9.99.59';
+import {teacherPageTitles} from '../utils/teacherPageTitles.js?v=9.99.60';
+import { getIcon } from '../utils/icons.js?v=9.99.60';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.60';
+import {getLocale,translate,translateSidebarRoute} from '../utils/locale.js?v=9.99.60';
+import {isUserPro} from '../utils/proGating.js?v=9.99.60';
 
 export function syncSidebarPlanBadges(user,billing){
   if(typeof document==='undefined' || !document.querySelectorAll)return;

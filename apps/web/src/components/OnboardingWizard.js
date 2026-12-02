@@ -1,9 +1,9 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.59';
-import {html} from '../i18n/index.js?v=9.99.59';
-import { request } from "../services/api.js?v=9.99.59";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.59";
-import { getIcon } from "../utils/icons.js?v=9.99.59";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.59";
+import {t as uiText} from '../i18n/index.js?v=9.99.60';
+import {html} from '../i18n/index.js?v=9.99.60';
+import { request } from "../services/api.js?v=9.99.60";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.60";
+import { getIcon } from "../utils/icons.js?v=9.99.60";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.60";
 
 /**
  * Centrly Onboarding Wizard (DEV-15 & DEV-38)

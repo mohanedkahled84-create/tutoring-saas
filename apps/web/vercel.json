@@ -166,6 +166,13 @@
       }
     },
     {
+      "src": "/assets/home/v1/product-film-720-v1\\.mp4",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
       "src": "/src/(.*)",
       "headers": {
         "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
