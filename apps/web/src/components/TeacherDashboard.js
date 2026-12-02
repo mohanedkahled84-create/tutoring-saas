@@ -1,10 +1,10 @@
-import {html} from '../i18n/index.js?v=9.99.56';
-import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.56';
-import { assistantPay } from "../utils/assistantPay.js?v=9.99.56";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.56";
-import { getIcon } from "../utils/icons.js?v=9.99.56";
-import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.56';
-import {getLocale} from '../utils/locale.js?v=9.99.56';
+import {html} from '../i18n/index.js?v=9.99.57';
+import {renderTeacherEarningsBreakdown,renderAssistantDuesDetails,renderMonthlyEarningsBreakdown} from './TeacherEarningsBreakdown.js?v=9.99.57';
+import { assistantPay } from "../utils/assistantPay.js?v=9.99.57";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.57";
+import { getIcon } from "../utils/icons.js?v=9.99.57";
+import {renderTeacherActions} from './TeacherActionsPanel.js?v=9.99.57';
+import {getLocale} from '../utils/locale.js?v=9.99.57';
 
 /**
  * Centrly Teacher Dashboard

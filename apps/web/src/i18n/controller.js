@@ -1,5 +1,5 @@
-import { getLocale, setLocale, applyLocale } from "./core.js?v=9.99.56";
-import { translateMountedUI } from "./ui.js?v=9.99.56";
+import { getLocale, setLocale, applyLocale } from "./core.js?v=9.99.57";
+import { translateMountedUI } from "./ui.js?v=9.99.57";
 export function renderLanguageButton() {
   const english = getLocale() === "en";
   return `<button type="button" class="locale-button" data-centrly-language="${english ? "ar" : "en"}" aria-label="${english ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}"><span class="locale-button-label ${english ? "" : "is-active"}" lang="${english ? "en" : "ar"}">${english ? "AR" : "عربي"}</span><span class="locale-button-label ${english ? "is-active" : ""}" lang="en">EN</span></button>`;
