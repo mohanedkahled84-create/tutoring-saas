@@ -1,6 +1,6 @@
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.58';
-import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.58';
-import {getIcon} from '../utils/icons.js?v=9.99.58';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.59';
+import {escapeHtml} from '../utils/escapeHtml.js?v=9.99.59';
+import {getIcon} from '../utils/icons.js?v=9.99.59';
 
 export function pendingAttendance(summary,students=[]){
  if(!summary)return null;

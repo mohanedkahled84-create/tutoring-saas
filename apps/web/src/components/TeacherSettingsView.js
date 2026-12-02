@@ -1,13 +1,13 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.58';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.58';
-import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.58';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.58';
-import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.58';
-import { getIcon } from '../utils/icons.js?v=9.99.58';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.58';
-import { request } from '../services/api.js?v=9.99.58';
-import { authService } from '../services/auth.js?v=9.99.58';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.58';
+import {t as uiText} from '../i18n/index.js?v=9.99.59';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.59';
+import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.59';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.59';
+import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.59';
+import { getIcon } from '../utils/icons.js?v=9.99.59';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.59';
+import { request } from '../services/api.js?v=9.99.59';
+import { authService } from '../services/auth.js?v=9.99.59';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.59';
 
 /**
  * Centrly Teacher Settings & Account Management View
@@ -146,7 +146,7 @@ export function renderTeacherSettingsView(state = {}, user = {}, billing = {}, w
               <div class="form-group">
                 <label class="form-label" style="font-weight: 700;">رقم الهاتف الأساسي (تسجيل الدخول)</label>
                 <input type="tel" id="settingsPhone" class="form-input" value="${escapeHtml(phone)}" placeholder="010..." dir="ltr">
-                ${verifiedPhone?html`<p data-teacher-phone-verified role="status" style="color:#047857;margin-top:.75rem">✓ رقم موبايلك مؤكد.</p>`:html`<button type="button" class="btn btn-secondary" style="min-height:44px;margin-top:.75rem" onclick="window.centrlyApp.openTeacherPhoneVerification()">تأكيد رقم الموبايل</button>`}
+                ${verifiedPhone?'':html`<button type="button" class="btn btn-secondary" style="min-height:44px;margin-top:.75rem" onclick="window.centrlyApp.openTeacherPhoneVerification()">تأكيد رقم الموبايل</button>`}
               </div>
 
               <div class="form-group">

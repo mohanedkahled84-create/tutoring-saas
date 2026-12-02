@@ -1,5 +1,5 @@
-import {html} from '../i18n/index.js?v=9.99.58';
-import { getIcon } from "../utils/icons.js?v=9.99.58";
+import {html} from '../i18n/index.js?v=9.99.59';
+import { getIcon } from "../utils/icons.js?v=9.99.59";
 
 /**
  * Centrly Interactive Coachmark Tour (v6.0.0)
