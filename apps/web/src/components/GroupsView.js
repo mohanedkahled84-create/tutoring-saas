@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.64';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.64';
-import { request } from "../services/api.js?v=9.99.64";
-import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.64";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.64";
-import { getIcon } from "../utils/icons.js?v=9.99.64";
-import {trackProductEvent} from '../services/productFunnel.js?v=9.99.64';
+import {t as uiText} from '../i18n/index.js?v=9.99.65';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.65';
+import { request } from "../services/api.js?v=9.99.65";
+import { normalizeDigits } from "../utils/normalizeDigits.js?v=9.99.65";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.65";
+import { getIcon } from "../utils/icons.js?v=9.99.65";
+import {trackProductEvent} from '../services/productFunnel.js?v=9.99.65';
 
 /**
  * Centrly Groups Management Component (DEV-89)

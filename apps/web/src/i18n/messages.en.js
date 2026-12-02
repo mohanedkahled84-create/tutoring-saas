@@ -1,5 +1,16 @@
 // System interface text only. User content must never be added here.
 export const englishMessages = {
+  "آخر المستجدات": "Latest updates",
+  "الأحدث في كل قسم": "The latest in each section",
+  "آخر درجة مسجلة": "Latest recorded grade",
+  "آخر واجب مضاف": "Latest homework",
+  "آخر مذكرة مضافة": "Latest study material",
+  "عرض الدرجات": "View grades",
+  "عرض الواجبات": "View homework",
+  "متاحة في حساب الطالب": "Available in the student account",
+  "تاريخ الاختبار": "Test date",
+  "تاريخ الإضافة": "Date added",
+  "أول ما تظهر درجة أو ينزل واجب أو مذكرة، هتلاقي آخر المستجدات هنا.": "New grades, homework and study materials will appear here when available.",
   "الملف الشخصي": "Profile",
   "الملف والإعدادات": "Profile and settings",
   "بيانات الابن": "Child details",

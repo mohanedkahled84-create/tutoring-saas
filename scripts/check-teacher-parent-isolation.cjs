@@ -24,7 +24,7 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
      if(hold){held=true;await new Promise(r=>release=r);}
      if(!key||revoked.has(tokens[key])){status=401;data={error:{message:'انتهت الجلسة'}};}
      else{const students=children[key],id=body.get('student_id')||students[0].id,student=students.find(s=>s.id===id);
-      if(!student){status=403;data={error:{message:'متابعة غير مرتبطة'}};}else data={tenant_id:student.tenant_id,students,selected_id:id,expires_at,presentation:null,initial_data:{student,summary:{},sessions:[],quizzes:[],materials:[]}};
+      if(!student){status=403;data={error:{message:'متابعة غير مرتبطة'}};}else data={tenant_id:student.tenant_id,students,selected_id:id,expires_at,presentation:null,initial_data:{student,updates:[{kind:'homework',title:'واجب '+student.name,date:'2026-12-02'}],summary:{},sessions:[],quizzes:[],materials:[]}};
      }
     }else if(u.pathname==='/api/public/family/logout'){revoked.add(body.get('family_token'));data={success:true};}
     else throw Error('Unexpected API request '+u.pathname);
@@ -39,10 +39,10 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
   assert.equal(await page.locator('#portalTabStudent,#portalTabParent').count(),0);
   await page.locator('#portalIdentifier').fill('01012345678');await page.locator('#portalPassword').fill('111111');await page.locator('#portalSubmitBtn').click();await page.getByRole('alert').filter({hasText:'راجع'}).waitFor();
   await page.locator('#portalPassword').fill('654321A');await page.locator('#portalSubmitBtn').click();await page.locator('#family-child').waitFor();
-  assert.equal(await page.locator('#family-child option').count(),2);assert.equal(await page.locator('#family-teacher').count(),0);assert.equal(await page.locator('#pp-student').innerText(),'أحمد');
+  assert.equal(await page.locator('#family-child option').count(),2);assert.equal(await page.locator('#family-teacher').count(),0);assert.equal(await page.locator('#pp-student').innerText(),'أحمد');assert.match(await page.locator('.pp-updates').innerText(),/واجب أحمد/);
   assert.equal(await page.evaluate(()=>window.centrlyApp.selectFamilyStudent('b1')),false);
   hold=true;await page.locator('#family-child').selectOption('a2');await page.locator('[data-parent-switch-pending]').waitFor();assert.equal(await page.locator('#pp-student').count(),0);hold=false;release();await page.waitForFunction(()=>document.getElementById('pp-student')?.textContent==='منى');
-  assert.equal(page.url(),origin+'/parent');assert.equal(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth),true);
+  assert.match(await page.locator('.pp-updates').innerText(),/واجب منى/);assert.doesNotMatch(await page.locator('.pp-updates').innerText(),/واجب أحمد/);assert.equal(page.url(),origin+'/parent');assert.equal(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth),true);
   await page.reload();await page.locator('#pp-student').waitFor();assert.equal(await page.locator('#pp-student').innerText(),'منى');
   await page.locator('#tab-btn-profile').click();await page.locator('[data-centrly-language="en"]').click();assert.equal(await page.locator('#pp-student').innerText(),'منى');assert.equal(await page.locator('#family-child').inputValue(),'a2');assert.match(await page.locator('body').innerText(),/Profile and settings/);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'English parent layout fits');assert.equal(await page.locator('#portalLoginForm').count(),0);await page.locator('[data-centrly-language="ar"]').click();
   await page.locator('#tab-btn-profile').click();await page.getByRole('button',{name:'خروج',exact:true}).click();await page.locator('#portalLoginForm').waitFor();assert.equal(await page.locator('#pp-student').count(),0);

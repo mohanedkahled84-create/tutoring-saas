@@ -1,8 +1,8 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.64';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.64';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.64';
-import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.64';
-import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.64';
+import {t as uiText} from '../i18n/index.js?v=9.99.65';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.65';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.65';
+import {assistantCanNavigate} from '../utils/assistantWorkspacePolicy.js?v=9.99.65';
+import {teacherQuizCache,quizActor} from '../utils/teacherQuizCache.js?v=9.99.65';
 
 function playBarcodeBeep() {
   try {
@@ -37,10 +37,10 @@ function playBarcodeBeep() {
   } catch (_) {}
 }
 
-import { isUserPro } from "../utils/proGating.js?v=9.99.64";
-import { request } from "../services/api.js?v=9.99.64";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.64";
-import { getIcon } from "../utils/icons.js?v=9.99.64";
+import { isUserPro } from "../utils/proGating.js?v=9.99.65";
+import { request } from "../services/api.js?v=9.99.65";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.65";
+import { getIcon } from "../utils/icons.js?v=9.99.65";
 
 export function formatQuizTabDisplayTitle(quizNum, rawTitle) {
   const num = Number(quizNum) || 1;

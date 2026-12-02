@@ -1,12 +1,12 @@
-import {gradeStyle,homeworkArchived,unreadPortalUpdates,updateAttributes,renderPagedCollection} from './PortalCollections.js?v=9.99.64';
-import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.64';
-import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.64';
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.64';
-import './StudentEmailSettings.js?v=9.99.64';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.64';
-import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.64';
-import {getIcon} from '../utils/icons.js?v=9.99.64';
-import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.64';
+import {gradeStyle,homeworkArchived,unreadPortalUpdates,updateAttributes,renderPagedCollection} from './PortalCollections.js?v=9.99.65';
+import {renderHomeworkUpload,renderHomeworkPdfHelp,homeworkStatus,homeworkExpired,homeworkWasSubmitted} from './HomeworkSubmissionUI.js?v=9.99.65';
+import {html,markup,t,message,getLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.65';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.65';
+import './StudentEmailSettings.js?v=9.99.65';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.65';
+import {renderStudentAttendancePassHtml} from '../utils/studentBarcodeCard.js?v=9.99.65';
+import {getIcon} from '../utils/icons.js?v=9.99.65';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.65';
 
 const tabs=[['dashboard','الرئيسية','dashboard'],['attendance','الحضور','calendar'],['grades','الدرجات','reports'],['homework','الواجبات','homework'],['materials','المذكرات','students'],['card','بطاقتي','cards']];
 const card=(title,body)=>`<article class="bs-card"><h3>${e(title)}</h3>${body}</article>`;

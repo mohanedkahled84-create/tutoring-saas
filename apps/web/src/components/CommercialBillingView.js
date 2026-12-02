@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.64';
-import {html,markup} from '../i18n/index.js?v=9.99.64';
-import {cyclePicker,priceMarkup,referencePrice} from '../utils/subscriptionPricing.js?v=9.99.64';
-import {localize} from '../utils/language.js?v=9.99.64';
-import { request } from '../services/api.js?v=9.99.64';
-import { escapeHtml as e } from '../utils/escapeHtml.js?v=9.99.64';
-import { renderRouteSkeleton } from './RouteSkeleton.js?v=9.99.64';
+import {t as uiText} from '../i18n/index.js?v=9.99.65';
+import {html,markup} from '../i18n/index.js?v=9.99.65';
+import {cyclePicker,priceMarkup,referencePrice} from '../utils/subscriptionPricing.js?v=9.99.65';
+import {localize} from '../utils/language.js?v=9.99.65';
+import { request } from '../services/api.js?v=9.99.65';
+import { escapeHtml as e } from '../utils/escapeHtml.js?v=9.99.65';
+import { renderRouteSkeleton } from './RouteSkeleton.js?v=9.99.65';
 
 const money = p => (Number(p || 0) / 100).toLocaleString(localize('ar-EG','en-EG'), { maximumFractionDigits: 2 }) + localize(' ج.م',' EGP');
 const number = n => Number(n || 0).toLocaleString(localize('ar-EG','en-EG'),Number(n)>0 && Number(n)<1?{maximumSignificantDigits:3}:{maximumFractionDigits:2});

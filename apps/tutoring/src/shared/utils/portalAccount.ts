@@ -6,10 +6,12 @@ import {mergeLegacyPortalQuizzes, quizListingDefinition} from './legacyPortalQui
 import {signHomeworkFile} from '../../features/homework/files.js';
 import {resolvePortalPreferences} from './portalPreferences.js';
 import {loadParentProfile} from './parentProfile.js';
+import {parentRecentUpdates} from './parentUpdates.js';
 
 export function parentMonitorPayload(data:any) {
   const pick=(value:any,keys:string[])=>Object.fromEntries(keys.filter(key=>value?.[key]!==undefined).map(key=>[key,value[key]]));
   return {
+    updates:parentRecentUpdates(data),
     profile:pick(data.profile,['available','student_phone','email']),
     student:pick(data.student,['id','tenant_id','name','student_code','group_name','teacher_name','subject_name','teacher_phone']),
     teacher_phone:data.teacher_phone,
