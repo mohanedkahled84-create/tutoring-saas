@@ -1,7 +1,7 @@
-import {html,markup} from '../i18n/index.js?v=9.99.61';
-import {request} from '../services/api.js?v=9.99.61';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.61';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.61';
+import {html,markup,t} from '../i18n/index.js?v=9.99.62';
+import {request} from '../services/api.js?v=9.99.62';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.62';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.62';
 
 const ASSETS='/assets/home/v1/';
 const PRODUCT_FILM=ASSETS+'product-film-720-v1.mp4';
@@ -57,22 +57,24 @@ export function mountApprovedLandingView(app,root){
   function selectFeature(key){
     if(!Object.hasOwn(features,key))return;
     current=key;const item=features[key];
-    q('#real-feature-title').textContent=item.title;q('#real-feature-desc').textContent=item.description;
-    q('#real-feature-more').textContent=item.more;q('#real-details').open=false;
-    q('#real-image').src=ASSETS+item.image;q('#real-image').alt=item.caption;
-    q('#real-image-caption').textContent=item.caption;
+    q('#real-feature-title').textContent=t(item.title);q('#real-feature-desc').textContent=t(item.description);
+    q('#real-feature-more').textContent=t(item.more);q('#real-details').open=false;
+    q('#real-image').src=ASSETS+item.image;q('#real-image').alt=t(item.caption);
+    q('#real-image-caption').textContent=t(item.caption);
     q('#real-feature').setAttribute('aria-labelledby','real-tab-'+key);
     q('#media-views').hidden=key!=='media';
-    root.querySelectorAll('[data-screen]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.screen===key)));
+    root.querySelectorAll('[data-screen]').forEach(button=>{const active=button.dataset.screen===key;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
     root.querySelectorAll('[data-media-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mediaView==='media')));
     animate(q('#real-feature'),[{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],380);
   }
+  listen(q('#real-next-feature'),'click',()=>{const tabs=[...root.querySelectorAll('[data-screen]')],index=tabs.findIndex(button=>button.dataset.screen===current);selectFeature(tabs[(index+1)%tabs.length].dataset.screen);});
   root.querySelectorAll('[data-screen]').forEach(button=>{
+    button.tabIndex=button.getAttribute('aria-selected')==='true'?0:-1;
     listen(button,'click',()=>selectFeature(button.dataset.screen));
     listen(button,'keydown',event=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
       event.preventDefault();const tabs=[...root.querySelectorAll('[data-screen]')];
-      const index=tabs.indexOf(button),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowLeft'?1:-1)+tabs.length)%tabs.length;
+      const index=tabs.indexOf(button),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+((event.key==='ArrowLeft')===(getComputedStyle(q('.site-tabs')).direction==='rtl')?1:-1)+tabs.length)%tabs.length;
       tabs[next].focus();selectFeature(tabs[next].dataset.screen);
     });
   });

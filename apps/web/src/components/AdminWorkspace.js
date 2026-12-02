@@ -1,9 +1,9 @@
-import {setLocale} from '../i18n/index.js?v=9.99.61';
-import {html} from '../i18n/index.js?v=9.99.61';
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.61";
-import { getIcon } from "../utils/icons.js?v=9.99.61";
-import { getLocale } from "../utils/locale.js?v=9.99.61";
-import { request } from "../services/api.js?v=9.99.61";
+import {setLocale} from '../i18n/index.js?v=9.99.62';
+import {html} from '../i18n/index.js?v=9.99.62';
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.62";
+import { getIcon } from "../utils/icons.js?v=9.99.62";
+import { getLocale } from "../utils/locale.js?v=9.99.62";
+import { request } from "../services/api.js?v=9.99.62";
 const en = () => getLocale() === "en",
   t = (ar, english) => (en() ? english : ar);
 const arg = (value) => e(JSON.stringify(String(value ?? "")));

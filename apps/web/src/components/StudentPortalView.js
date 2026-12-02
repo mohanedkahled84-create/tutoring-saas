@@ -1,15 +1,15 @@
-import {gradeStyle,renderPagedCollection} from './PortalCollections.js?v=9.99.61';
-import {homeworkExpired,homeworkWasSubmitted,homeworkStatus} from './HomeworkSubmissionUI.js?v=9.99.61';
-import {html,markup} from '../i18n/index.js?v=9.99.61';
-import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.61';
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.61";
-import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.61';
-import {portalCairoClock} from '../utils/portalClock.js?v=9.99.61';
-import { getIcon } from "../utils/icons.js?v=9.99.61";
-import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.61";
-import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.61";
-import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.61";
-import { request } from "../services/api.js?v=9.99.61";
+import {gradeStyle,renderPagedCollection} from './PortalCollections.js?v=9.99.62';
+import {homeworkExpired,homeworkWasSubmitted,homeworkStatus} from './HomeworkSubmissionUI.js?v=9.99.62';
+import {html,markup} from '../i18n/index.js?v=9.99.62';
+import {openQuizAttempt} from '../utils/quizAttemptClient.js?v=9.99.62';
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.62";
+import {renderPortalHomeSummary} from './PortalHomeSummary.js?v=9.99.62';
+import {portalCairoClock} from '../utils/portalClock.js?v=9.99.62';
+import { getIcon } from "../utils/icons.js?v=9.99.62";
+import { renderStudentBarcodeCardHtml, renderStudentAttendancePassHtml } from "../utils/studentBarcodeCard.js?v=9.99.62";
+import { renderStudentPortalTourHtml } from "./PortalTourModal.js?v=9.99.62";
+import { openVideoPlayerModal } from "./VideoLessonsView.js?v=9.99.62";
+import { request } from "../services/api.js?v=9.99.62";
 
 /**
  * Centrly Student Web Portal Component

@@ -1,9 +1,9 @@
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.61';
-import {getLocale,html,markup} from './i18n/index.js?v=9.99.61';
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.61';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.61';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.61';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.61';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.62';
+import {getLocale,html,markup} from './i18n/index.js?v=9.99.62';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.62';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.62';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.62';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.62';
 
 const TOKEN='centrly_family_token_v2',CACHE='centrly_family_snapshot_v2',SELECTED='centrly_family_selected_v2';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});

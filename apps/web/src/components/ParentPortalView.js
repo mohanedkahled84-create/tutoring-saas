@@ -1,9 +1,9 @@
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.61';
-import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.61';
-import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.61';
-import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.61';
-import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.61';
-import { getIcon } from '../utils/icons.js?v=9.99.61';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.62';
+import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.62';
+import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.62';
+import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.62';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.62';
+import { getIcon } from '../utils/icons.js?v=9.99.62';
 
 // Keep only the fields needed by a read-only parent dashboard in the device cache.
 export function parentPortalSnapshot(data) {

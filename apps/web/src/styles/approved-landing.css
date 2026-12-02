@@ -55,3 +55,16 @@
 
 #centrly-real .site-intro,#centrly-real .site-feature-copy p{font-size:14px}#centrly-real .faq-rows summary{font-size:14px}#centrly-real .faq-rows p{font-size:13px}#centrly-real .site-legal{font-size:12px}#centrly-real .plan-features{font-size:12px}#centrly-real .plans-intro{font-size:14px}
 #centrly-real .cookie-notice{display:none;position:fixed;bottom:18px;right:18px;z-index:95;max-width:min(570px,calc(100% - 100px));padding:14px 16px;gap:12px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 30px #0f172a17;font-size:12px;line-height:1.9}#centrly-real .cookie-notice p{margin:0}#centrly-real .cookie-policy{border:0;background:none;color:#2949ba;padding:0;text-decoration:underline}#centrly-real .cookie-notice>button{min-height:42px;padding:8px 14px;background:#0f172a;color:#fff;border:0;border-radius:6px}#centrly-real .plans-load{grid-column:1/-1}#centrly-real .plan-skeleton{min-height:340px;padding:22px;border:1px solid #e2e8f0;border-radius:10px;display:grid;align-content:start;gap:18px}#centrly-real .skeleton-line{height:15px;background:#eef2f6;border-radius:4px;animation:home-skeleton 1.4s ease-in-out infinite}#centrly-real .skeleton-price{height:40px;width:65%}#centrly-real .skeleton-short{width:55%}@keyframes home-skeleton{50%{opacity:.45}}
+
+/* Feature navigation must look interactive even before the first click. */
+#centrly-real .site-feature-guide{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+#centrly-real .site-feature-guide p{display:flex;align-items:center;gap:8px;margin:0;color:#475569;font-size:13px}
+#centrly-real #real-next-feature{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit;font-size:13px;cursor:pointer}
+#centrly-real #real-next-feature:hover{background:#f1f5f9;border-color:#64748b}
+#centrly-real .site-tabs{gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;flex-wrap:wrap}
+#centrly-real .site-tab{min-height:46px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#475569;font-size:13px;cursor:pointer}
+#centrly-real .site-tab:hover{background:#eef2f6;border-color:#94a3b8}
+#centrly-real .site-tab[aria-selected=true]{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:0 2px 5px #0f172a12}
+#centrly-real #real-next-feature:focus-visible,#centrly-real .site-tab:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+#centrly-real[dir=ltr] #real-next-feature svg{transform:rotate(180deg)}
+@media(max-width:700px){#centrly-real .site-feature-guide{gap:6px}#centrly-real .site-feature-guide p{font-size:12px}#centrly-real .site-tabs{gap:6px;padding:6px}#centrly-real .site-tab{font-size:12px;padding:8px 10px;flex:1 1 auto}}
