@@ -1,9 +1,9 @@
-import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.60';
-import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.60';
-import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.60';
-import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.60';
-import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.60';
-import { getIcon } from '../utils/icons.js?v=9.99.60';
+import {renderPortalNotifications,renderPortalNotificationButton} from './PortalNotifications.js?v=9.99.61';
+import {homeworkStatus,homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.61';
+import {html,markup,t,message,getLocale,formatLocale,renderLanguageButton} from '../i18n/index.js?v=9.99.61';
+import { escapeHtml as esc } from '../utils/escapeHtml.js?v=9.99.61';
+import {renderPortalWelcome} from './PortalHomeSummary.js?v=9.99.61';
+import { getIcon } from '../utils/icons.js?v=9.99.61';
 
 // Keep only the fields needed by a read-only parent dashboard in the device cache.
 export function parentPortalSnapshot(data) {
@@ -86,10 +86,42 @@ export function renderParentPortalView(data = {}, activeTab = 'dashboard') {
     @media(min-width:700px){.pp{padding:28px}.pp-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.pp-hero{padding:28px}}@media(prefers-reduced-motion:reduce){.pp *{scroll-behavior:auto}}
     .pp-wrap{gap:14px}.pp-hero{padding:18px;border-radius:16px;gap:6px}.pp h1{font-size:22px}.pp-top{gap:10px}.pp-brand{font-size:13px}.pp-actions{gap:6px}.pp-actions .pp-button{min-height:44px;padding:7px 10px;font-size:12px;border-radius:10px}.pp-metric{padding:14px;border-radius:14px}.pp-metric>span{font-size:12px}.pp-metric strong{font-size:24px}.pp-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pp-metric small{font-size:11px}.pp-nav{grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:white}.pp-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}.pp-nav button[aria-selected=true]{background:#eef2f7}.pp-nav svg{flex-shrink:0}.pp-more{padding:12px 16px;background:white;border:1px solid var(--line);border-radius:12px;font-size:13px}.pp-more summary{cursor:pointer;min-height:36px}.pp:not([data-active-tab=dashboard]) portal-notifications .pn-banner{display:none}.pp-next{padding:14px}.pp-next p,.pp-next small{font-size:13px}
     @media(max-width:699px){.pp{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.pp-wrap{gap:12px}.pp-hero{padding:16px}.pp-nav{position:fixed;z-index:40;bottom:0;inset-inline:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px #0f172a0a;padding:6px 8px max(6px,env(safe-area-inset-bottom));gap:4px}.pp-nav button{flex-direction:column;gap:3px;font-size:11px;min-height:54px;padding:6px 2px}.pp-actions{width:auto}.pp-contact{flex:none}.pp-actions .pp-contact{font-size:11px}.pp-metric{padding:12px 8px}.pp-metric strong{font-size:22px}.pp-metric>span{font-size:11px}}
+
+    /* The compact overview is exclusive to Home; the other tabs retain their layout. */
+    .pp-home-overview{display:contents}
+    .pp[data-active-tab=dashboard]{direction:${getLocale()==='en'?'ltr':'rtl'}}
+    .pp[data-active-tab=dashboard] .pp-home-overview{display:grid;gap:10px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+    .pp[data-active-tab=dashboard] .pp-home-overview .pp-hero{border:0;border-radius:0;padding:0;box-shadow:none;gap:5px;background:transparent}
+    .pp[data-active-tab=dashboard] .pp-hero .pp-eyebrow{display:none}
+    .pp[data-active-tab=dashboard] .pp-home-overview .pp-family{background:transparent;border:0;padding:0;box-shadow:none;gap:6px;border-radius:0}
+    .pp[data-active-tab=dashboard] .pp-family>strong,.pp[data-active-tab=dashboard] .pp-family:not(:has(select)){display:none}
+    .pp[data-active-tab=dashboard] .pp-family label{gap:4px;font-size:12px;font-weight:500;color:var(--muted)}
+    .pp[data-active-tab=dashboard] .pp-family select{min-height:48px;padding:6px 12px;font-size:20px;font-weight:800;border-color:#e2e8f0;background:#f8fafc}
+    .pp[data-active-tab=dashboard] .pp-home-overview:has(#family-child) #pp-student{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .pp[data-active-tab=dashboard] .pp-home-overview:has(#family-child) .pp-row small:has(.pp-code){display:none}
+    .pp[data-active-tab=dashboard] .pp-hero .pp-subtitle{font-size:13px}
+    .pp[data-active-tab=dashboard] [data-portal-welcome]{font-size:13px;color:var(--muted);padding-top:10px!important;margin-top:4px!important;line-height:1.8}
+    .pp[data-active-tab=dashboard] .pp-top{padding:0 2px 4px}
+    .pp[data-active-tab=dashboard] .pp-actions{align-items:center;gap:4px}
+    .pp[data-active-tab=dashboard] .pp-actions .pp-button{border-color:transparent;background:transparent;font-size:12px;color:var(--muted);border-radius:10px}
+    .pp[data-active-tab=dashboard] .pp-actions .pp-contact{background:#0f172a;color:#fff;padding-inline:14px;margin-inline:6px}
+    .pp[data-active-tab=dashboard] .pp-actions .pp-contact:active{background:#334155}
+    .pp[data-active-tab=dashboard] .pp-actions .locale-button{box-shadow:none;min-height:44px}
+    @media(max-width:699px){
+      .pp[data-active-tab=dashboard] .pp-home-overview{padding:16px;border-radius:16px}
+      .pp[data-active-tab=dashboard] .pp-top{gap:8px}
+      .pp[data-active-tab=dashboard] .pp-actions{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:4px}
+      .pp[data-active-tab=dashboard] .pp-actions .locale-button{grid-column:1;grid-row:2;justify-self:start}
+      .pp[data-active-tab=dashboard] .pp-actions [data-notice-scope]{grid-column:3;grid-row:1}
+      .pp[data-active-tab=dashboard] .pp-actions .pp-contact{grid-column:1 / 3;grid-row:1;justify-self:stretch;margin-inline:0}
+      .pp[data-active-tab=dashboard] .pp-actions #parent-refresh-data-btn{grid-column:2;grid-row:2}
+      .pp[data-active-tab=dashboard] .pp-actions>button:last-child{grid-column:3;grid-row:2}
+      .pp[data-active-tab=dashboard] .pp-family select{font-size:18px}
+    }
   </style><main class="pp" data-active-tab="${tab}" aria-label="متابعة ولي الأمر"><div class="pp-wrap">
     <header class="pp-top"><span class="pp-brand"><span class="pp-mark">سـ</span> ${esc(presentation?.display_title || t('سنترلي'))}<br><small>متابعة ولي الأمر</small></span><div class="pp-actions">${renderLanguageButton()}${renderPortalNotificationButton(data,'parent')}${data.preferences?.show_teacher_contact!==false && /^\d{10,15}$/.test(contact)?html`<a class="pp-button pp-contact" href="https://wa.me/${contact}" target="_blank" rel="noopener noreferrer">التواصل مع المعلم ${getIcon('whatsapp',18,'currentColor')}</a>`:''}<button class="pp-button" id="parent-refresh-data-btn" type="button" aria-label="تحديث بيانات المتابعة" title="تحديث بيانات المتابعة" onclick="window.centrlyApp.reloadParentPortal()">${getIcon('refresh',20,'currentColor')}</button><button class="pp-button" type="button" onclick="window.centrlyApp.handlePortalLogout()">خروج</button></div></header>
-    ${siblingSwitcherHtml}
-    <section class="pp-hero" aria-labelledby="pp-student"><p class="pp-eyebrow">متابعة ابنك، في مكان واحد</p><h1 id="pp-student">${esc(s.name)}</h1><p class="pp-subtitle">${esc(s.teacher_name || presentation?.display_title || 'متابعة الطالب')}${s.subject_name ? ` · ${esc(s.subject_name)}` : ''}</p><div class="pp-row"><span class="pp-subtitle">${esc(s.group_name || '')}</span>${s.student_code ? html`<small>كود الطالب <b class="pp-code">${esc(s.student_code)}</b></small>` : ''}</div>${renderPortalWelcome(data)}<p id="parent-sync-status" class="pp-sync" role="status" aria-live="polite"></p></section>
+    <div class="pp-home-overview">${siblingSwitcherHtml}
+    <section class="pp-hero" aria-labelledby="pp-student"><p class="pp-eyebrow">متابعة ابنك، في مكان واحد</p><h1 id="pp-student">${esc(s.name)}</h1><p class="pp-subtitle">${esc(s.teacher_name || presentation?.display_title || 'متابعة الطالب')}${s.subject_name ? ` · ${esc(s.subject_name)}` : ''}</p><div class="pp-row"><span class="pp-subtitle">${esc(s.group_name || '')}</span>${s.student_code ? html`<small>كود الطالب <b class="pp-code">${esc(s.student_code)}</b></small>` : ''}</div>${renderPortalWelcome(data)}<p id="parent-sync-status" class="pp-sync" role="status" aria-live="polite"></p></section></div>
     ${renderPortalNotifications(data,'parent',{button:false})}
     <section class="pp-panel" id="tab-content-dashboard" role="tabpanel" aria-labelledby="tab-btn-dashboard" ${tab==='dashboard'?'':'hidden'}><section class="pp-summary" aria-label="ملخص المتابعة">${metric('الحضور',summary.total_sessions ? summary.attendance_rate : '—',summary.total_sessions ? message`${summary.attended_count ?? 0} من ${summary.total_sessions} حصص` : 'لا توجد حصص مسجلة')}${metric('واجبات تم تسليمها',`${completed} / ${homework.length}`)}${metric('متوسط الدرجات',quizzes.length ? summary.quiz_average_percentage ?? '—' : '—')}</section>
     ${nextClass?html`<article class="pp-card pp-next"><div class="pp-row"><strong>الحصة القادمة</strong>${getIcon('calendar',18)}</div><p>${esc(nextClass.group_name || s.group_name || '')}</p><small><bdi>${esc(dateLabel(nextClass.session_date))} ${esc(nextClass.start_time || '')}</bdi></small></article>`:''}

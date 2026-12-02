@@ -1,6 +1,6 @@
-import {html} from '../i18n/index.js?v=9.99.60';
-import { getIcon } from '../utils/icons.js?v=9.99.60';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.60';
+import {html} from '../i18n/index.js?v=9.99.61';
+import { getIcon } from '../utils/icons.js?v=9.99.61';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.61';
 
 /**
  * Centrly Superadmin - Payment Proofs Review View

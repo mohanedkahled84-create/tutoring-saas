@@ -1,9 +1,9 @@
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.60';
-import {getLocale,html,markup} from './i18n/index.js?v=9.99.60';
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.60';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.60';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.60';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.60';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.61';
+import {getLocale,html,markup} from './i18n/index.js?v=9.99.61';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.61';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.61';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.61';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.61';
 
 const TOKEN='centrly_family_token_v2',CACHE='centrly_family_snapshot_v2',SELECTED='centrly_family_selected_v2';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});
@@ -64,7 +64,9 @@ export function registerFamilyActions(app){
    }else if(studentId && previous?.selected_id!==studentId && this.getAppEl().querySelector('.pp-wrap')){
     switching=true;
     const wrap=this.getAppEl().querySelector('.pp-wrap'),chosen=previous.students.find(s=>s.id===studentId);
-    for(const child of [...wrap.children])if(!child.matches('.pp-top,.pp-family'))child.remove();
+    for(const child of [...wrap.children])if(!child.matches('.pp-top,.pp-family,.pp-home-overview'))child.remove();
+    const overview=wrap.querySelector('.pp-home-overview');
+    if(overview)for(const child of [...overview.children])if(!child.matches('.pp-family'))child.remove();
     for(const select of wrap.querySelectorAll('.pp-family select'))select.disabled=true;
     wrap.insertAdjacentHTML('beforeend',html`<section class="pp-card" data-parent-switch-pending role="status" aria-busy="true"><strong>جارٍ فتح متابعة ${esc(chosen?.name || 'الابن')}…</strong><div aria-hidden="true" style="display:grid;gap:16px;padding:16px 0"><div style="height:24px;width:65%;background:#e2e8f0;border-radius:6px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div><div style="height:90px;background:#eef1f5;border-radius:12px"></div></div></section>`);
    }else {const root=this.getAppEl();if(root && !root.querySelector('.portal-opening'))root.innerHTML=renderRouteSkeleton('dashboard',getLocale()==='en');}

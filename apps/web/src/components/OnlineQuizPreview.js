@@ -1,4 +1,4 @@
-import {localize as L,getLocale} from '../i18n/index.js?v=9.99.60';
+import {localize as L,getLocale} from '../i18n/index.js?v=9.99.61';
 export function renderOnlineQuizPreview(){
  const locale=getLocale()==='en'?'en':'ar';
  const asset=`/assets/previews/online-quizzes-${locale}-`;

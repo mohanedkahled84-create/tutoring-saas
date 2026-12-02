@@ -1,7 +1,7 @@
-import {html,markup} from '../i18n/index.js?v=9.99.60';
-import {request} from '../services/api.js?v=9.99.60';
-import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.60';
-import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.60';
+import {html,markup} from '../i18n/index.js?v=9.99.61';
+import {request} from '../services/api.js?v=9.99.61';
+import {escapeHtml as escape} from '../utils/escapeHtml.js?v=9.99.61';
+import {cyclePrice} from '../utils/subscriptionPricing.js?v=9.99.61';
 
 const ASSETS='/assets/home/v1/';
 const PRODUCT_FILM=ASSETS+'product-film-720-v1.mp4';
