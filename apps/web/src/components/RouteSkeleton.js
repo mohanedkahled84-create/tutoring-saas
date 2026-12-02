@@ -1,7 +1,4 @@
 export function renderRouteSkeleton(route = '', en = false) {
-  const titles={students:['قائمة الطلاب','student list'],groups:['المجموعات','groups'],dashboard:['لوحة المتابعة','dashboard'],homework:['الواجبات','homework'],materials:['المذكرات','study materials'],quizzes:['الدرجات','grades'],'online-quizzes':['الكويزات','quizzes'],'video-lessons':['مكتبة الفيديوهات','video library'],settings:['الإعدادات','settings'],announcements:['الرسائل والإعلانات','announcements'],sessions:['الحصص والحضور','classes and attendance'],calendar:['جدول الحصص','class calendar'],billing:['الاشتراك والمحفظة','subscription and wallet']};
-  const title=(titles[route] || ['صفحتك','your page'])[en?1:0];
-  const heading=`<header class="loading-heading"><span class="loading-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M8 6h17v21H8z" stroke="currentColor" stroke-width="1.8"/><path d="M4 23V3h17M12 12h9m-9 5h9m-9 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><strong>${en?'Preparing':'جار تجهيز'} ${title}</strong><p>${en?'Loading your latest data':'بنحمّل أحدث بياناتك'}</p></div><span class="loading-signal" aria-hidden="true"><i></i><i></i><i></i></span></header>`;
   const box = (width, height = 16) => `<span class="skeleton-box" style="width:${width};height:${height}px"></span>`;
   const bar = `<div class="route-skeleton-toolbar">${box('200px',26)}${box('110px',40)}</div>`;
   const tabs = `<div class="route-skeleton-tabs">${[1,2,3].map(()=>box('110px',38)).join('')}</div>`;
@@ -18,5 +15,5 @@ export function renderRouteSkeleton(route = '', en = false) {
   else if (['settings','whatsapp'].includes(route)) content = tabs + form;
   else if (['announcements','support','admin-support','announcement-admin'].includes(route)) content = hero + rows(3);
   else content = tabs + rows();
-  return `<section class="route-skeleton" role="status" aria-busy="true" aria-label="${en?'Loading page':'جار تحميل الصفحة'}">${heading}<div class="loading-layout" aria-hidden="true">${bar}${content}</div></section>`;
+  return `<section class="route-skeleton" role="status" aria-busy="true" aria-label="${en?'Loading page':'جار تحميل الصفحة'}"><div class="loading-layout" aria-hidden="true">${bar}${content}</div></section>`;
 }

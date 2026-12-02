@@ -1,4 +1,4 @@
-import {localize as L} from '../i18n/index.js?v=9.99.57';
+import {localize as L} from '../i18n/index.js?v=9.99.58';
 export function prepareHomeworkImage(file,compress){return new Promise(resolve=>{const timer=setTimeout(()=>resolve(null),20000);Promise.resolve().then(()=>compress(file)).then(value=>{clearTimeout(timer);resolve(value);},()=>{clearTimeout(timer);resolve(null);});});}
 export function homeworkUploadExplanation(error={}){
  if(error.code==='HOMEWORK_CLOSED' || error.status===409)return L('انتهى موعد التسليم أو أغلق المعلم الواجب. تواصل معه لتمديد الموعد.','The deadline passed or the teacher closed this homework. Ask your teacher to extend it.');

@@ -1,8 +1,8 @@
-import { localize as L, formatLocale } from "../i18n/index.js?v=9.99.57";
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.57";
-import { request } from "../services/api.js?v=9.99.57";
-import { renderRouteSkeleton } from "./RouteSkeleton.js?v=9.99.57";
-import { portalCairoClock } from "../utils/portalClock.js?v=9.99.57";
+import { localize as L, formatLocale } from "../i18n/index.js?v=9.99.58";
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.58";
+import { request } from "../services/api.js?v=9.99.58";
+import { renderRouteSkeleton } from "./RouteSkeleton.js?v=9.99.58";
+import { portalCairoClock } from "../utils/portalClock.js?v=9.99.58";
 export const recordedGroupsToday = (
   rows = [],
   date = portalCairoClock().date,
