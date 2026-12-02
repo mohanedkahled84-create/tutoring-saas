@@ -1,6 +1,6 @@
-import { localize as L } from "../i18n/index.js?v=9.99.63";
-import { portalCairoClock } from "../utils/portalClock.js?v=9.99.63";
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.63";
+import { localize as L } from "../i18n/index.js?v=9.99.64";
+import { portalCairoClock } from "../utils/portalClock.js?v=9.99.64";
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.64";
 export const homeworkExpired = (material, date = portalCairoClock().date) =>
   /^\d{4}-\d{2}-\d{2}$/.test(String(material.due_date || "").slice(0, 10)) &&
   String(material.due_date).slice(0, 10) < date;

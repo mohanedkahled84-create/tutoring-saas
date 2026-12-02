@@ -1,9 +1,9 @@
-import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.63';
-import {getLocale,html,markup} from './i18n/index.js?v=9.99.63';
-import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.63';
-import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.63';
-import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.63';
-import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.63';
+import {renderRouteSkeleton} from './components/RouteSkeleton.js?v=9.99.64';
+import {getLocale,html,markup} from './i18n/index.js?v=9.99.64';
+import {renderParentPortalView,parentPortalSnapshot} from './components/ParentPortalView.js?v=9.99.64';
+import {saveParentBranding} from './components/ParentPortalLoginView.js?v=9.99.64';
+import {portalRequest,portalCache} from './utils/portalSession.js?v=9.99.64';
+import {escapeHtml as esc} from './utils/escapeHtml.js?v=9.99.64';
 
 const TOKEN='centrly_family_token_v2',CACHE='centrly_family_snapshot_v2',SELECTED='centrly_family_selected_v2';
 const request=(path,body)=>portalRequest('/public/family/'+path,{method:'POST',body});
@@ -16,6 +16,7 @@ export function adoptFamilySession(token){
  clearFamilyDevice();portalCache.clear('parent');
  // Parent credentials and student credentials have independent lifetimes.
  localStorage.setItem(TOKEN,token);
+ for(const storage of [localStorage,sessionStorage])storage.setItem('centrly_portal_parent_tab','dashboard');
 }
 // Keep each teacher's roster separate, using the server-provided tenant ID.
 export function familyGroups(students=[]){
@@ -30,8 +31,8 @@ export function familyGroups(students=[]){
 export function renderFamilySelectors(students,selectedId){
  const groups=familyGroups(students),selected=groups.find(group=>group.records.some(student=>student.id===selectedId));
  if(groups.length!==1 || !selected)return '';
- if(groups.length===1 && students.length===1)return html`<section class="pp-card pp-family" aria-label="المدرس الحالي"><strong>المدرس الحالي</strong><span>${esc(selected.name)}</span></section>`;
- return html`<section class="pp-card pp-family" aria-label="اختيار المتابعة"><style>.pp-family{gap:16px}.pp-family label{display:grid;gap:8px;font-weight:700}.pp-family select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font:inherit}.pp-family select:focus-visible{outline:3px solid #2563eb;outline-offset:3px}</style><strong>المدرس الحالي: ${esc(selected.name)}</strong>${selected.records.length>1?html`<label for="family-child">تبديل الابن<select id="family-child" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${selected.records.map(student=>`<option value="${esc(student.id)}" ${student.id===selectedId?'selected':''}>${esc(student.name || 'الطالب')}${student.student_code?' · '+esc(student.student_code):''}</option>`).join('')}</select></label>`:''}${groups.length===1 && selected.records.length===1?markup('<p class="pp-subtitle">متابعة الأبناء</p>'):''}</section>`;
+ if(selected.records.length<2)return '';
+ return html`<section class="pp-family" aria-label="اختيار المتابعة"><label for="family-child">تبديل الابن<select id="family-child" onchange="window.centrlyApp.selectFamilyStudent(this.value)">${selected.records.map(student=>`<option value="${esc(student.id)}" ${student.id===selectedId?'selected':''}>${esc(student.name || 'الطالب')}</option>`).join('')}</select></label></section>`;
 }
 function snapshot(data){return {tenant_id:data.tenant_id,students:(data.students || []).map(s=>({id:s.id,tenant_id:s.tenant_id,name:s.name,teacher_name:s.teacher_name,student_code:s.student_code})),selected_id:data.selected_id,initial_data:data.initial_data?parentPortalSnapshot(data.initial_data):null,presentation:data.presentation,expires_at:data.expires_at};}
 export function registerFamilyActions(app){

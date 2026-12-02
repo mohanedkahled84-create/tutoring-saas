@@ -1,4 +1,4 @@
-import {html,getLocale} from '../i18n/index.js?v=9.99.63';
+import {html,getLocale} from '../i18n/index.js?v=9.99.64';
 /** Approved public homepage; product screenshots use demonstration data. */
 export function renderApprovedLandingView() {
   return html`<link rel="stylesheet" href="/src/styles/approved-landing.css?v=20261202-tabs1">

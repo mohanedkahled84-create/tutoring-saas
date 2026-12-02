@@ -1,5 +1,5 @@
-import { englishMessages } from "./messages.en.js?v=9.99.63";
-import { createLocalePreference } from "./preference.js?v=9.99.63";
+import { englishMessages } from "./messages.en.js?v=9.99.64";
+import { createLocalePreference } from "./preference.js?v=9.99.64";
 const state = (globalThis.__centrlyLocaleState ||= { fallback: "ar" });
 function storage(name) { try { return globalThis[name]; } catch { return null; } }
 function preference() {

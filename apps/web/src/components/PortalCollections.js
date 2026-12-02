@@ -1,5 +1,5 @@
-import {localize as L,message} from '../i18n/index.js?v=9.99.63';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.63';
+import {localize as L,message} from '../i18n/index.js?v=9.99.64';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.64';
 export function gradeTone(row){const score=Number(row.score),max=Number(row.max_score);return row.score==null || row.score==='' || !Number.isFinite(score) || !(max>0)?'neutral':score/max>=.85?'excellent':score/max>=.5?'passed':'needs-work';}
 export function gradeStyle(row){return {excellent:'background:#dcfce7;color:#166534',passed:'background:#eff6ff;color:#1e40af','needs-work':'background:#fff7ed;color:#9a3412',neutral:'background:#f1f5f9;color:#475569'}[gradeTone(row)];}
 export const homeworkArchived=row=>['approved','pending','submitted'].includes(row.submission_status);

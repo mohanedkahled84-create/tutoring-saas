@@ -1,5 +1,17 @@
 // System interface text only. User content must never be added here.
 export const englishMessages = {
+  "الملف الشخصي": "Profile",
+  "الملف والإعدادات": "Profile and settings",
+  "بيانات الابن": "Child details",
+  "البريد الإلكتروني للطالب": "Student email",
+  "لتحديث بيانات الابن، تواصل مع المعلم.": "Contact the teacher to update your child's details.",
+  "إعدادات المتابعة": "Portal settings",
+  "لغة العرض": "Display language",
+  "التنبيهات والتحديث": "Notifications and updates",
+  "{0} تحديث البيانات": "{0} Refresh data",
+  "الحساب": "Account",
+  "غير مسجل": "Not registered",
+  "تعذر تحميل بيانات التواصل. جرّب تحديث المتابعة.": "Could not load contact details. Try refreshing the portal.",
   "اختار قسم وشوف باقي المميزات": "Choose a section to explore more features",
   "القسم التالي": "Next section",
   "متابعة الحضور والدرجات والواجبات من مساحة وليّ الأمر، مع تفاصيل حالة التسليم ومواعيده.": "Track attendance, grades and homework from the parent portal, including submission status and deadlines.",

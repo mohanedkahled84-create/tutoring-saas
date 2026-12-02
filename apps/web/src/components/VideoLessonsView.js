@@ -1,10 +1,10 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.63';
-import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.63';
-import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.63';
-import { isUserPro } from "../utils/proGating.js?v=9.99.63";
-import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.63";
-import { getIcon } from "../utils/icons.js?v=9.99.63";
-import { request, API_BASE_URL } from "../services/api.js?v=9.99.63";
+import {t as uiText} from '../i18n/index.js?v=9.99.64';
+import {html,t,message,formatLocale} from '../i18n/index.js?v=9.99.64';
+import {renderSourceAnnouncementButton} from './AnnouncementsView.js?v=9.99.64';
+import { isUserPro } from "../utils/proGating.js?v=9.99.64";
+import { escapeHtml } from "../utils/escapeHtml.js?v=9.99.64";
+import { getIcon } from "../utils/icons.js?v=9.99.64";
+import { request, API_BASE_URL } from "../services/api.js?v=9.99.64";
 
 /**
  * Centrly Video Lessons Management View

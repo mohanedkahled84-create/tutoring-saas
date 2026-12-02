@@ -5,10 +5,12 @@ import {normalizeMaterialUrl} from '../../features/materials/routes.js';
 import {mergeLegacyPortalQuizzes, quizListingDefinition} from './legacyPortalQuizzes.js';
 import {signHomeworkFile} from '../../features/homework/files.js';
 import {resolvePortalPreferences} from './portalPreferences.js';
+import {loadParentProfile} from './parentProfile.js';
 
 export function parentMonitorPayload(data:any) {
   const pick=(value:any,keys:string[])=>Object.fromEntries(keys.filter(key=>value?.[key]!==undefined).map(key=>[key,value[key]]));
   return {
+    profile:pick(data.profile,['available','student_phone','email']),
     student:pick(data.student,['id','tenant_id','name','student_code','group_name','teacher_name','subject_name','teacher_phone']),
     teacher_phone:data.teacher_phone,
     preferences:resolvePortalPreferences(data.preferences),
@@ -50,6 +52,7 @@ export async function loadPortalAccount(supabase:SupabaseClient,token:string,mon
     if(context.commercial && !context.commercial.readable)throw Object.assign(new Error('المتابعة غير متاحة حاليًا؛ تواصل مع المدرس'),{status:401});
     if(context.commercial && !context.commercial.teaching_platform && Array.isArray(portalData.materials))portalData.materials=portalData.materials.filter((m:any)=>m.type!=='video' && m.type!=='online_quiz');
     portalData.student.tenant_id = context.tenant_id;
+    const profileResult=monitorOnly ? loadParentProfile(supabase,context.id,context.tenant_id) : Promise.resolve(null);
     // Run the small aggregate alongside material enrichment, not after it.
     const preferences=resolvePortalPreferences(portalData.preferences);portalData.preferences=preferences;
     const showRank=monitorOnly?preferences.show_parent_rank:preferences.show_student_rank;
@@ -129,5 +132,6 @@ export async function loadPortalAccount(supabase:SupabaseClient,token:string,mon
     if (rank && portalData.summary) Object.assign(portalData.summary, rank);
     if(!showRank && portalData.summary)for(const key of ['student_rank','group_size','rank_period'])delete portalData.summary[key];
     if(!preferences.show_teacher_contact){delete portalData.teacher_phone;if(portalData.student)for(const key of ['teacher_phone','contact_phone'])delete portalData.student[key];}
+    if(monitorOnly)portalData.profile=await profileResult;
     return monitorOnly ? parentMonitorPayload(portalData) : portalData;
 }

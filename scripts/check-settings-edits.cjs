@@ -47,8 +47,8 @@ const root=path.resolve(__dirname,'../apps/web');
    assert.match(await page.locator('[data-portal-welcome]').innerText(),/أهلًا بطلابنا/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    await page.evaluate(async()=>{const {renderParentPortalView}=await import('/src/components/ParentPortalView.js');document.getElementById('app').innerHTML=renderParentPortalView(portalData);});
-   assert.equal(await page.locator('.pp-hero [data-portal-welcome]').count(),1);
-   assert.equal(await page.locator('.pp-nav [role=tab]').count(),4);
+   assert.equal(await page.locator('#tab-content-profile [data-portal-welcome]').count(),1);
+   assert.equal(await page.locator('.pp-nav [role=tab]').count(),5);
    assert.ok(await page.locator('#tab-content-dashboard').isVisible());
    if(width<700){const before=await page.locator('.pp-nav').boundingBox();await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));const after=await page.locator('.pp-nav').boundingBox();assert.equal(Math.round(before.y),Math.round(after.y));assert.ok(after.y+after.height<=844);}
    await page.locator('#tab-btn-attendance').click();assert.ok(await page.locator('#tab-content-attendance').isVisible());assert.ok(!(await page.locator('#tab-content-dashboard').isVisible()));
