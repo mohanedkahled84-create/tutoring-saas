@@ -1,19 +1,19 @@
-import {prepareHomeworkImage,readHomeworkFile,sendHomeworkFile,homeworkUploadExplanation,showHomeworkUploadFeedback} from '../utils/homeworkUploadClient.js?v=9.99.62';
-import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.62';
-import {renderRouteSkeleton} from './RouteSkeleton.js?v=9.99.62';
-import {getLocale,t as uiText} from '../i18n/index.js?v=9.99.62';
-import {html,markup} from '../i18n/index.js?v=9.99.62';
-import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.62';
-import { request, API_BASE_URL } from '../services/api.js?v=9.99.62';
-import { registerParentPortalActions } from '../parentPortal.js?v=9.99.62';
-import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.62';
-import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.62';
-import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.62';
-import { getIcon } from '../utils/icons.js?v=9.99.62';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.62';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.62';
-import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.62';
-import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.62';
+import {prepareHomeworkImage,readHomeworkFile,sendHomeworkFile,homeworkUploadExplanation,showHomeworkUploadFeedback} from '../utils/homeworkUploadClient.js?v=9.99.63';
+import {homeworkExpired} from './HomeworkSubmissionUI.js?v=9.99.63';
+import {renderRouteSkeleton} from './RouteSkeleton.js?v=9.99.63';
+import {getLocale,t as uiText} from '../i18n/index.js?v=9.99.63';
+import {html,markup} from '../i18n/index.js?v=9.99.63';
+import {renderBasicStudentPortal} from './BasicStudentPortalView.js?v=9.99.63';
+import { request, API_BASE_URL } from '../services/api.js?v=9.99.63';
+import { registerParentPortalActions } from '../parentPortal.js?v=9.99.63';
+import { renderParentPortalLogin, getParentBranding, saveParentBranding } from './ParentPortalLoginView.js?v=9.99.63';
+import { renderStudentPortalView } from './StudentPortalView.js?v=9.99.63';
+import { downloadStudentCardAsPng, openFullscreenBarcodeModal } from '../utils/studentBarcodeCard.js?v=9.99.63';
+import { getIcon } from '../utils/icons.js?v=9.99.63';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.63';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.63';
+import { preparePortalDestination } from '../utils/portalDestination.js?v=9.99.63';
+import { portalCache, portalRequest } from '../utils/portalSession.js?v=9.99.63';
 
 function showPortalPending(app) {
   const root = app.getAppEl();

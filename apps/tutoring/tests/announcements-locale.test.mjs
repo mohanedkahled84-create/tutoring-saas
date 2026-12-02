@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {setLocale} from '../../web/src/i18n/core.js';
 import { announcementChannels, announcementClasses, renderAnnouncementsView, registerAnnouncementsActions } from '../../web/src/components/AnnouncementsView.js';
 
 test('announcement navigation, wallet, and composer follow the selected language', async () => {
@@ -15,6 +16,7 @@ test('announcement navigation, wallet, and composer follow the selected language
     const data = { wallet: { paid_piasters: 100, gift_piasters: 0 } };
     for (const locale of ['en', 'ar']) {
       language = locale;
+      setLocale(locale);
       const page = renderAnnouncementsView(data, app);
       await app.openAnnouncement();
       assert.match(page, locale === 'en' ? /Messages and announcements/ : /الرسائل والإعلانات/);

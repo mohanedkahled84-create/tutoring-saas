@@ -1,7 +1,7 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.62';
-import {html,markup,t} from '../i18n/index.js?v=9.99.62';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.62';
-import {request} from '../services/api.js?v=9.99.62';
+import {t as uiText} from '../i18n/index.js?v=9.99.63';
+import {html,markup,t} from '../i18n/index.js?v=9.99.63';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.63';
+import {request} from '../services/api.js?v=9.99.63';
 
 export const materialTargets = row => Array.isArray(row.group_ids) ? row.group_ids : row.group_id ? [row.group_id] : null;
 export const materialInGroup = (row,id) => materialTargets(row)===null || materialTargets(row).includes(id);

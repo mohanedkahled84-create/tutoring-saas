@@ -141,10 +141,10 @@ const fs = require("node:fs"),
     )
       continue;
     const source = fs.readFileSync(file, "utf8");
-    if (/(?:setItem|removeItem)\s*\(\s*['"]centrly_locale['"]/.test(source))
+    if (/(?:getItem|setItem|removeItem)\s*\(\s*['"]centrly_locale(?:_tab_v1)?['"]/.test(source))
       failures.push(
         path.relative(root, file) +
-          ": use setLocale; direct preference writes are forbidden.",
+          ": use getLocale/setLocale; direct preference reads and writes are forbidden.",
       );
   }
   for (const [source, translation] of Object.entries(englishMessages)) {

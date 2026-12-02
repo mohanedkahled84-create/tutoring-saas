@@ -1,6 +1,6 @@
-import {html,markup} from '../i18n/index.js?v=9.99.62';
-import {preparePhoneProof} from '../utils/phoneProof.js?v=9.99.62';
-import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.62';
+import {html,markup} from '../i18n/index.js?v=9.99.63';
+import {preparePhoneProof} from '../utils/phoneProof.js?v=9.99.63';
+import {escapeHtml as e} from '../utils/escapeHtml.js?v=9.99.63';
 // Keep challenge material within this mounted, disposable verification flow.
 export function mountPhoneVerification(host,{info,requestCode,requestChallenge,verifyCode,onVerified,onStageChange=()=>{},initialChallenge=null,onChallengeChange=()=>{}}){
  let disposed=false,busy=false,challenge=null,retryAt=0,expiresAt=0,stage='phone';

@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {getLocale,setLocale} from '../../web/src/i18n/core.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {renderTeacherPlatformBuilderView} from '../../web/src/components/TeacherPlatformBuilderView.js';
@@ -9,7 +10,7 @@ test('student preview never embeds parent access tokens',()=>{
  assert.doesNotMatch(html,/secret-parent-token/);assert.match(html,/https:\/\/mr-omar\.centerly-eg\.com\/login/);
 });
 test('platform dashboard localizes quiz results and does not read another account’s local submission cache',()=>{
- const prior=globalThis.localStorage;
+ const prior=globalThis.localStorage,priorLocale=getLocale();
  globalThis.localStorage={length:1,key:()=> 'centrly_submission_123_other',getItem:key=>key==='centrly_locale'?'en':JSON.stringify({score:10,max_score:10})};
  try {
   const settings={settings:{subdomain:'teacher',is_active:true,display_title:'School',subject_title:'Physics'},plan:{is_pro:true}};
@@ -18,7 +19,7 @@ test('platform dashboard localizes quiz results and does not read another accoun
   assert.match(empty,/Not graded yet/);assert.match(empty,/Login details incomplete/);assert.doesNotMatch(empty,/>\s*Excellent\s*</);
   const graded=renderTeacherPlatformBuilderView({...settings,onlineSubmissions:[{student_id:'student-id',score:9,max_score:10,status:'graded'}]}, {},[student]);
   assert.match(graded,/Excellent/);assert.match(graded,/Online quiz/);assert.doesNotMatch(graded,/>\s*ممتاز\s*</);
- } finally {globalThis.localStorage=prior;}
+ } finally {globalThis.localStorage=prior;setLocale(priorLocale);}
 });
 test('production site includes the branded login and student dashboard used by its routes',()=>{
  const web=new URL('../../web/',import.meta.url),root=new URL('../../../',import.meta.url);

@@ -1,4 +1,4 @@
-import { getIcon } from "../utils/icons.js?v=9.99.62";
+import { getIcon } from "../utils/icons.js?v=9.99.63";
 
 /**
  * Universal Student Search Bar Component (DEV-80)

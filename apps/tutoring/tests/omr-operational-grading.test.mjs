@@ -1160,13 +1160,14 @@ test("CASE 17 - Paper Exams Clean 'قريباً' Freeze State: Minimalist card, 
     "Sidebar must register paper-exams with badge 'قريباً'"
   );
   const {renderSidebar}=await import('../../web/src/components/Sidebar.js');
+  const {setLocale}=await import('../../web/src/i18n/core.js');
   const previousStorage=globalThis.localStorage;
   try {
     let locale='ar';globalThis.localStorage={getItem:()=>locale};
     const arabic=renderSidebar('sessions',{role:'owner'});
     assert.match(arabic,/data-route="paper-exams"/);
     assert.ok(arabic.includes('>قريباً</span>'),'Arabic sidebar displays its badge');
-    locale='en';assert.ok(renderSidebar('sessions',{role:'owner'}).includes('>Coming soon</span>'),'English sidebar displays its translated badge');
+    locale='en';setLocale('en');assert.ok(renderSidebar('sessions',{role:'owner'}).includes('>Coming soon</span>'),'English sidebar displays its translated badge');
   } finally {globalThis.localStorage=previousStorage;}
 
   // 2. TeacherQuizzesView clean freeze state

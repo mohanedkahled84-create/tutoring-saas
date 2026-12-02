@@ -1,4 +1,4 @@
-import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.62";
+import { escapeHtml as e } from "../utils/escapeHtml.js?v=9.99.63";
 
 export function renderTeacherEarningsBreakdown(
   {

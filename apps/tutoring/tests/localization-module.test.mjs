@@ -66,7 +66,7 @@ test("source-aware translation leaves Arabic customer content, identifiers and v
       markup("<!-- Today's classes --> <span>اسم الطالب</span>"),
       "<!-- Today's classes --> <span>Student name</span>"
     );
-    stored = "ar";
+    setLocale("ar");
     assert.equal(t("اسم الطالب"), "اسم الطالب");
   } finally {
     if (previous) Object.defineProperty(globalThis, "localStorage", previous);

@@ -1,13 +1,13 @@
-import {t as uiText} from '../i18n/index.js?v=9.99.62';
-import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.62';
-import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.62';
-import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.62';
-import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.62';
-import { getIcon } from '../utils/icons.js?v=9.99.62';
-import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.62';
-import { request } from '../services/api.js?v=9.99.62';
-import { authService } from '../services/auth.js?v=9.99.62';
-import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.62';
+import {t as uiText} from '../i18n/index.js?v=9.99.63';
+import {html,markup,t,message,formatLocale} from '../i18n/index.js?v=9.99.63';
+import {renderAccountDeletion,registerAccountDeletion} from './AccountDeletion.js?v=9.99.63';
+import {mountPhoneVerification} from './PhoneVerification.js?v=9.99.63';
+import {renderPortalPreferencesSettings,registerPortalPreferencesSettings} from './PortalPreferencesSettings.js?v=9.99.63';
+import { getIcon } from '../utils/icons.js?v=9.99.63';
+import { escapeHtml } from '../utils/escapeHtml.js?v=9.99.63';
+import { request } from '../services/api.js?v=9.99.63';
+import { authService } from '../services/auth.js?v=9.99.63';
+import { normalizeDigits } from '../utils/normalizeDigits.js?v=9.99.63';
 
 /**
  * Centrly Teacher Settings & Account Management View
