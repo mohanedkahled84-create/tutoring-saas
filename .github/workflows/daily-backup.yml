@@ -56,7 +56,7 @@ jobs:
         with:
           name: database-daily-backup-encrypted
           path: backups/*.json.enc
-          retention-days: 30
+          retention-days: 3
 
       - name: 3. Verify Decryption Workflow
         env:
